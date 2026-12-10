@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T10:13:02+00:00",
+  "updatedAt": "2026-12-10T10:19:49+00:00",
   "events": [
     {
       "id": "fdd2d0cdff48b1ba",
@@ -33,7 +33,7 @@
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
       "verifiedAt": "2026-12-10T10:13:02+00:00",
-      "stale": false
+      "stale": true
     }
   ]
 }

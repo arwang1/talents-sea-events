@@ -69,7 +69,8 @@ def dashboard(data):
         "", "## التقرير التقني", "",
         f"- حالة Brave في هذا التشغيل `{cell(search.get('status'))}`، الاستعلامات **{int(search.get('queries', 0))}**.",
         f"- آخر بحث فعلي محفوظ · **{cell(riyadh(last.get('completedAt') or search.get('completedAt')))}**.",
-        "- [التقرير الكامل بصيغة JSON](monitor-state.json).", "",
+        "- [التقرير الكامل بصيغة JSON](monitor-state.json).",
+        "- [مراجعة الرصد السابقة](monitoring-review.md).", "",
     ]
     if (search.get("audit") or last.get("audit")):
         lines += ["### نتائج التحقق من الروابط", "", "```json",

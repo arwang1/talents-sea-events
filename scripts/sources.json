@@ -1,18 +1,303 @@
 [
-  {"name":"LEAP","url":"https://onegiantleap.com/","key":"leap","ticket":"https://onegiantleap.com/attend/2027-tickets","category":"الذكاء الاصطناعي","priority":"عالية","participation":"لقاءات شراكات واستكشاف حلول"},
-  {"name":"DeepFest","url":"https://deepfest.com/","key":"deepfest","format":"visible-title","category":"الذكاء الاصطناعي","priority":"عالية","participation":"حضور الجلسات ولقاءات الشراكات"},
-  {"name":"HR Tech Saudi Summit","url":"https://hrtechsaudi.com/","category":"تقنيات الموارد البشرية"},
-  {"name":"تحالف","url":"https://tahaluf.com/","format":"official"},
-  {"name":"بيبان","url":"https://bibanglobal.sa/ar/","category":"الشراكات"},
-  {"name":"معارض UTD","url":"https://utdexhibitions.com/","format":"utd"},
-  {"name":"عالم الفعاليات","url":"https://ksaevent.com/","format":"directory"},
-  {"name":"صندوق تنمية الموارد البشرية (هدف)","url":"https://www.hrdf.org.sa/media-center/events/","format":"hrdf"},
-  {"name":"جامعة الملك عبدالله للعلوم والتقنية","url":"https://www.kaust.edu.sa/en/news","format":"official"},
-  {"name":"جامعة الملك فهد للبترول والمعادن","url":"https://www.kfupm.edu.sa/","format":"official"},
-  {"name":"جامعة الملك عبدالعزيز","url":"https://www.kau.edu.sa/en","format":"official"},
-  {"name":"غرفة الرياض","url":"https://www.chamber.sa/Pages/default.aspx","format":"official"},
-  {"name":"غرفة جدة","url":"https://www.jcci.org.sa/","format":"official"},
-  {"name":"غرفة الشرقية","url":"https://www.chamber.org.sa/","format":"official"},
-  {"name":"اتحاد الغرف السعودية","url":"https://fsc.org.sa/","format":"official"},
-  {"name":"سدايا","url":"https://sdaia.gov.sa/","format":"official"}
+  {
+    "name": "LEAP",
+    "url": "https://onegiantleap.com/",
+    "key": "leap",
+    "ticket": "https://onegiantleap.com/attend/2027-tickets",
+    "category": "الذكاء الاصطناعي",
+    "priority": "عالية",
+    "participation": "لقاءات شراكات واستكشاف حلول"
+  },
+  {
+    "name": "DeepFest",
+    "url": "https://deepfest.com/",
+    "key": "deepfest",
+    "format": "visible-title",
+    "category": "الذكاء الاصطناعي",
+    "priority": "عالية",
+    "participation": "حضور الجلسات ولقاءات الشراكات"
+  },
+  {
+    "name": "HR Tech Saudi Summit",
+    "url": "https://hrtechsaudi.com/",
+    "category": "تقنيات الموارد البشرية"
+  },
+  {
+    "name": "تحالف",
+    "url": "https://tahaluf.com/",
+    "format": "official"
+  },
+  {
+    "name": "بيبان",
+    "url": "https://bibanglobal.sa/ar/",
+    "category": "الشراكات"
+  },
+  {
+    "name": "معارض UTD",
+    "url": "https://utdexhibitions.com/",
+    "format": "utd"
+  },
+  {
+    "name": "عالم الفعاليات",
+    "url": "https://ksaevent.com/",
+    "format": "directory"
+  },
+  {
+    "name": "صندوق تنمية الموارد البشرية (هدف)",
+    "url": "https://www.hrdf.org.sa/media-center/events/",
+    "format": "hrdf",
+    "alternatives": [
+      "https://www.hrdf.org.sa/en/media-center/events/"
+    ]
+  },
+  {
+    "name": "جامعة الملك عبدالله للعلوم والتقنية",
+    "url": "https://www.kaust.edu.sa/en/news",
+    "format": "official",
+    "calendars": [
+      "/en/news"
+    ]
+  },
+  {
+    "name": "جامعة الملك فهد للبترول والمعادن",
+    "url": "https://www.kfupm.edu.sa/",
+    "format": "official"
+  },
+  {
+    "name": "جامعة الملك عبدالعزيز",
+    "url": "https://www.kau.edu.sa/en",
+    "format": "official"
+  },
+  {
+    "name": "غرفة الرياض",
+    "url": "https://www.chamber.sa/ChamberEvents/Calendar/Pages/default.aspx",
+    "format": "official",
+    "scopeRegion": "الرياض",
+    "searchRegion": "Riyadh"
+  },
+  {
+    "name": "غرفة جدة",
+    "url": "https://www.jcci.org.sa/",
+    "format": "official"
+  },
+  {
+    "name": "غرفة الشرقية",
+    "url": "https://www.chamber.org.sa/events/",
+    "format": "official",
+    "scopeRegion": "الشرقية",
+    "searchRegion": "Eastern Province Dammam Dhahran"
+  },
+  {
+    "name": "اتحاد الغرف السعودية",
+    "url": "https://fsc.org.sa/",
+    "format": "official"
+  },
+  {
+    "name": "سدايا",
+    "url": "https://sdaia.gov.sa/",
+    "format": "official"
+  },
+  {
+    "name": "جامعة أم القرى",
+    "url": "https://uqu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "مكة المكرمة",
+    "searchRegion": "Makkah Jeddah Taif"
+  },
+  {
+    "name": "جامعة طيبة",
+    "url": "https://www.taibahu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "المدينة المنورة",
+    "searchRegion": "Madinah Yanbu"
+  },
+  {
+    "name": "جامعة القصيم",
+    "url": "https://www.qu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "القصيم",
+    "searchRegion": "Qassim Buraydah"
+  },
+  {
+    "name": "جامعة الملك خالد",
+    "url": "https://www.kku.edu.sa/ar",
+    "format": "official",
+    "scopeRegion": "عسير",
+    "searchRegion": "Asir Abha"
+  },
+  {
+    "name": "جامعة تبوك",
+    "url": "https://www.ut.edu.sa/",
+    "format": "official",
+    "scopeRegion": "تبوك",
+    "searchRegion": "Tabuk"
+  },
+  {
+    "name": "جامعة حائل",
+    "url": "https://www.uoh.edu.sa/Ar/Pages/Home.aspx",
+    "format": "official",
+    "scopeRegion": "حائل",
+    "searchRegion": "Hail"
+  },
+  {
+    "name": "جامعة الحدود الشمالية",
+    "url": "https://www.nbu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "الحدود الشمالية",
+    "searchRegion": "Northern Borders Arar"
+  },
+  {
+    "name": "غرفة جازان",
+    "url": "https://jazancci.org.sa/",
+    "format": "official",
+    "scopeRegion": "جازان",
+    "searchRegion": "Jazan"
+  },
+  {
+    "name": "جامعة نجران",
+    "url": "https://portal.nu.edu.sa/ar/home",
+    "format": "official",
+    "scopeRegion": "نجران",
+    "searchRegion": "Najran"
+  },
+  {
+    "name": "غرفة الباحة",
+    "url": "https://bcci.org.sa/",
+    "format": "official",
+    "scopeRegion": "الباحة",
+    "searchRegion": "Al Baha"
+  },
+  {
+    "name": "جامعة الجوف",
+    "url": "https://ju.edu.sa/ar",
+    "format": "official",
+    "scopeRegion": "الجوف",
+    "searchRegion": "Al Jouf Sakaka"
+  },
+  {
+    "name": "وزارة الموارد البشرية والتنمية الاجتماعية",
+    "url": "https://www.hrsd.gov.sa/",
+    "format": "official"
+  },
+  {
+    "name": "منشآت",
+    "url": "https://www.monshaat.gov.sa/ar",
+    "format": "official",
+    "calendars": [
+      "/ar/events"
+    ]
+  },
+  {
+    "name": "هيئة الحكومة الرقمية",
+    "url": "https://dga.gov.sa/ar",
+    "format": "official",
+    "dynamic": true
+  },
+  {
+    "name": "وزارة الاتصالات وتقنية المعلومات",
+    "url": "https://mcit.gov.sa/en",
+    "format": "official"
+  },
+  {
+    "name": "الهيئة العامة للمعارض والمؤتمرات",
+    "url": "https://www.scega.gov.sa/",
+    "format": "official"
+  },
+  {
+    "name": "المؤسسة العامة للتدريب التقني والمهني",
+    "url": "https://tvtc.gov.sa/ar/Pages/default1.aspx",
+    "format": "official"
+  },
+  {
+    "name": "غرفة مكة المكرمة",
+    "url": "https://www.makkahcci.org.sa/",
+    "format": "official",
+    "scopeRegion": "مكة المكرمة"
+  },
+  {
+    "name": "غرفة المدينة المنورة",
+    "url": "https://www.mcci.org.sa/",
+    "format": "official",
+    "scopeRegion": "المدينة المنورة"
+  },
+  {
+    "name": "غرفة أبها",
+    "url": "https://www.abhacci.org.sa/",
+    "format": "official",
+    "scopeRegion": "عسير"
+  },
+  {
+    "name": "غرفة تبوك",
+    "url": "https://tabukchamber.sa/",
+    "format": "official",
+    "scopeRegion": "تبوك"
+  },
+  {
+    "name": "Seamless Saudi Arabia",
+    "url": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
+    "key": "seamless-saudi",
+    "category": "التحول الرقمي",
+    "participation": "استكشاف حلول التجارة الرقمية ولقاءات شراكات",
+    "priority": "متوسطة"
+  },
+  {
+    "name": "مؤسسة مبادرة مستقبل الاستثمار",
+    "url": "https://fii-institute.org/",
+    "format": "official"
+  },
+  {
+    "name": "واجهة الرياض للمعارض والمؤتمرات",
+    "url": "https://www.ricec.com.sa/",
+    "format": "official",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "جامعة الملك سعود",
+    "url": "https://ksu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "معهد الإدارة العامة",
+    "url": "https://www.ipa.edu.sa/",
+    "format": "official"
+  },
+  {
+    "name": "الأكاديمية السعودية الرقمية",
+    "url": "https://sda.edu.sa/",
+    "format": "official"
+  },
+  {
+    "name": "جامعة جازان",
+    "url": "https://www.jazanu.edu.sa/ar",
+    "format": "official",
+    "scopeRegion": "جازان"
+  },
+  {
+    "name": "جامعة الباحة",
+    "url": "https://bu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "الباحة"
+  },
+  {
+    "name": "غرفة القصيم",
+    "url": "https://qcc.org.sa/",
+    "format": "official",
+    "scopeRegion": "القصيم"
+  },
+  {
+    "name": "مركز الرياض الدولي للمؤتمرات والمعارض",
+    "url": "https://www.ricec.com.sa/",
+    "format": "official",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "إعلان معهد مبادرة مستقبل الاستثمار",
+    "url": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
+    "format": "fii-announcement",
+    "key": "fii10",
+    "category": "الشراكات",
+    "priority": "متوسطة",
+    "participation": "تقييم فرص الشراكات مع رواد الأعمال والمستثمرين"
+  }
 ]

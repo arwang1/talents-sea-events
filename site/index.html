@@ -18,6 +18,7 @@
       <a href="#dashboard"><span aria-hidden="true">◈</span>نظرة عامة</a>
       <a href="#events"><span aria-hidden="true">▦</span>الفعاليات القادمة</a>
       <a href="#changes"><span aria-hidden="true">↻</span>سجل التغييرات</a>
+      <a href="#regions"><span aria-hidden="true">◈</span>المناطق</a>
       <a href="#sources"><span aria-hidden="true">◎</span>مصادر الرصد</a>
     </nav>
     <div class="side-note">المملكة العربية السعودية</div>
@@ -45,15 +46,16 @@
           <label class="search">بحث<input id="query" type="search" placeholder="اسم الفعالية أو المدينة أو المقر"></label>
           <label>من تاريخ<input type="date" id="from"></label>
           <label>إلى تاريخ<input type="date" id="to"></label>
-          <label>المدينة<select id="city"><option value="">كل المدن</option></select></label>
+          <label>المنطقة<select id="region"><option value="">كل المناطق</option></select></label>
+          <label>المدينة أو المحافظة<select id="city"><option value="">كل المدن</option></select></label>
           <label>التصنيف<select id="category"><option value="">كل التصنيفات</option></select></label>
           <label>الأولوية<select id="priority"><option value="">كل الأولويات</option></select></label>
-          <label>الترتيب<select id="sort"><option value="start">التاريخ · الأقرب</option><option value="latest">التاريخ · الأبعد</option><option value="city">المدينة</option><option value="category">التصنيف</option><option value="priority">الأولوية</option></select></label>
+          <label>الترتيب<select id="sort"><option value="start">التاريخ · الأقرب</option><option value="latest">التاريخ · الأبعد</option><option value="region">المنطقة</option><option value="city">المدينة أو المحافظة</option><option value="category">التصنيف</option><option value="priority">الأولوية</option></select></label>
           <button type="reset">مسح الفلاتر</button>
         </form>
         <div class="table-wrap" tabindex="0" role="region" aria-label="جدول الفعاليات، قابل للتمرير أفقياً">
           <table>
-            <thead><tr><th scope="col">الفعالية</th><th scope="col">التاريخ</th><th scope="col">المدينة والمقر</th><th scope="col">التسجيل</th><th scope="col">المصدر الرسمي</th><th scope="col">الأولوية</th><th scope="col">المشاركة المقترحة</th></tr></thead>
+            <thead><tr><th scope="col">الفعالية</th><th scope="col">التاريخ</th><th scope="col">المنطقة</th><th scope="col">المدينة أو المحافظة</th><th scope="col">المقر</th><th scope="col">التسجيل</th><th scope="col">المصدر الرسمي</th><th scope="col">الأولوية</th><th scope="col">المشاركة المقترحة</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
@@ -64,8 +66,14 @@
       <div class="section-heading"><div><h2>سجل التغييرات</h2><p>إضافات وتعديلات رُصدت في المصادر الرسمية.</p></div></div>
       <div class="panel" id="change-list"></div>
     </section>
+    <section class="section" id="regions">
+      <div class="section-heading"><div><h2>توزيع الفعاليات حسب المنطقة</h2><p>اختر منطقة لعرض فعالياتها المؤكدة.</p></div></div>
+      <div class="region-grid" id="region-list"></div>
+    </section>
     <section class="section" id="sources">
       <div class="section-heading"><div><h2>مصادر الرصد</h2><p>تغطي هذه القائمة المصادر المضافة للرصد الآلي. يُعرض ما أمكن التحقق منه.</p></div></div>
+      <div class="metrics" id="coverage" aria-label="نتائج جولة الرصد"></div>
+      <p class="scan-note" id="scan-note"></p>
       <div id="source-list" class="source-list"></div>
     </section>
     <footer><span dir="ltr">Talents Sea – Events Hub</span><span>جميع المواعيد حسب تقويم المملكة</span></footer>

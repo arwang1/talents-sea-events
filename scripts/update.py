@@ -3,6 +3,10 @@ import hashlib
 import io
 import json
 import re
+import subprocess
+import time
+import unicodedata
+from urllib.error import HTTPError, URLError
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -13,25 +17,58 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
+from discovery import discover, host, page_key, render, search_web
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "site/data/events.json"
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("Asia/Riyadh")).date()
 STAMP = NOW.isoformat(timespec="seconds")
 TOPICS = {
-    "تقنيات الموارد البشرية": r"hr[ -]?tech|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
-    "التوظيف والمواهب": r"استقطاب|التوظيف|ملتقى وظيف|معرض الوظائف|career fair|recruitment|talent acquisition",
-    "الموارد البشرية": r"الموارد البشرية|human resources|people analytics",
-    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|deepfest|\bai (?:summit|forum|conference|hackathon)\b",
-    "الشراكات": r"الشراكات|partnership forum|investment forum|منتدى الاستثمار|الفرص الاستثمارية",
+    "تقنيات الموارد البشرية": r"hr[ -]?tech|human resources technolog|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
+    "استقطاب المواهب": r"استقطاب المواهب|ادارة المواهب|talent acquisition|talent management|talent summit",
+    "التوظيف والمسار المهني": r"التوظيف|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|job fair|careers? (?:day|expo|forum)|recruitment|employment forum",
+    "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
+    "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
+    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|deepfest|\bai (?:summit|forum|conference|hackathon|expo)\b",
+    "التحول الرقمي": r"التحول الرقمي|digital transformation|digital government forum|الحكومة الرقمية",
+    "ريادة الأعمال": r"ريادة الاعمال|ريادة الأعمال|entrepreneur|start[ -]?up (?:expo|forum|summit|conference)|ملتقى المنشآت|منتدى بيبان",
+    "الشراكات": r"الشراكات|partnership forum|investment forum|future investment initiative|منتدى الاستثمار|مبادرة مستقبل الاستثمار|الفرص الاستثمارية",
 }
 STATUS = {"EventScheduled": "مجدولة", "EventCancelled": "ملغاة",
           "EventPostponed": "مؤجلة", "EventRescheduled": "أُعيدت جدولتها",
           "EventMovedOnline": "نُقلت إلى الإنترنت"}
-CITIES = {"riyadh":"الرياض", "malham":"ملهم", "jeddah":"جدة", "dammam":"الدمام",
-          "dhahran":"الظهران", "makkah":"مكة المكرمة", "medina":"المدينة المنورة",
-          "al khobar":"الخبر", "alula":"العلا", "abha":"أبها", "tabuk":"تبوك"}
-CHANGES = {"start":"تاريخ البداية", "end":"تاريخ النهاية", "city":"المدينة", "venue":"المقر",
+REGIONS = json.loads((ROOT / "scripts/regions.json").read_text())
+REGION_NAMES = {"الرياض":"riyadh region", "مكة المكرمة":"makkah region", "المدينة المنورة":"madinah region",
+                "القصيم":"qassim", "الشرقية":"eastern province", "عسير":"asir", "تبوك":"tabuk region",
+                "حائل":"hail region", "الحدود الشمالية":"northern borders", "جازان":"jazan region",
+                "نجران":"najran region", "الباحة":"al baha region", "الجوف":"al jouf"}
+
+
+def normalized(value):
+    plain = unicodedata.normalize("NFKD", str(value or "")).lower()
+    plain = "".join(char for char in plain if not unicodedata.combining(char) and char != "ـ")
+    return " ".join(re.sub(r"[^\w ]", " ", plain).split())
+
+
+CITIES = {normalized(alias):(region, city) for region, cities in REGIONS.items()
+          for city, aliases in cities.items() for alias in [city, *aliases]}
+AREAS = {normalized(alias):region for region, english in REGION_NAMES.items() for alias in [region, english]}
+
+
+def geography(city, area="", venue=""):
+    explicit = CITIES.get(normalized(city))
+    region = AREAS.get(normalized(area))
+    place = normalized(venue)
+    for alias in ("ملهم", "malham", "mulham"):
+        if re.search(r"(?<!\w)" + alias + r"(?!\w)", place):
+            return "الرياض", "ملهم"
+    if explicit:
+        return explicit
+    return region, str(city).strip() or None
+
+
+CHANGES = {"start":"تاريخ البداية", "end":"تاريخ النهاية", "region":"المنطقة", "city":"المدينة", "venue":"المقر",
            "eventStatus":"حالة الفعالية", "registrationStatus":"حالة التسجيل",
            "registrationUrl":"رابط التسجيل"}
 MONTHS = "January February March April May June July August September October November December".split()
@@ -41,12 +78,24 @@ class Page(HTMLParser):
     def __init__(self, body, url):
         super().__init__()
         self.url, self.links, self.documents, self.meta = url, [], [], {}
+        self.feeds, self.micro = [], {}
+        self.heading, self.in_heading = "", False
         self.title = self.label = self.href = self.script = ""
         self.in_title = self.in_json = False
         self.feed(body)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        item = attrs.get("itemprop")
+        value = attrs.get("content") or attrs.get("datetime")
+        if item and value:
+            self.micro[item] = value
+        if tag == "link" and attrs.get("type") in {"application/rss+xml", "application/atom+xml"}:
+            href = attrs.get("href")
+            if href:
+                self.feeds.append(urljoin(self.url, href))
+        if tag == "h1":
+            self.in_heading = True
         if tag == "script":
             self.in_json = attrs.get("type") == "application/ld+json"
         elif tag == "title":
@@ -62,6 +111,8 @@ class Page(HTMLParser):
             self.script += data
         if self.in_title:
             self.title += data
+        if self.in_heading:
+            self.heading += data
         if self.href:
             self.label += data
 
@@ -74,6 +125,8 @@ class Page(HTMLParser):
             self.script, self.in_json = "", False
         elif tag == "title":
             self.in_title = False
+        elif tag == "h1":
+            self.in_heading = False
         elif tag == "a" and self.href:
             link = safe_url(urljoin(self.url, self.href))
             if link:
@@ -85,12 +138,51 @@ def safe_url(url):
     return url if isinstance(url, str) and urlsplit(url).scheme == "https" and urlsplit(url).hostname else None
 
 
-def read_bytes(url):
+def request_bytes(url, headers=None, attempts=2):
     encoded = quote(url, safe=":/?&=%#@+;,[]")
-    request = Request(encoded, headers={"User-Agent": "TalentsSeaEvents/1.0 (+https://github.com/arwang1/talents-sea-events)"})
-    with urlopen(request, timeout=15) as response:
-        return response.read(4_000_001), response.url
+    request = Request(encoded, headers=headers or {"User-Agent": "TalentsSeaEvents/2.0 (+https://github.com/arwang1/talents-sea-events)"})
+    for attempt in range(attempts):
+        try:
+            with urlopen(request, timeout=8) as response:
+                return response.read(4_000_001), response.url
+        except HTTPError as error:
+            if error.code not in {429, 500, 502, 503, 504} or attempt + 1 == attempts:
+                raise
+            retry = error.headers.get("Retry-After", "")
+            if retry and (not retry.isdigit() or int(retry) > 5):
+                raise
+            time.sleep(int(retry) if retry else 1)
+        except (URLError, TimeoutError):
+            if attempt + 1 == attempts:
+                raise
+            time.sleep(1)
 
+
+def read_bytes(url):
+    return request_bytes(url)
+
+
+def api_read(url, token):
+    body, _ = request_bytes(url, {"Accept":"application/json", "X-Subscription-Token":token}, attempts=1)
+    return json.loads(body)
+
+
+def failure_reason(error):
+    if isinstance(error, HTTPError):
+        messages = {401:"يتطلب تسجيل الدخول", 403:"رفض الخادم الوصول", 404:"الصفحة غير موجودة",
+                    429:"حد الطلبات", 503:"الخادم غير متاح مؤقتاً"}
+        return f"HTTP {error.code} · " + messages.get(error.code, "استجابة غير ناجحة من الخادم")
+    reason = getattr(error, "reason", error)
+    if isinstance(reason, TimeoutError):
+        return "انتهت مهلة الاتصال"
+    message = str(reason).lower()
+    if "certificate" in message or "ssl" in message:
+        return "تعذر التحقق من اتصال TLS"
+    if "name or service" in message or "getaddrinfo" in message or "resolve" in message:
+        return "تعذر العثور على عنوان النطاق"
+    if isinstance(error, (ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError)):
+        return "تغير تنسيق بيانات المصدر أو تعذر قراءتها"
+    return "تعذر الاتصال بالمصدر"
 
 def read(url):
     body, final = read_bytes(url)
@@ -99,7 +191,7 @@ def read(url):
 
 def load_page(url):
     body, final = read(url)
-    if "/error/404" in final.lower():
+    if "/error/404" in final.lower() or re.search(r"<title[^>]*>\s*(?:just a moment|access denied|attention required)", body, re.I):
         raise ValueError("صفحة غير متاحة")
     return Page(body, final)
 
@@ -115,7 +207,7 @@ def objects(value):
 
 
 def category(text):
-    return next((name for name, pattern in TOPICS.items() if re.search(pattern, text, re.I)), None)
+    return next((name for name, pattern in TOPICS.items() if re.search(pattern, text + " " + normalized(text), re.I)), None)
 
 
 def day(value):
@@ -148,7 +240,21 @@ def registration(page, offers, ticket=None):
 
 def extract(page, source, known):
     records = []
-    for item in (obj for doc in page.documents for obj in objects(doc)):
+    items = [obj for doc in page.documents for obj in objects(doc)]
+    if page.micro.get("startDate") and (page.heading or page.micro.get("name")):
+        items.append({"@type":"Event", "name":page.heading.strip() or page.micro.get("name"),
+                      "description":page.meta.get("description", ""), "startDate":page.micro["startDate"],
+                      "endDate":page.micro.get("endDate"), "eventStatus":page.micro.get("eventStatus"),
+                      "location":{"name":page.micro.get("location"), "address":page.micro}})
+    if source.get("format") == "fii-announcement":
+        vertex = " ".join((page.heading, page.title))
+        visible = re.search(r"October\s+(\d{1,2})\s*[-–—]\s*(\d{1,2})[,]?\s+(20\d{2})", vertex, re.I)
+        if visible and "fii10" in vertex.lower() and re.search(r"riyadh", page.meta.get("description", ""), re.I):
+            first, last, year = visible.groups()
+            items.append({"@type":"Event", "name":"FII10 Week", "startDate":f"{year}-10-{int(first):02}",
+                          "endDate":f"{year}-10-{int(last):02}", "eventStatus":"EventRescheduled",
+                          "location":{"address":{"addressLocality":"Riyadh","addressCountry":"SA"}}})
+    for item in items:
         types = item.get("@type", [])
         if isinstance(types, str):
             types = [types]
@@ -166,13 +272,21 @@ def extract(page, source, known):
         if not isinstance(location, dict):
             location = {}
         address = location.get("address", {})
+        if isinstance(address, str):
+            address = {"addressLocality":address} if normalized(address) in CITIES else {}
         if not isinstance(address, dict):
             address = {}
         country = address.get("addressCountry", "")
         if isinstance(country, dict):
             country = country.get("name", "")
-        city = str(address.get("addressLocality") or "")
-        if not source.get("key") and str(country).lower() not in {"sa", "sau", "saudi arabia", "السعودية"} and city.lower() not in CITIES and city not in CITIES.values():
+        city_value = address.get("addressLocality") or ""
+        venue = location.get("name")
+        if not isinstance(venue, str):
+            venue = None
+        if str(country).strip() and normalized(country) not in {"sa", "sau", "saudi arabia", "السعودية", "المملكة العربية السعودية"}:
+            continue
+        region, city = geography(city_value, address.get("addressRegion"), str(venue or "") + " " + page.meta.get("description", ""))
+        if not source.get("key") and not country and not region:
             continue
         start, end = day(item.get("startDate")), day(item.get("endDate"))
         if source.get("format") == "visible-title":
@@ -183,7 +297,7 @@ def extract(page, source, known):
                 start, end = (date(int(year), month, int(value)).isoformat() for value in (first, last))
                 title = page.title.split("|")[0].strip()
         status = STATUS.get(str(item.get("eventStatus", "")).rsplit("/", 1)[-1], "غير معلنة")
-        fingerprint = source["key"] if source.get("key") else page.url + "|" + str(item.get("@id") or title)
+        fingerprint = source["key"] if source.get("key") else page_key(page.url) + "|" + str(item.get("@id") or normalized(re.sub(r"20\d{2}", "", title)))
         identifier = hashlib.sha256(fingerprint.encode()).hexdigest()[:16]
         if not start or (end or start) < TODAY.isoformat():
             if identifier not in known or status not in {"ملغاة", "مؤجلة"}:
@@ -199,9 +313,9 @@ def extract(page, source, known):
         if status in {"ملغاة", "مؤجلة"}:
             reg_status = "مغلق" if status == "ملغاة" else "معلّق"
         records.append({"id":identifier, "name":title, "start":start, "end":end,
-                        "city":CITIES.get(city.lower(), city) or None, "venue":location.get("name"),
+                        "region":region, "city":city, "venue":venue,
                         "sourceUrl":page.url, "source":source["name"], "category":topic,
-                        "priority":source.get("priority", "عالية" if topic in list(TOPICS)[:3] else "متوسطة"),
+                        "priority":source.get("priority", "عالية" if topic in list(TOPICS)[:5] else "متوسطة"),
                         "participation":source.get("participation", "حضور ولقاءات مهنية"),
                         "eventStatus":status, "registrationStatus":reg_status, "registrationUrl":reg_url})
     return records
@@ -254,25 +368,51 @@ def scan_hrdf(page, source, known):
         if status in {"ملغاة", "مؤجلة"}:
             reg_status = "مغلق" if status == "ملغاة" else "معلّق"
         venue = cells.get("G", "").strip()
-        cities = set(CITIES.values())
+        region, city = geography(venue)
+        if not region:
+            for component in re.split(r"[-–،,]", venue):
+                region, city = geography(component.strip())
+                if region:
+                    break
+        if not region:
+            city = None
         if (end or start) >= TODAY or status in {"ملغاة", "مؤجلة"}:
             records.append({"id": identifier, "name": title, "start": start.isoformat(),
-                            "end": end.isoformat() if end else None, "city":venue if venue in cities else None,
+                            "end": end.isoformat() if end else None, "region":region, "city":city,
                             "venue":venue or None, "sourceUrl":event_page.url, "source":source["name"],
-                            "category":topic, "priority":"عالية" if topic in list(TOPICS)[:3] else "متوسطة",
+                            "category":topic, "priority":"عالية" if topic in list(TOPICS)[:5] else "متوسطة",
                             "participation":"حضور ولقاءات مهنية", "eventStatus":status,
                             "registrationStatus":reg_status, "registrationUrl":reg_url})
     return records, failures
 
 
 
+def is_official_domain(url):
+    domain = host(url)
+    return domain.endswith((".gov.sa", ".edu.sa"))
+
+
 def scan(source, known, trusted_hosts):
-    url = source["url"]
-    mode = source.get("format")
-    candidates, pages, failures = [], [], 0
+    url, mode = source["url"], source.get("format")
+    candidates, pages, problems, discovered, peers = [], [], [], 0, set()
+    connected, processed = False, False
+
+    def note(link, error):
+        problems.append({"url":link, "reason":failure_reason(error)})
+
+    def finish(records):
+        return records, {
+            "name":source["name"], "url":url, "scopeRegion":source.get("scopeRegion"),
+            "status":("partial" if problems else "checked") if processed else "unavailable",
+            "connected":connected, "extracted":bool(records),
+            "checkedAt":STAMP, "found":len(records), "pages":len(pages),
+            "candidates":discovered, "errors":problems[:8],
+        }, peers
+
     try:
         if mode == "utd":
             body, _ = read(url)
+            connected = True
             asset = re.search(r'src="(/assets/[^"]+\.js)"', body)
             script, _ = read(urljoin(url, asset.group(1))) if asset else ("", "")
             feed = re.search(r"https://docs\.google\.com/spreadsheets/d/[\w-]+/gviz/tq\?tqx=out:csv&sheet=Events", script)
@@ -286,61 +426,145 @@ def scan(source, known, trusted_hosts):
                 if start and (day(row.get("end_date")) or start) >= TODAY.isoformat():
                     if category((row.get("title_ar") or "") + " " + (row.get("title_en") or "")):
                         candidates.append(row.get("website_link"))
+            processed = True
         else:
-            page = load_page(url)
+            page = None
+            for endpoint in [url, *source.get("alternatives", [])]:
+                try:
+                    page = load_page(endpoint)
+                    connected = True
+                    break
+                except (OSError, ValueError) as error:
+                    note(endpoint, error)
+            if page is None:
+                return finish([])
+            if source.get("dynamic"):
+                try:
+                    page = render(page, Page)
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
+                    note(page.url, error)
             if mode == "hrdf":
                 records, failures = scan_hrdf(page, source, known)
-                return records, {"name":source["name"], "url":url, "status":"partial" if failures else "checked",
-                                 "checkedAt":STAMP, "found":len(records)}
-            if mode == "directory":
+                pages.append(page)
+                processed = True
+                if failures:
+                    problems.append({"url":page.url, "reason":f"تعذر التحقق من {failures} صفحات تفاصيل"})
+                return finish(records)
+            elif mode == "directory":
+                pages.append(page)
                 relevant = [link for link, label in page.links if "/events/" in link and category(unquote(link).replace("-", " ") + " " + label)]
-                for link in list(dict.fromkeys(relevant))[:10]:
+                for link in list(dict.fromkeys(relevant))[:8]:
                     try:
                         listing = load_page(link)
+                        pages.append(listing)
                         candidates.extend(dest for dest, label in listing.links
                                           if label and re.search(r"رسمي|المنظم|organizer|official website|موقع الفعالية", label, re.I))
-                    except (OSError, ValueError):
-                        failures += 1
+                    except (OSError, ValueError) as error:
+                        note(link, error)
+            elif mode == "official":
+                pages, errors, discovered = discover(source, page, read_bytes, load_page, category)
+                for link, error in errors:
+                    note(link, error)
             else:
                 pages.append(page)
-                if mode == "official":
-                    host = urlsplit(page.url).hostname
-                    candidates.extend(link for link, label in page.links
-                                      if urlsplit(link).hostname == host and category(unquote(link).replace("-", " ") + " " + label))
+            if mode not in {"utd", "directory"}:
                 candidates.extend(event["sourceUrl"] for event in known.values()
-                                  if event["source"] == source["name"] and event["sourceUrl"] != page.url)
-    except (OSError, ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError) as exc:
-        print(f'{source["name"]}: {exc}')
-        return [], {"name":source["name"], "url":url, "status":"unavailable", "checkedAt":STAMP, "found":0}
-    approved = [link for link in dict.fromkeys(candidates) if safe_url(link)
-                and (mode not in {"directory", "utd"} or urlsplit(link).hostname in trusted_hosts)]
-    for link in approved[:12]:
+                                  if event["source"] == source["name"] and page_key(event["sourceUrl"]) not in {page_key(item.url) for item in pages})
+            processed = True
+    except (OSError, ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError) as error:
+        note(url, error)
+
+    approved = []
+    for link in dict.fromkeys(candidates):
+        if not safe_url(link):
+            continue
+        if mode not in {"directory", "utd"} or host(link) in trusted_hosts or is_official_domain(link):
+            approved.append(link)
+        if is_official_domain(link) and host(link) not in trusted_hosts:
+            peers.add(link)
+    for link in approved[:8]:
         try:
             pages.append(load_page(link))
-        except (OSError, ValueError):
-            failures += 1
-    records = [record for page in pages for record in extract(page, source, known)]
-    report = {"name":source["name"], "url":url, "status":"partial" if failures else "checked",
-              "checkedAt":STAMP, "found":len(records)}
-    return records, report
+        except (OSError, ValueError) as error:
+            note(link, error)
+    if mode == "official":
+        for page in pages:
+            for link, label in page.links:
+                if is_official_domain(link) and host(link) not in trusted_hosts and category(unquote(link).replace("-", " ") + " " + label):
+                    peers.add(link)
+    records = []
+    for page in pages:
+        if mode == "directory" and host(page.url) == host(url):
+            continue
+        try:
+            records.extend(extract(page, source, known))
+        except (ValueError, TypeError, OverflowError, AttributeError) as error:
+            note(page.url, error)
+    discovered += len(set(link for link in candidates if link))
+    return finish(records)
+
+
+def equivalent(left, right):
+    if left["id"] == right["id"]:
+        return True
+    left_name = normalized(re.sub(r"20\d{2}", "", left["name"]))
+    right_name = normalized(re.sub(r"20\d{2}", "", right["name"]))
+    if left_name != right_name:
+        return False
+    if page_key(left["sourceUrl"]) == page_key(right["sourceUrl"]):
+        return True
+    return left["start"] == right["start"] and bool(left.get("city")) and left["city"] == right.get("city")
 
 
 def main():
     sources = json.loads((ROOT / "scripts/sources.json").read_text())
     old = json.loads(DATA.read_text()) if DATA.exists() else {}
     known = {event["id"]:event for event in old.get("events", [])}
-    hosts = {urlsplit(source["url"]).hostname for source in sources if source.get("format") not in {"utd", "directory"}}
-    with ThreadPoolExecutor(max_workers=10) as workers:
-        results = list(workers.map(lambda src: scan(src, known, hosts), sources))
-    reports = [report for _, report in results]
+    for event in known.values():
+        if not event.get("region"):
+            event["region"], event["city"] = geography(event.get("city"), venue=event.get("venue") or "")
+    hosts = {host(source["url"]) for source in sources if source.get("format") not in {"utd", "directory"}}
+    regions = {source["scopeRegion"]:source["searchRegion"] for source in sources if source.get("searchRegion")}
+    with ThreadPoolExecutor(max_workers=12) as workers:
+        search = workers.submit(search_web, regions, api_read)
+        results = list(workers.map(lambda source: scan(source, known, hosts), sources))
+        indexed, search_report = search.result()
+        peers = {link for _, _, links in results for link in links}
+        retained = old.get("discoveredSources", [])
+        verified = {host(source["url"]):source for source in retained if host(source["url"]) not in hosts}
+        root_by_host = {host(source["url"]):source for source in sources}
+        indexed_urls = {entry["url"] for entry in indexed.values()}
+        external = {}
+        for link in sorted(peers | indexed_urls):
+            domain = host(link)
+            if domain in hosts:
+                if link in indexed_urls and not any(page_key(link) == page_key(source["url"]) for source in sources):
+                    parent = root_by_host[domain]
+                    if parent.get("format") == "official":
+                        external[page_key(link)] = {"name":parent["name"], "url":link}
+            elif is_official_domain(link):
+                parent = verified.get(domain, {"name":domain, "url":f"https://{urlsplit(link).netloc}/", "format":"official"})
+                verified[domain] = parent
+                external[domain] = {**parent, "calendars":[link]}
+        def rotation(source):
+            return hashlib.sha256((TODAY.isoformat() + "|" + source["url"]).encode()).hexdigest()
+
+        active = sorted(verified.values(), key=lambda source:source["url"])[:150]
+        run_sources = sorted(external.values(), key=rotation)[:16]
+        seen_hosts = {host(source["url"]) for source in run_sources}
+        run_sources.extend(source for source in sorted(active, key=rotation) if host(source["url"]) not in seen_hosts)
+        results.extend(workers.map(lambda source: scan(source, known, hosts | set(verified)), run_sources[:24]))
+    reports = [report for _, report, _ in results]
     if all(report["status"] == "unavailable" for report in reports):
-        raise SystemExit("تعذّر الوصول إلى جميع المصادر")
+        raise SystemExit("تعذرت معالجة جميع المصادر")
     latest, history = {}, old.get("changes", [])
-    for records, _ in results:
+    for records, _, _ in results:
         for event in records:
-            if any(saved["sourceUrl"].rstrip("/") == event["sourceUrl"].rstrip("/")
-                   and saved["start"] == event["start"] and saved["name"] == event["name"] for saved in latest.values()):
+            if any(equivalent(event, saved) for saved in latest.values()):
                 continue
+            previous = known.get(event["id"]) or next((item for item in known.values() if equivalent(event, item)), None)
+            if previous:
+                event["id"] = previous["id"]
             latest[event["id"]] = event
     for identifier, event in latest.items():
         previous = known.get(identifier)
@@ -350,17 +574,20 @@ def main():
             history.insert(0, {"id":identifier, "name":event["name"], "at":STAMP, "type":"updated" if previous else "new", "fields":updates})
         event["verifiedAt"] = STAMP
     for identifier, event in known.items():
-        if identifier not in latest and (event.get("end") or event["start"]) >= TODAY.isoformat():
+        if identifier not in latest and ((event.get("end") or event["start"]) >= TODAY.isoformat()
+                                      or event["eventStatus"] in {"ملغاة", "مؤجلة"} and event["verifiedAt"][:10] >= (TODAY - timedelta(days=30)).isoformat()):
             latest[identifier] = event
     for event in latest.values():
         event["stale"] = event["verifiedAt"] != STAMP
     result = {"updatedAt":STAMP, "events":sorted(latest.values(), key=lambda x: (x["start"], x["name"])),
-              "changes":history[:60], "sources":reports}
+              "changes":history[:120], "sources":reports, "discoveredSources":active,
+              "regions":list(REGIONS), "search":search_report,
+              "discoveredEvents":sum(change["at"] == STAMP and change["type"] == "new" for change in history)}
     DATA.parent.mkdir(parents=True, exist_ok=True)
     temporary = DATA.with_suffix(".tmp")
     temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     temporary.replace(DATA)
-    print(f'{len(latest)} events, {sum(r["status"] == "checked" for r in reports)}/{len(reports)} sources checked')
+    print(f'{len(latest)} events, {sum(r["status"] != "unavailable" for r in reports)}/{len(reports)} sources processed')
 
 
 if __name__ == "__main__":

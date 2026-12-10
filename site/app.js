@@ -50,8 +50,9 @@ function row(event) {
   const date = element("td");
   date.append(element("span", dateLabel(event.start), "date"));
   if (event.end && event.end !== event.start) date.append(element("small", "إلى " + dateLabel(event.end), "date"));
-  const place = element("td", event.city || missing);
-  place.append(element("small", event.venue || "المقر غير معلن"));
+  const region = element("td", event.region || missing);
+  const city = element("td", event.city || missing);
+  const venue = element("td", event.venue || missing);
   const registration = element("td");
   registration.append(pill(event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
   if (event.registrationUrl) registration.append(link("صفحة التسجيل ↗", event.registrationUrl));
@@ -59,27 +60,28 @@ function row(event) {
   source.append(link(event.source + " ↗", event.sourceUrl));
   const priority = element("td");
   priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
-  tr.append(title, date, place, registration, source, priority, element("td", event.participation));
+  tr.append(title, date, region, city, venue, registration, source, priority, element("td", event.participation));
   return tr;
 }
 
 function render() {
   if (!loaded) return;
-  const { query, from, to, city, category, priority, sort } = Object.fromEntries(
-    ["query", "from", "to", "city", "category", "priority", "sort"].map(id => [id, byId(id).value])
+  const { query, from, to, region, city, category, priority, sort } = Object.fromEntries(
+    ["query", "from", "to", "region", "city", "category", "priority", "sort"].map(id => [id, byId(id).value])
   );
   const term = normalize(query.trim());
   const order = {
     start: (a, b) => a.start.localeCompare(b.start),
     latest: (a, b) => b.start.localeCompare(a.start),
+    region: (a, b) => collator.compare(a.region || "", b.region || ""),
     city: (a, b) => collator.compare(a.city || "", b.city || ""),
     category: (a, b) => collator.compare(a.category, b.category),
     priority: (a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)
   };
   const shown = events.filter(event =>
-    normalize([event.name, event.city, event.venue, event.category, event.source].join(" ")).includes(term) &&
+    normalize([event.name, event.region, event.city, event.venue, event.category, event.source].join(" ")).includes(term) &&
     (!from || (event.end || event.start) >= from) && (!to || event.start <= to) &&
-    (!city || event.city === city) && (!category || event.category === category) &&
+    (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
     (!priority || event.priority === priority)
   ).sort(order[sort]);
   byId("rows").replaceChildren(...shown.map(row));
@@ -108,11 +110,65 @@ function showChanges(changes) {
   }
 }
 
-function showSources(sources) {
-  const labels = { checked: "تم الفحص", partial: "فحص جزئي", unavailable: "تعذّر الوصول" };
+function showRegions(regions, upcoming) {
+  byId("region").append(...regions.map(region => new Option(region, region)));
+  for (const region of regions) {
+    const count = upcoming.filter(event => event.region === region).length;
+    const button = element("button", null, "region-tile");
+    button.type = "button";
+    button.append(element("span", region), element("strong", number.format(count)));
+    button.addEventListener("click", () => {
+      filters.reset();
+      byId("region").value = region;
+      render();
+      location.hash = "events";
+    });
+    byId("region-list").append(button);
+  }
+  const unspecified = upcoming.filter(event => !event.region).length;
+  if (unspecified) byId("region-list").append(element("p", "المنطقة غير معلنة لـ " + number.format(unspecified) + " فعالية."));
+}
+
+function showSources(data) {
+  const sources = data.sources;
+  const labels = { checked: "فحص مكتمل", partial: "فحص جزئي", unavailable: "تعذّر الفحص" };
+  const coverage = [
+    ["مصادر فُحصت بنجاح", sources.filter(source => source.status === "checked").length],
+    ["مصادر بفحص جزئي", sources.filter(source => source.status === "partial").length],
+    ["مصادر تعذّر فحصها", sources.filter(source => source.status === "unavailable").length],
+    ["فعاليات جديدة في آخر جولة", data.discoveredEvents ?? 0]
+  ];
+  for (const [label, count] of coverage) {
+    const box = element("article");
+    const text = element("div");
+    text.append(element("p", label), element("strong", number.format(count)));
+    box.append(text);
+    byId("coverage").append(box);
+  }
+  const search = data.search;
+  byId("scan-note").textContent = search?.status === "disabled" || !search
+    ? "يجري الاكتشاف عبر روابط وتقويمات المصادر. البحث عبر فهرس الويب يحتاج إلى مفتاح Brave Search API."
+    : "استعلامات فهرس الويب " + number.format(search.queries) + " · روابط مرشحة " + number.format(search.results)
+      + (search.failedQueries ? " · استعلامات متعذرة " + number.format(search.failedQueries) : "");
   byId("source-list").append(...sources.map(source => {
     const item = element("article");
-    item.append(link(source.name, source.url), pill(labels[source.status], source.status === "checked" ? "good" : "warn"));
+    const summary = element("div", null, "source-summary");
+    summary.append(link(source.name, source.url),
+      pill(labels[source.status], source.status === "checked" ? "good" : "warn"));
+    const detail = element("small",
+      (source.connected ? "تم الاتصال" : "الاتصال غير مؤكد") + " · " +
+      (source.extracted ? number.format(source.found) + " نتيجة مستخرجة" : "لم تُستخرج فعاليات مؤكدة"));
+    item.append(summary, detail);
+    if (source.errors?.length) {
+      const details = element("details");
+      details.append(element("summary", "تفاصيل التعذر"));
+      for (const error of source.errors) {
+        const entry = element("p");
+        entry.append(link(error.reason, error.url));
+        details.append(entry);
+      }
+      item.append(details);
+    }
     return item;
   }));
 }
@@ -147,7 +203,8 @@ setNavigation();
     byId("updated").textContent = "آخر تحديث ناجح · " + timeFormat.format(new Date(data.updatedAt)) + " بتوقيت الرياض";
     ["city", "category", "priority"].forEach(fill);
     showChanges(data.changes);
-    showSources(data.sources);
+    showRegions(data.regions || [], upcoming);
+    showSources(data);
     loaded = true;
     render();
   } catch (error) {

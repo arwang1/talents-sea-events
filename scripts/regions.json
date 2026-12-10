@@ -1,0 +1,15 @@
+{
+ "الرياض":{"الرياض":["riyadh"],"ملهم":["malham","mulham"],"الخرج":["al kharj"],"الدرعية":["diriyah"],"المجمعة":["al majmaah"],"الدوادمي":["dawadmi"],"وادي الدواسر":["wadi ad dawasir"],"شقراء":["shaqra"],"الزلفي":["zulfi"]},
+ "مكة المكرمة":{"مكة المكرمة":["مكة","makkah","mecca"],"جدة":["jeddah","jiddah"],"الطائف":["taif","ta'if"],"رابغ":["rabigh"],"مدينة الملك عبدالله الاقتصادية":["kaec","king abdullah economic city"],"ثول":["thuwal"],"القنفذة":["qunfudhah"],"الليث":["al lith"]},
+ "المدينة المنورة":{"المدينة المنورة":["المدينة","medina","madinah","al madinah"],"ينبع":["yanbu"],"العلا":["alula","al ula"],"بدر":["badr"],"خيبر":["khaybar"]},
+ "القصيم":{"بريدة":["buraydah","buraidah","بريده"],"عنيزة":["unayzah","onaizah"],"الرس":["ar rass"],"البكيرية":["bukayriyah"]},
+ "الشرقية":{"الدمام":["dammam"],"الظهران":["dhahran"],"الخبر":["khobar","al khobar"],"الأحساء":["al ahsa","al hasa","احساء"],"الهفوف":["hofuf"],"الجبيل":["jubail"],"القطيف":["qatif"],"حفر الباطن":["hafr al batin"],"رأس تنورة":["ras tanura"],"بقيق":["abqaiq"]},
+ "عسير":{"أبها":["abha"],"خميس مشيط":["khamis mushait"],"بيشة":["bisha"],"محايل عسير":["muhayil asir"],"النماص":["al namas"],"أحد رفيدة":["ahad rufaidah"]},
+ "تبوك":{"تبوك":["tabuk"],"ضباء":["duba"],"الوجه":["al wajh"],"أملج":["umluj"],"تيماء":["tayma"],"نيوم":["neom"]},
+ "حائل":{"حائل":["hail","ha'il"],"بقعاء":["baqaa"]},
+ "الحدود الشمالية":{"عرعر":["arar"],"رفحاء":["rafha"],"طريف":["turaif"]},
+ "جازان":{"جازان":["جيزان","jazan","jizan","gizan"],"صبيا":["sabya"],"أبو عريش":["abu arish"],"صامطة":["samtah"],"فرسان":["farasan"]},
+ "نجران":{"نجران":["najran"],"شرورة":["sharurah"]},
+ "الباحة":{"الباحة":["al baha","al bahah","baha"],"بلجرشي":["baljurashi"],"المخواة":["al makhwah"]},
+ "الجوف":{"سكاكا":["sakaka","sakakah"],"دومة الجندل":["dumat al jandal"],"القريات":["qurayyat"],"طبرجل":["tabarjal"]}
+}

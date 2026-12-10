@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-12-10T10:19:49+00:00",
+  "updatedAt": "2026-12-10T10:30:32+00:00",
   "events": [
     {
       "id": "fdd2d0cdff48b1ba",
       "name": "DeepFest 2027",
       "start": "2027-04-12",
       "end": "2027-04-15",
+      "region": "الرياض",
       "city": "ملهم",
       "venue": "Riyadh Exhibition and Convention Center - Malham",
       "sourceUrl": "https://deepfest.com/",
@@ -15,15 +16,16 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:12:19+00:00",
-      "stale": true
+      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "stale": false
     },
     {
       "id": "a76f47a688f22080",
       "name": "Leap 2027 Tech Conference",
       "start": "2027-04-12",
       "end": "2027-04-15",
-      "city": "الرياض",
+      "region": "الرياض",
+      "city": "ملهم",
       "venue": "Riyadh Exhibition and Convention Center",
       "sourceUrl": "https://onegiantleap.com/",
       "source": "LEAP",
@@ -32,8 +34,59 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:13:02+00:00",
-      "stale": true
+      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "stale": false
+    },
+    {
+      "id": "126f070dc87007f7",
+      "name": "FII10 Week",
+      "start": "2027-10-25",
+      "end": "2027-10-28",
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": null,
+      "sourceUrl": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
+      "source": "إعلان معهد مبادرة مستقبل الاستثمار",
+      "category": "الشراكات",
+      "priority": "متوسطة",
+      "eventStatus": "أُعيدت جدولتها",
+      "registrationStatus": "غير معلنة",
+      "registrationUrl": null,
+      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "stale": false
+    },
+    {
+      "id": "fe79909147baa5dc",
+      "name": "Seamless Saudi Arabia 2027",
+      "start": "2027-11-02",
+      "end": "2027-11-03",
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": "Riyadh Front",
+      "sourceUrl": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
+      "source": "Seamless Saudi Arabia",
+      "category": "التحول الرقمي",
+      "priority": "متوسطة",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
+      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "stale": false
     }
+  ],
+  "regions": [
+    "الرياض",
+    "مكة المكرمة",
+    "المدينة المنورة",
+    "القصيم",
+    "الشرقية",
+    "عسير",
+    "تبوك",
+    "حائل",
+    "الحدود الشمالية",
+    "جازان",
+    "نجران",
+    "الباحة",
+    "الجوف"
   ]
 }

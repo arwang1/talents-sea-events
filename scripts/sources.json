@@ -1,0 +1,18 @@
+[
+  {"name":"LEAP","url":"https://onegiantleap.com/","key":"leap","ticket":"https://onegiantleap.com/attend/2027-tickets","category":"الذكاء الاصطناعي","priority":"عالية","participation":"لقاءات شراكات واستكشاف حلول"},
+  {"name":"DeepFest","url":"https://deepfest.com/","key":"deepfest","format":"visible-title","category":"الذكاء الاصطناعي","priority":"عالية","participation":"حضور الجلسات ولقاءات الشراكات"},
+  {"name":"HR Tech Saudi Summit","url":"https://hrtechsaudi.com/","category":"تقنيات الموارد البشرية"},
+  {"name":"تحالف","url":"https://tahaluf.com/","format":"official"},
+  {"name":"بيبان","url":"https://bibanglobal.sa/ar/","category":"الشراكات"},
+  {"name":"معارض UTD","url":"https://utdexhibitions.com/","format":"utd"},
+  {"name":"عالم الفعاليات","url":"https://ksaevent.com/","format":"directory"},
+  {"name":"صندوق تنمية الموارد البشرية (هدف)","url":"https://www.hrdf.org.sa/","format":"official"},
+  {"name":"جامعة الملك عبدالله للعلوم والتقنية","url":"https://www.kaust.edu.sa/en/news","format":"official"},
+  {"name":"جامعة الملك فهد للبترول والمعادن","url":"https://www.kfupm.edu.sa/","format":"official"},
+  {"name":"جامعة الملك عبدالعزيز","url":"https://www.kau.edu.sa/en","format":"official"},
+  {"name":"غرفة الرياض","url":"https://www.chamber.sa/Pages/default.aspx","format":"official"},
+  {"name":"غرفة جدة","url":"https://www.jcci.org.sa/","format":"official"},
+  {"name":"غرفة الشرقية","url":"https://www.chamber.org.sa/","format":"official"},
+  {"name":"اتحاد الغرف السعودية","url":"https://fsc.org.sa/","format":"official"},
+  {"name":"سدايا","url":"https://sdaia.gov.sa/","format":"official"}
+]

@@ -1,0 +1,39 @@
+{
+  "updatedAt": "2026-12-10T10:06:53+00:00",
+  "events": [
+    {
+      "id": "fdd2d0cdff48b1ba",
+      "name": "DeepFest 2027",
+      "start": "2027-04-12",
+      "end": "2027-04-15",
+      "city": "ملهم",
+      "venue": "Riyadh Exhibition and Convention Center - Malham",
+      "sourceUrl": "https://deepfest.com/",
+      "source": "DeepFest",
+      "category": "الذكاء الاصطناعي",
+      "priority": "عالية",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
+      "verifiedAt": "2026-12-10T10:06:53+00:00",
+      "stale": false
+    },
+    {
+      "id": "a76f47a688f22080",
+      "name": "Leap 2027 Tech Conference",
+      "start": "2027-04-12",
+      "end": "2027-04-15",
+      "city": "الرياض",
+      "venue": "Riyadh Exhibition and Convention Center",
+      "sourceUrl": "https://onegiantleap.com/",
+      "source": "LEAP",
+      "category": "الذكاء الاصطناعي",
+      "priority": "عالية",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
+      "verifiedAt": "2026-12-10T10:06:53+00:00",
+      "stale": false
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T17:13:34+00:00",
+  "updatedAt": "2026-12-10T17:19:05+00:00",
   "events": [
     {
       "id": "5e9750bbb33977e9",
@@ -28,7 +28,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -49,11 +49,6 @@
       "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
       "summary": "برنامج تدريبي عن بُعد لطلاب وطالبات الجامعات السعودية من غير المتخصصين، لتطوير مهارات الذكاء الاصطناعي والأتمتة وتحليل البيانات بالتعاون مع وزارة الاتصالات وتقنية المعلومات ومايكروسوفت.",
       "summarySource": "https://www.kau.edu.sa/ar/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
-      "fieldSources": {
-        "venue": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
-        "registrationUrl": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
-        "registrationStatus": "https://docs.google.com/forms/d/e/1FAIpQLSfBSmXG-PvFehzkBvty-sahX0d-VJdqNHJjX_bUS7iZR3dPZA/viewform?usp=header"
-      },
       "fieldStatus": {
         "region": "notApplicable",
         "city": "notApplicable",
@@ -62,9 +57,14 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
-      "stale": false,
-      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00"
+      "fieldSources": {
+        "venue": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
+        "registrationUrl": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
+        "registrationStatus": "https://docs.google.com/forms/d/e/1FAIpQLSfBSmXG-PvFehzkBvty-sahX0d-VJdqNHJjX_bUS7iZR3dPZA/viewform?usp=header"
+      },
+      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "stale": false
     },
     {
       "id": "bfcc9b95b5ba0ab7",
@@ -93,7 +93,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unannounced"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -122,7 +122,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -152,7 +152,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -185,9 +185,9 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
       "verifiedAt": "2026-12-10T17:13:34+00:00",
-      "stale": false
+      "stale": true
     },
     {
       "id": "a76f47a688f22080",
@@ -219,8 +219,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00",
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -250,7 +250,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -280,7 +280,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -310,7 +310,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     },
     {
@@ -332,10 +332,10 @@
       "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
       "fieldSources": {
-        "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
-        "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
         "start": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
-        "city": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm"
+        "city": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
       "fieldStatus": {
         "region": "confirmed",
@@ -345,8 +345,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00",
-      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:19:05+00:00",
       "stale": false
     }
   ],

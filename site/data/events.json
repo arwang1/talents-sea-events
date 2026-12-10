@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T10:30:32+00:00",
+  "updatedAt": "2026-12-10T10:33:00+00:00",
   "events": [
     {
       "id": "fdd2d0cdff48b1ba",
@@ -17,7 +17,7 @@
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
       "verifiedAt": "2026-12-10T10:30:32+00:00",
-      "stale": false
+      "stale": true
     },
     {
       "id": "a76f47a688f22080",
@@ -34,7 +34,7 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "verifiedAt": "2026-12-10T10:33:00+00:00",
       "stale": false
     },
     {
@@ -52,7 +52,7 @@
       "eventStatus": "أُعيدت جدولتها",
       "registrationStatus": "غير معلنة",
       "registrationUrl": null,
-      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "verifiedAt": "2026-12-10T10:33:00+00:00",
       "stale": false
     },
     {
@@ -70,7 +70,7 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
-      "verifiedAt": "2026-12-10T10:30:32+00:00",
+      "verifiedAt": "2026-12-10T10:33:00+00:00",
       "stale": false
     }
   ],

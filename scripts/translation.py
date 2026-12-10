@@ -2,6 +2,7 @@
 import hashlib
 import os
 import re
+import urllib.error
 import urllib.request
 from functools import lru_cache
 from pathlib import Path
@@ -24,15 +25,22 @@ def prepare(folder):
         return
     with TemporaryDirectory() as temporary:
         archive = Path(temporary) / "en-ar.zip"
-        digest = hashlib.sha256()
-        with urllib.request.urlopen(MODEL_URL, timeout=25) as response, archive.open("wb") as target:
-            while chunk := response.read(1024 * 1024):
-                digest.update(chunk)
-                target.write(chunk)
-                if target.tell() > 100_000_000:
-                    raise ValueError("حجم نموذج الترجمة غير متوقع")
-        if digest.hexdigest() != MODEL_SHA256:
-            raise ValueError("تعذر التحقق من نسخة نموذج الترجمة")
+        for url in (MODEL_URL, MODEL_URL + "?download=1"):
+            request = urllib.request.Request(url, headers={"User-Agent": "TalentsSeaEvents/2.0"})
+            digest = hashlib.sha256()
+            try:
+                with urllib.request.urlopen(request, timeout=25) as response, archive.open("wb") as target:
+                    while chunk := response.read(1024 * 1024):
+                        digest.update(chunk)
+                        target.write(chunk)
+                        if target.tell() > 100_000_000:
+                            raise ValueError("حجم نموذج الترجمة غير متوقع")
+                if digest.hexdigest() != MODEL_SHA256:
+                    raise ValueError("تعذر التحقق من نسخة نموذج الترجمة")
+                break
+            except (urllib.error.URLError, TimeoutError):
+                if url != MODEL_URL:
+                    raise
         with ZipFile(archive) as package:
             for name in ASSETS:
                 target = folder / name

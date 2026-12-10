@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T18:01:57+00:00",
+  "updatedAt": "2026-12-10T18:10:41+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -42,7 +42,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unannounced"
       },
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -71,7 +71,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -101,7 +101,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -167,7 +167,7 @@
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
         "venue": "https://onegiantleap.com/attend/2027-tickets"
       },
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -197,7 +197,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -227,7 +227,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -257,7 +257,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     },
     {
@@ -292,7 +292,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-10T18:01:57+00:00",
+      "verifiedAt": "2026-12-10T18:10:41+00:00",
       "stale": false
     }
   ]

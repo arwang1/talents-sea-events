@@ -208,18 +208,24 @@ def render(page, parse):
 
 
 QUERY_TOPICS = [
-    ('("معرض توظيف" OR "يوم المهنة" OR "ملتقى الخريجين")', '("career fair" OR "career day" OR "graduate recruitment")'),
+    ('("معرض توظيف" OR "يوم المهنة" OR "ملتقى الخريجين" OR "لقاءات التوظيف" OR "ملتقى التوظيف" OR "اليوم المهني")', '("career fair" OR "career day" OR "graduate recruitment" OR "university career" OR "employment forum")'),
     ('("الموارد البشرية" OR "استقطاب المواهب" OR "تقنيات التوظيف")', '("human resources" OR "talent acquisition" OR "HR tech")'),
-    ('("الذكاء الاصطناعي" OR "التحول الرقمي" OR "تقنيات التوظيف")', '("AI summit" OR "digital transformation" OR "recruitment technology")'),
+    ('("الذكاء الاصطناعي" OR "التحول الرقمي" OR "تقنيات التوظيف" OR "معرض التقنية")', '("AI summit" OR "digital transformation" OR "recruitment technology" OR "technology expo" OR "technology conference")'),
     ('("ريادة الأعمال" OR "فرص الشراكات" OR "ملتقى الاستثمار")', '("entrepreneurship forum" OR "startup expo" OR "investment summit")'),
 ]
 
 
-def daily_queries(regions, today):
+def daily_queries(regions, today, towns=None):
     for offset, (region, english) in enumerate(regions.items()):
         topics = QUERY_TOPICS[(today.toordinal() + offset) % len(QUERY_TOPICS)]
+        places = [town for town in (towns or {}).get(region, {}) if town != region]
+        local = places[(today.toordinal() + offset) % len(places)] if places else None
         for language, place, topic, extra in (("ar", region, topics[0], "السعودية فعالية"),
                                               ("en", english, topics[1], "Saudi Arabia upcoming event")):
+            if local:
+                aliases = towns[region][local]
+                local_term = aliases[0] if language == "en" and aliases else local
+                place = f'("{place}" OR "{local_term}")'
             yield region, language, f"{place} {topic} {extra} ({today.year} OR {today.year + 1})"
 
 
@@ -229,12 +235,14 @@ def account_match(url, account):
     return candidate.startswith(profile + "/")
 
 
-def search_web(regions, api_read, today=None, accounts=()):
+def search_web(regions, api_read, today=None, accounts=(), towns=None):
     token = os.environ.get("BRAVE_SEARCH_API_KEY")
     if not token:
         return {}, {"status":os.environ.get("BRAVE_SEARCH_STATE", "disabled"), "queries":0, "results":0}
     today = today or date.today()
-    queries = [(region, language, query, None) for region, language, query in daily_queries(regions, today)]
+    queries = [(region, language, query, None) for region, language, query in daily_queries(regions, today, towns)]
+    if towns and date(2026, 12, 10) <= today <= date(2026, 12, 22):
+        queries.append(("القصيم", "ar", '"لقاءات القصيم" ("بريدة" OR "20 ديسمبر" OR "صندوق تنمية الموارد البشرية") 2026', None))
     if accounts:
         offset = (today.toordinal() * 4) % len(accounts)
         rotation = (list(accounts)[offset:] + list(accounts)[:offset])[:4]
@@ -281,3 +289,39 @@ def search_web(regions, api_read, today=None, accounts=()):
     state = "unavailable" if failed == attempted else "partial" if failed else "checked"
     return candidates, {"status":state, "queries":attempted, "plannedQueries":len(queries), "results":len(candidates),
                         "failedQueries":failed, "matchedAccountResults":len(posts), "errors":failures}
+
+
+def rank_indexed(candidates, classify, approved, directory_hosts, limit=48):
+    """Classify transient links, then rotate across the regions before filling the verification budget."""
+    audit = {"eligible":0, "unapproved":0, "directory":0, "deferred":0}
+    groups = {}
+    for entry in candidates.values():
+        url = entry["url"]
+        domain = host(url)
+        if domain in SOCIAL_HOSTS or domain in directory_hosts:
+            audit["directory"] += 1
+            continue
+        if not approved(url):
+            audit["unapproved"] += 1
+            continue
+        audit["eligible"] += 1
+        text = unquote(urlsplit(url).path).replace("-", " ")
+        rank = 4 * bool(classify(text)) + 3 * bool(EVENT_PATH.search(text)) + bool(urlsplit(url).path.strip("/"))
+        groups.setdefault(entry.get("region"), []).append((rank, url))
+    for group in groups.values():
+        group.sort(key=lambda item: (-item[0], item[1]))
+    selection, per_host = [], {}
+    while any(groups.values()) and len(selection) < limit:
+        for group in groups.values():
+            while group:
+                _, url = group.pop(0)
+                domain = host(url)
+                if per_host.get(domain, 0) >= 5:
+                    continue
+                per_host[domain] = per_host.get(domain, 0) + 1
+                selection.append(url)
+                break
+            if len(selection) >= limit:
+                break
+    audit["deferred"] = audit["eligible"] - len(selection)
+    return selection, audit

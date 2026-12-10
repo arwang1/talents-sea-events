@@ -9,7 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import update
-from discovery import daily_queries, discover, search_web
+from discovery import daily_queries, discover, rank_indexed, search_web
 from editorial import enrich
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
@@ -196,6 +196,35 @@ class MonitoringTests(unittest.TestCase):
             self.assertEqual(json.loads(ledger.read_text())["reserved"], 930)
             self.assertTrue(reserve(ledger, "2027-01-01"))
             self.assertEqual(json.loads(ledger.read_text())["reserved"], 30)
+
+    def test_candidate_audit_balances_regions_and_preserves_evidence_gate(self):
+        items = {}
+        for region, domain in [("القصيم", "qu.edu.sa"), ("تبوك", "ut.edu.sa"), ("الرياض", "ksu.edu.sa")]:
+            for index in range(10):
+                url = f"https://{domain}/events/ai-summit-{index}"
+                items[url] = {"url":url, "region":region}
+        items["directory"] = {"url":"https://ksaevent.com/events/ai", "region":"القصيم"}
+        items["unknown"] = {"url":"https://unknown.example/event", "region":"تبوك"}
+        selected, audit = rank_indexed(items, update.category, lambda url: urlsplit(url).hostname.endswith(".edu.sa"), {"ksaevent.com"}, 6)
+        self.assertEqual(len(selected), 6)
+        self.assertEqual(len({urlsplit(url).hostname for url in selected[:3]}), 3)
+        self.assertEqual(audit, {"eligible":30, "unapproved":1, "directory":1, "deferred":24})
+
+    def test_qassim_calendar_uses_labeled_time_without_guessing_venue(self):
+        page = update.Page("<h1>استضافة مؤتمر IEEE MECOM 2099</h1><p>2099-11-01T09:00</p><p>وقت البدء</p>"
+                           "<p>2099-11-01T15:00</p><p>وقت الانتهاء</p>", "https://www.qu.edu.sa/events/mecom/")
+        event, = update.extract(page, {"name":"جامعة القصيم"}, {})
+        self.assertEqual(event["start"], "2099-11-01")
+        self.assertEqual(event["registrationStatus"], "لم يُعلن عنه")
+        self.assertIsNone(event["venue"])
+        self.assertIsNone(event["city"])
+
+    def test_bilingual_plan_includes_localities(self):
+        regions = {"القصيم":"Qassim"}
+        towns = {"القصيم":{"عنيزة":["Unaizah"]}}
+        queries = list(daily_queries(regions, date(2026, 12, 10), towns))
+        self.assertIn("عنيزة", queries[0][2])
+        self.assertIn("Unaizah", queries[1][2])
 
 
 if __name__ == "__main__":

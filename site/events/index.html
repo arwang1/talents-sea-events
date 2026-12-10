@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102638">
+  <title>الفعاليات | Talents Sea – Events Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Material+Symbols+Outlined:opsz,wght@24,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../app.js" defer></script>
+</head>
+<body data-page="events" data-root="../">
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <aside class="sidebar">
+    <a href="../" class="brand"><span class="logo" aria-hidden="true">≋</span><span dir="ltr">Talents Sea<small>EVENTS HUB</small></span></a>
+    <nav aria-label="التنقل الرئيسي">
+      <a href="../"><span class="icon" aria-hidden="true">dashboard</span><span>النظرة العامة</span></a>
+      <a href="../events/" aria-current="page"><span class="icon" aria-hidden="true">calendar_month</span><span>الفعاليات</span></a>
+      <a href="../regions/"><span class="icon" aria-hidden="true">location_on</span><span>المناطق</span></a>
+      <a href="../changes/"><span class="icon" aria-hidden="true">history</span><span>سجل التغييرات</span></a>
+      <a href="../sources/"><span class="icon" aria-hidden="true">hub</span><span>مصادر الرصد</span></a>
+    </nav>
+    <div class="side-note"><span class="icon" aria-hidden="true">public</span> المملكة العربية السعودية</div>
+  </aside>
+  <main id="main">
+    <header class="page-header"><h1>الفعاليات</h1></header>
+    <p id="load-error" class="panel empty" role="alert" hidden></p>
+
+      <div class="section-heading"><div><h2>دليل الفعاليات</h2><p>بيانات الفعاليات من صفحات الجهات المنظمة.</p></div><span id="result-count" class="count" aria-live="polite"></span></div>
+      <div class="panel">
+        <form class="filters" id="filters" role="search">
+          <label class="search">بحث<input id="query" type="search" placeholder="اسم الفعالية أو محاورها أو موقعها"></label>
+          <label>من تاريخ<input type="date" id="from"></label>
+          <label>إلى تاريخ<input type="date" id="to"></label>
+          <label>المنطقة<select id="region"><option value="">كل المناطق</option></select></label>
+          <label>المدينة أو المحافظة<select id="city"><option value="">كل المدن</option></select></label>
+          <label>التصنيف<select id="category"><option value="">كل التصنيفات</option></select></label>
+          <label>الأولوية<select id="priority"><option value="">كل الأولويات</option></select></label>
+          <label>حالة التسجيل<select id="registration"><option value="">كل الحالات</option></select></label>
+          <label>الترتيب<select id="sort"><option value="start">التاريخ · الأقرب</option><option value="latest">التاريخ · الأبعد</option><option value="region">المنطقة</option><option value="city">المدينة أو المحافظة</option><option value="category">التصنيف</option><option value="priority">الأولوية</option></select></label>
+          <button type="reset">مسح الفلاتر</button>
+        </form>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="جدول الفعاليات، قابل للتمرير أفقياً">
+          <table>
+            <thead><tr><th scope="col">الفعالية</th><th scope="col" class="event-summary">نبذة عن الفعالية</th><th scope="col">التصنيف</th><th scope="col">البداية</th><th scope="col">النهاية</th><th scope="col">المنطقة</th><th scope="col">المدينة</th><th scope="col">المحافظة</th><th scope="col">المقر</th><th scope="col">حالة التسجيل</th><th scope="col">حالة إقامة الفعالية</th><th scope="col">رابط التسجيل</th><th scope="col">المصدر الرسمي</th><th scope="col">الأولوية</th><th scope="col" class="event-value">أهمية الفعالية لتالنت سي</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="empty" aria-live="polite">جارٍ تحميل الفعاليات…</p>
+      </div>
+    
+  </main>
+</body>
+</html>

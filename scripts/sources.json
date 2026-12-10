@@ -135,7 +135,15 @@
     "url": "https://www.qu.edu.sa/",
     "format": "official",
     "scopeRegion": "القصيم",
-    "searchRegion": "Qassim Buraydah"
+    "searchRegion": "Qassim Buraydah",
+    "calendars": [
+      "/events/",
+      "/events/استضافة-مؤتمر-ieee-mecom-2027/",
+      "/news/"
+    ],
+    "alternatives": [
+      "https://www.qu.edu.sa/en/events/hosting-ieee-mecom-2027-conference/"
+    ]
   },
   {
     "name": "جامعة الملك خالد",
@@ -428,6 +436,9 @@
     "name": "بوابة مؤتمرات جامعة حائل",
     "url": "https://conferences.uoh.edu.sa/",
     "format": "official",
-    "scopeRegion": "حائل"
+    "scopeRegion": "حائل",
+    "calendars": [
+      "/Conference/ITCSS"
+    ]
   }
 ]

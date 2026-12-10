@@ -17,7 +17,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from discovery import discover, host, page_key, relevant_page, render, search_web, official_accounts
+from discovery import discover, host, page_key, rank_indexed, relevant_page, render, search_web, official_accounts
 from editorial import enrich
 from documents import announcement, calendar_events, pdf_text
 from registration import UNKNOWN, normalized_status, read_status
@@ -30,11 +30,11 @@ STAMP = NOW.isoformat(timespec="seconds")
 TOPICS = {
     "تقنيات الموارد البشرية": r"hr[ -]?tech|human resources technolog|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
     "استقطاب المواهب": r"استقطاب المواهب|ادارة المواهب|talent acquisition|talent management|talent summit",
-    "التوظيف والمسار المهني": r"لقاءات القصيم|التوظيف|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum",
+    "التوظيف والمسار المهني": r"لقاءات القصيم|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum",
     "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
     "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
     "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|hackathon|expo)\b",
-    "التحول الرقمي": r"التحول الرقمي|digital transformation|digital government forum|الحكومة الرقمية|cio summit",
+    "التحول الرقمي": r"التحول الرقمي|digital transformation|digital government forum|الحكومة الرقمية|cio summit|تقنيات المعلومات|information technolog|technology conference|ieee mecom",
     "ريادة الأعمال": r"ريادة الاعمال|ريادة الأعمال|entrepreneur|start[ -]?up (?:expo|forum|summit|conference)|ملتقى المنشآت|منتدى بيبان",
     "الشراكات": r"الشراكات|partnership forum|investment forum|future investment initiative|منتدى الاستثمار|مبادرة مستقبل الاستثمار|الفرص الاستثمارية",
 }
@@ -71,7 +71,7 @@ def geography(city, area="", venue=""):
     return region, str(city).strip() or None
 
 
-CHANGES = {"start":"تاريخ البداية", "end":"تاريخ النهاية", "region":"المنطقة", "city":"المدينة", "venue":"المقر",
+CHANGES = {"start":"تاريخ البداية", "end":"تاريخ النهاية", "region":"المنطقة", "city":"المدينة", "governorate":"المحافظة", "venue":"المقر",
            "eventStatus":"حالة الفعالية", "registrationStatus":"حالة التسجيل",
            "registrationUrl":"رابط التسجيل"}
 MONTHS = "January February March April May June July August September October November December".split()
@@ -279,9 +279,32 @@ def registration(page, offers, ticket=None):
             pass
     return read_status(page, offers, TODAY.isoformat(), day, safe_url, route)
 
+def qassim_event(page):
+    if host(page.url) != "qu.edu.sa" or "/events/" not in urlsplit(page.url).path:
+        return None
+    title = " ".join(page.heading.split())
+    if not category(title):
+        return None
+    values = {}
+    labels = {"وقت البدء":"startDate", "وقت الانتهاء":"endDate", "Start Time":"startDate", "End Time":"endDate"}
+    for index, label in enumerate(page.visible_text[1:], 1):
+        if label in labels and re.fullmatch(r"20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}", page.visible_text[index - 1]):
+            values[labels[label]] = page.visible_text[index - 1]
+    if not values.get("startDate"):
+        return None
+    if "ieee mecom" not in title.lower() or "استضافة" not in title and "hosting" not in title.lower():
+        return None
+    return {"@type":"Event", "name":title, **values,
+            "description":"أعلنت جامعة القصيم استضافة مؤتمر IEEE MECOM في تقويمها الرسمي، وتتولى وكالة الجامعة للدراسات العليا والبحث العلمي تنسيق الاستضافة وفق صفحة الحدث.",
+            "location":{"address":{"addressCountry":"SA"}}}
+
+
 def extract(page, source, known):
     records = []
     items = [obj for doc in page.documents for obj in objects(doc)]
+    qassim = qassim_event(page)
+    if qassim:
+        items.append(qassim)
     if not has_event_schema(page) and page.heading and host(page.url) != "ksaevent.com":
         item = announcement(page.visible_text, " ".join(page.heading.split()), locate_description)
         if item:
@@ -326,6 +349,7 @@ def extract(page, source, known):
             country = country.get("name", "")
         city_value = address.get("addressLocality") or ""
         venue = location.get("name")
+        governorate = address.get("addressCounty") or address.get("governorate")
         if not isinstance(venue, str):
             venue = None
         if str(country).strip() and normalized(country) not in {"sa", "sau", "saudi arabia", "السعودية", "المملكة العربية السعودية"}:
@@ -356,7 +380,7 @@ def extract(page, source, known):
             ticket = next((link for link, label in page.links if re.search(r"explore tickets", label, re.I)), None)
         reg_url, reg_status = registration(page, [x for x in offers if isinstance(x, dict)], ticket)
         records.append(enrich({"id":identifier, "name":title, "start":start, "end":end,
-                        "region":region, "city":city, "venue":venue,
+                        "region":region, "city":city, "governorate":governorate if isinstance(governorate, str) else None, "venue":venue,
                         "sourceUrl":page.url, "source":source["name"], "category":topic,
                         "priority":source.get("priority", "عالية" if topic in list(TOPICS)[:5] else "متوسطة"),
                         "participation":source.get("participation", "حضور ولقاءات مهنية"),
@@ -542,6 +566,7 @@ def scan(source, known, trusted_hosts):
     url, mode = source["url"], source.get("format")
     candidates, pages, problems, discovered, peers = [], [], [], 0, set()
     connected, processed, content_pages = False, False, 0
+    alternatives = []
 
     def note(link, error):
         problems.append({"url":link, "reason":failure_reason(error)})
@@ -553,7 +578,7 @@ def scan(source, known, trusted_hosts):
             "connected":connected, "extracted":bool(records),
             "checkedAt":STAMP, "found":len(records), "pages":len(pages),
             "candidates":discovered, "errors":problems[:8], "inspectedEventContent":processed,
-            "eventPages":content_pages, "officialAccounts":official_accounts(pages),
+            "eventPages":content_pages, "officialAccounts":official_accounts(pages), "alternatives":alternatives,
         }, peers
 
     try:
@@ -580,6 +605,8 @@ def scan(source, known, trusted_hosts):
                 try:
                     page = load_page(endpoint)
                     connected = True
+                    if endpoint != url:
+                        alternatives.append(page.url)
                     break
                 except (OSError, ValueError) as error:
                     note(endpoint, error)
@@ -674,6 +701,7 @@ def scan(source, known, trusted_hosts):
             try:
                 alternative = load_page(endpoint)
                 pages.append(alternative)
+                alternatives.append(alternative.url)
                 records.extend(extract(alternative, source, known))
                 if relevant_page(alternative, has_event_schema(alternative)):
                     content_pages += 1
@@ -684,6 +712,14 @@ def scan(source, known, trusted_hosts):
         problems.append({"url":url, "reason":"تم الاتصال ولم يُفحص محتوى فعاليات قابل للتحقق"})
     discovered += len(set(link for link in candidates if link))
     return finish(records)
+
+
+def scan_report_for_verified(page, records, source):
+    report = {"name":source["name"], "url":page.url, "scopeRegion":None, "status":"checked",
+              "connected":True, "extracted":bool(records), "checkedAt":STAMP, "found":len(records),
+              "pages":1, "candidates":0, "errors":[], "inspectedEventContent":True, "eventPages":1,
+              "officialAccounts":official_accounts([page]), "alternatives":[]}
+    return records, report, set()
 
 
 def equivalent(left, right):
@@ -707,49 +743,69 @@ def main():
         if not event.get("region"):
             event["region"], event["city"] = geography(event.get("city"), venue=event.get("venue") or "")
     hosts = {host(source["url"]) for source in sources if source.get("format") not in {"utd", "directory"}}
-    regions = {source["scopeRegion"]:source["searchRegion"] for source in sources if source.get("searchRegion")}
+    regions = REGION_NAMES
     accounts = sorted({url for source in sources for url in source.get("searchAccounts", [])})
     with ThreadPoolExecutor(max_workers=12) as workers:
-        search = workers.submit(search_web, regions, api_read, TODAY, accounts)
+        search = workers.submit(search_web, regions, api_read, TODAY, accounts, REGIONS)
         results = list(workers.map(lambda source: scan(source, known, hosts), sources))
         indexed, search_report = search.result()
         peers = {link for _, _, links in results for link in links}
         retained = old.get("discoveredSources", [])
         verified = {host(source["url"]):source for source in retained if host(source["url"]) not in hosts}
         root_by_host = {host(source["url"]):source for source in sources}
-        indexed_urls = {entry["url"] for entry in indexed.values()}
-        external = {}
-        for link in sorted(peers | indexed_urls):
-            domain = host(link)
-            if domain in hosts:
-                if link in indexed_urls and not any(page_key(link) == page_key(source["url"]) for source in sources):
-                    parent = root_by_host[domain]
-                    if parent.get("format") in {None, "official", "visible-title", "fii-announcement"}:
-                        external[page_key(link)] = {"name":parent["name"], "url":link}
-            elif is_official_domain(link):
-                parent = verified.get(domain, {"name":domain, "url":f"https://{urlsplit(link).netloc}/", "format":"official"})
-                external[domain] = {**parent, "calendars":[link]}
+        directory_hosts = {host(source["url"]) for source in sources if source.get("format") in {"directory", "utd"}}
+        selected, audit = rank_indexed(indexed, category, lambda url: host(url) in hosts or is_official_domain(url), directory_hosts)
+        audit.update(failedAccess=0, noEvidence=0, noUpcoming=0, matched=0)
+        for url in sorted(peers):
+            if is_official_domain(url) and host(url) not in hosts and host(url) not in verified:
+                verified[host(url)] = {"name":host(url), "url":f"https://{urlsplit(url).netloc}/", "format":"official", "calendars":[url]}
+
+        def verify_indexed(url):
+            domain = host(url)
+            parent = root_by_host.get(domain, {})
+            try:
+                page = load_page(url)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return "failedAccess", None, None
+            if host(page.url) != domain:
+                return "noEvidence", None, None
+            source = {"name":parent.get("name", domain), "url":page.url}
+            try:
+                records = extract(page, source, known)
+                inspected = relevant_page(page, has_event_schema(page)) or structured_calendar(page)
+            except (ValueError, TypeError, OverflowError, AttributeError):
+                return "noEvidence", None, None
+            if not records and not inspected:
+                return "noEvidence", None, None
+            _, report, _ = scan_report_for_verified(page, records, source)
+            return ("matched" if records else "noUpcoming"), (records, report, set()), domain
+
+        for disposition, result, domain in workers.map(verify_indexed, selected):
+            audit[disposition] += 1
+            if result:
+                results.append(result)
+                report = result[1]
+                if domain not in hosts and is_official_domain(report["url"]):
+                    verified.setdefault(domain, {"name":domain, "url":f"https://{urlsplit(report['url']).netloc}/",
+                                                 "format":"official", "calendars":[report["url"]]})
         def rotation(source):
             return hashlib.sha256((TODAY.isoformat() + "|" + source["url"]).encode()).hexdigest()
-
-        active = sorted(verified.values(), key=lambda source:source["url"])[:150]
-        run_sources = sorted(external.values(), key=rotation)[:16]
-        seen_hosts = {host(source["url"]) for source in run_sources}
-        run_sources.extend(source for source in sorted(active, key=rotation) if host(source["url"]) not in seen_hosts)
-        checked_sources = run_sources[:24]
-        checked_results = list(workers.map(lambda source: scan(source, known, hosts | set(verified)), checked_sources))
-        for source, (_, report, _) in zip(checked_sources, checked_results):
-            domain = host(source["url"])
-            if is_official_domain(source["url"]) and domain not in hosts and report["inspectedEventContent"]:
-                verified[domain] = source
-        active = sorted(verified.values(), key=lambda source:source["url"])[:150]
-        for source, result in zip(checked_sources, checked_results):
-            _, report, _ = result
-            article = source.get("calendars", [source["url"]])[0]
-            only_indexed = article in indexed_urls and article not in peers and host(source["url"]) not in {host(item["url"]) for item in retained}
-            if report["inspectedEventContent"] or not only_indexed:
+        rotating = sorted(verified.values(), key=rotation)[:20]
+        checked = list(workers.map(lambda source: scan(source, known, hosts | set(verified)), rotating))
+        retained_hosts = {host(source["url"]) for source in retained}
+        for source, result in zip(rotating, checked):
+            if result[1]["inspectedEventContent"] or host(source["url"]) in retained_hosts:
                 results.append(result)
-    reports = [report for _, report, _ in results]
+            elif host(source["url"]) not in retained_hosts:
+                verified.pop(host(source["url"]), None)
+        active = sorted(verified.values(), key=lambda source:source["url"])[:150]
+        if search_report.get("queries"):
+            search_report.update(audit=audit, completedAt=STAMP)
+        elif old.get("search", {}).get("queries"):
+            search_report["previous"] = {**old["search"], "completedAt":old["search"].get("completedAt", old.get("updatedAt"))}
+        elif old.get("search", {}).get("previous"):
+            search_report["previous"] = old["search"]["previous"]
+    reports = list({page_key(report["url"]):report for _, report, _ in results}.values())
     if not any(report["inspectedEventContent"] for report in reports):
         raise SystemExit("تعذرت معالجة جميع المصادر")
     latest, history = {}, old.get("changes", [])

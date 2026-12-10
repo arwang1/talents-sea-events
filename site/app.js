@@ -3,6 +3,8 @@ const dateFormat = new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeZ
 const timeFormat = new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Riyadh", calendar: "gregory" });
 const number = new Intl.NumberFormat("ar-SA");
 const collator = new Intl.Collator("ar", { numeric: true });
+const page = document.body.dataset.page;
+const root = document.body.dataset.root;
 const filters = byId("filters");
 const missing = "غير معلن";
 const priorities = ["عالية", "متوسطة", "منخفضة"];
@@ -44,19 +46,21 @@ function pill(label, type) {
 function row(event) {
   const tr = element("tr");
   const title = element("td");
-  title.append(element("strong", event.name), element("small", event.category));
+  title.append(element("strong", event.name));
   if (event.stale) title.append(element("small", "آخر تحقق " + timeFormat.format(new Date(event.verifiedAt))));
   const summary = element("td", event.summary || "نبذة موثقة غير متاحة", "event-summary");
   if (event.summary && event.summarySource) summary.append(link("مصدر النبذة ↗", event.summarySource));
-  const date = element("td");
-  date.append(element("span", dateLabel(event.start), "date"));
-  if (event.end && event.end !== event.start) date.append(element("small", "إلى " + dateLabel(event.end), "date"));
+  const category = element("td", event.category);
+  const start = element("td", dateLabel(event.start), "date");
+  const end = element("td", dateLabel(event.end), "date");
   const region = element("td", event.region || missing);
   const city = element("td", event.city || missing);
+  const governorate = element("td", event.governorate || missing);
   const venue = element("td", event.venue || missing);
   const registration = element("td");
   registration.append(pill(event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
-  if (event.registrationUrl) registration.append(link("صفحة التسجيل ↗", event.registrationUrl));
+  const registerLink = element("td");
+  registerLink.append(event.registrationUrl ? link("صفحة التسجيل ↗", event.registrationUrl) : element("span", missing));
   const source = element("td");
   source.append(link(event.source + " ↗", event.sourceUrl));
   const priority = element("td");
@@ -64,14 +68,14 @@ function row(event) {
   const value = element("td", event.value || "لم تُقيّم بعد", "event-value");
   const eventStatus = element("td");
   eventStatus.append(pill(event.eventStatus || "غير معلنة", ["ملغاة", "مؤجلة"].includes(event.eventStatus) ? "warn" : ""));
-  tr.append(title, summary, date, region, city, venue, registration, eventStatus, source, priority, value);
+  tr.append(title, summary, category, start, end, region, city, governorate, venue, registration, eventStatus, registerLink, source, priority, value);
   return tr;
 }
 
 function render() {
   if (!loaded) return;
-  const { query, from, to, region, city, category, priority, sort } = Object.fromEntries(
-    ["query", "from", "to", "region", "city", "category", "priority", "sort"].map(id => [id, byId(id).value])
+  const { query, from, to, region, city, category, priority, registration, sort } = Object.fromEntries(
+    ["query", "from", "to", "region", "city", "category", "priority", "registration", "sort"].map(id => [id, byId(id).value])
   );
   const term = normalize(query.trim());
   const order = {
@@ -83,10 +87,10 @@ function render() {
     priority: (a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)
   };
   const shown = events.filter(event =>
-    normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.registrationStatus, event.eventStatus].join(" ")).includes(term) &&
+    normalize([event.name, event.summary, event.region, event.city, event.governorate, event.venue, event.category, event.source, event.value, event.registrationStatus, event.eventStatus].join(" ")).includes(term) &&
     (!from || (event.end || event.start) >= from) && (!to || event.start <= to) &&
     (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
-    (!priority || event.priority === priority)
+    (!priority || event.priority === priority) && (!registration || event.registrationStatus === registration)
   ).sort(order[sort]);
   byId("rows").replaceChildren(...shown.map(row));
   byId("result-count").textContent = number.format(shown.length) + " نتيجة";
@@ -97,7 +101,7 @@ function render() {
 }
 
 function fill(id) {
-  const values = [...new Set(events.map(event => event[id]).filter(Boolean))];
+  const values = [...new Set(events.map(event => event[id === "registration" ? "registrationStatus" : id]).filter(Boolean))];
   values.sort(id === "priority" ? (a, b) => priorities.indexOf(a) - priorities.indexOf(b) : collator.compare);
   byId(id).append(...values.map(value => new Option(value, value)));
 }
@@ -105,7 +109,7 @@ function fill(id) {
 function showChanges(changes) {
   const list = byId("change-list");
   if (!changes.length) list.append(element("p", "لا توجد تغييرات مسجلة.", "empty"));
-  for (const change of changes) {
+  for (const change of [...changes].sort((a, b) => b.at.localeCompare(a.at))) {
     const item = element("article", null, "log");
     const title = element("strong", (change.type === "new" ? "فعالية جديدة · " : "تحديث · ") + change.name);
     item.append(title, element("time", timeFormat.format(new Date(change.at))));
@@ -116,33 +120,97 @@ function showChanges(changes) {
   }
 }
 
+function eventLink(label, parameters) {
+  const anchor = element("a", label);
+  anchor.href = root + "events/?" + new URLSearchParams(parameters).toString();
+  return anchor;
+}
+
+function groupCounts(records, key, labels = []) {
+  const counts = new Map(labels.map(label => [label, 0]));
+  for (const event of records) {
+    const label = event[key] || missing;
+    counts.set(label, (counts.get(label) || 0) + 1);
+  }
+  return [...counts];
+}
+
+function showOverview(records, data, today) {
+  const monthEnd = new Date(today + "T12:00:00Z");
+  monthEnd.setUTCDate(monthEnd.getUTCDate() + 30);
+  const lastDay = monthEnd.toISOString().slice(0, 10);
+  const counts = {
+    events:records.length, open:records.filter(event => event.registrationStatus === "مفتوح" && !event.stale).length,
+    high:records.filter(event => event.priority === "عالية").length, month:records.filter(event => event.start <= lastDay).length
+  };
+  for (const [id, count] of Object.entries(counts)) byId("count-" + id).textContent = number.format(count);
+  byId("updated").textContent = "آخر تحديث · " + timeFormat.format(new Date(data.updatedAt)) + " بتوقيت الرياض";
+  const categories = groupCounts(records, "category").sort((a, b) => b[1] - a[1]);
+  const donut = element("div", null, "donut");
+  donut.setAttribute("aria-hidden", "true");
+  const palette = ["#007e72","#357da1","#8dbda4","#1d485c","#b18a45","#585d99","#5b956b","#728b9a","#accfd3"];
+  let fraction = 0;
+  const stops = categories.map(([, count], index) => {
+    const start = fraction;
+    fraction += count / records.length * 100;
+    return palette[index % palette.length] + " " + start + "% " + fraction + "%";
+  });
+  if (stops.length) donut.style.background = "conic-gradient(" + stops.join(", ") + ")";
+  donut.append(element("strong", number.format(records.length)));
+  const legend = element("ul", null, "legend");
+  categories.forEach(([label, count], index) => {
+    const item = element("li");
+    const swatch = element("i");
+    swatch.style.backgroundColor = palette[index % palette.length];
+    item.append(swatch, eventLink(label, {category:label}), element("b", number.format(count)));
+    legend.append(item);
+  });
+  if (!categories.length) legend.append(element("li", "لا توجد فعاليات مؤكدة حالياً."));
+  byId("category-chart").append(donut, legend);
+  for (const [label, count] of groupCounts(records, "region", data.regions)) {
+    const item = element("div", null, "bar-row");
+    const track = element("span", null, "bar-track");
+    track.setAttribute("aria-hidden", "true");
+    const bar = element("i");
+    bar.style.width = (records.length ? count / records.length * 100 : 0) + "%";
+    track.append(bar);
+    item.append(label === missing ? element("span", label) : eventLink(label, {region:label}), track, element("b", number.format(count)));
+    byId("region-chart").append(item);
+  }
+  for (const event of [...records].sort((a,b) => a.start.localeCompare(b.start)).slice(0, 3)) {
+    const item = element("article", null, "upcoming-item");
+    const text = element("div");
+    text.append(eventLink(event.name, {query:event.name}), element("small", [event.category, event.city || event.region].filter(Boolean).join(" · ")));
+    item.append(element("time", dateLabel(event.start)), text, pill(event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
+    byId("upcoming-list").append(item);
+  }
+  if (!records.length) byId("upcoming-list").append(element("p", "لا توجد فعاليات قادمة مؤكدة.", "empty"));
+}
+
 function showRegions(regions, upcoming) {
-  byId("region").append(...regions.map(region => new Option(region, region)));
-  for (const region of regions) {
-    const count = upcoming.filter(event => event.region === region).length;
-    const button = element("button", null, "region-tile");
-    button.type = "button";
-    button.append(element("span", region), element("strong", number.format(count)));
-    button.addEventListener("click", () => {
-      filters.reset();
-      byId("region").value = region;
-      render();
-      location.hash = "events";
-    });
-    byId("region-list").append(button);
+  for (const [region, count] of groupCounts(upcoming, "region", regions)) {
+    if (region === missing) continue;
+    const tile = eventLink("", {region});
+    tile.className = "region-tile";
+    const icon = element("span", "location_on", "icon metric-icon");
+    icon.setAttribute("aria-hidden", "true");
+    const text = element("span");
+    text.append(element("strong", region), element("small", "فعاليات موثقة"));
+    tile.append(icon, text, element("b", number.format(count)));
+    byId("region-list").append(tile);
   }
   const unspecified = upcoming.filter(event => !event.region).length;
-  if (unspecified) byId("region-list").append(element("p", "المنطقة غير معلنة لـ " + number.format(unspecified) + " فعالية."));
+  if (unspecified) byId("region-list").after(element("p", "المنطقة غير معلنة لـ " + number.format(unspecified) + " فعالية.", "scan-note"));
 }
 
 function showSources(data) {
   const sources = data.sources;
   const labels = { checked: "فحص مكتمل", partial: "فحص جزئي", unavailable: "تعذّر الفحص" };
   const coverage = [
+    ["إجمالي المصادر", sources.length],
     ["مصادر فُحصت بنجاح", sources.filter(source => source.status === "checked").length],
     ["مصادر بفحص جزئي", sources.filter(source => source.status === "partial").length],
-    ["مصادر تعذّر فحصها", sources.filter(source => source.status === "unavailable").length],
-    ["فعاليات جديدة في آخر جولة", data.discoveredEvents ?? 0]
+    ["مصادر تعذّر فحصها", sources.filter(source => source.status === "unavailable").length]
   ];
   for (const [label, count] of coverage) {
     const box = element("article");
@@ -151,14 +219,28 @@ function showSources(data) {
     box.append(text);
     byId("coverage").append(box);
   }
+  byId("scan-audit").hidden = false;
+  const audit = data.search?.audit || data.search?.previous?.audit;
+  for (const [field, label] of Object.entries({
+    eligible:"روابط من جهات قابلة للتحقق", unapproved:"نطاقات تحتاج إلى اعتماد",
+    directory:"روابط أدلة أو حسابات وسيطة", deferred:"مرشحات مؤجلة لهذه الجولة",
+    failedAccess:"صفحات تعذّر الوصول إليها", noEvidence:"صفحات بلا دليل كافٍ",
+    noUpcoming:"محتوى لا يضم فعالية قادمة مطابقة", matched:"روابط أثمرت سجلات موثقة"
+  })) {
+    if (Number.isInteger(audit?.[field])) {
+      byId("audit-list").append(element("p", label + " · " + number.format(audit[field])));
+    }
+  }
   const search = data.search;
+  const lastSearch = search?.previous;
   byId("scan-note").textContent = search?.status === "disabled" || !search
     ? "يجري الاكتشاف عبر روابط وتقويمات المصادر. البحث عبر فهرس الويب يحتاج إلى مفتاح Brave Search API."
-    : search.status === "quota-reserved" ? "حُجزت حصة Brave لتشغيل اليوم. تستمر مراجعة المصادر المباشرة."
+    : search.status === "quota-reserved" ? "حُجزت حصة Brave لتشغيل اليوم. تستمر مراجعة المصادر المباشرة." + (lastSearch ? " آخر بحث · " + number.format(lastSearch.queries) + " استعلاماً · " + number.format(lastSearch.results) + " رابطاً مرشحاً." : "")
     : "استعلامات فهرس الويب " + number.format(search.queries) + " · روابط مرشحة " + number.format(search.results)
       + (search.failedQueries ? " · استعلامات متعذرة " + number.format(search.failedQueries) : "")
       + (search.matchedAccountResults ? " · منشورات مرتبطة " + number.format(search.matchedAccountResults) : "")
       + (search.plannedQueries > search.queries ? " · المخطط " + number.format(search.plannedQueries) : "")
+      + (search.completedAt ? " · " + timeFormat.format(new Date(search.completedAt)) : "")
       + (search.errors ? Object.keys(search.errors).filter(key => key.startsWith("HTTP")).map(key => " · " + key).join("") : "");
   byId("source-list").append(...sources.map(source => {
     const item = element("article");
@@ -170,6 +252,17 @@ function showSources(data) {
       (source.inspectedEventContent ? "فُحص محتوى الفعاليات" : "تعذّر فحص محتوى الفعاليات") + " · " +
       (source.extracted ? number.format(source.found) + " نتيجة مستخرجة" : "لم تُستخرج فعاليات مؤكدة"));
     item.append(summary, detail);
+    if (source.checkedAt) {
+      const time = element("time", "آخر فحص · " + timeFormat.format(new Date(source.checkedAt)));
+      time.dateTime = source.checkedAt;
+      item.append(time);
+    }
+    if (source.alternatives?.length) {
+      const alternatives = element("details");
+      alternatives.append(element("summary", "المسارات البديلة المستخدمة"));
+      for (const url of source.alternatives) alternatives.append(link(url, url));
+      item.append(alternatives);
+    }
     if (source.errors?.length) {
       const details = element("details");
       details.append(element("summary", "تفاصيل التعذر"));
@@ -193,43 +286,46 @@ function showSources(data) {
   }));
 }
 
-filters.addEventListener("submit", event => event.preventDefault());
-filters.addEventListener("input", render);
-filters.addEventListener("change", render);
-filters.addEventListener("reset", () => requestAnimationFrame(render));
-
-function setNavigation() {
-  for (const anchor of document.querySelectorAll("nav a")) {
-    if (anchor.getAttribute("href") === (location.hash || "#dashboard")) anchor.setAttribute("aria-current", "location");
-    else anchor.removeAttribute("aria-current");
-  }
-}
-window.addEventListener("hashchange", setNavigation);
-setNavigation();
+const legacy = { "#events":"events", "#regions":"regions", "#changes":"changes", "#sources":"sources" };
+if (page === "overview" && legacy[location.hash]) location.replace(root + legacy[location.hash] + "/");
 
 (async function init() {
   try {
-    const response = await fetch("./data/events.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("تعذر تحميل البيانات");
+    const response = await fetch(root + "data/events.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("تعذّر تحميل البيانات");
     const data = await response.json();
     const today = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Riyadh" }).format(new Date());
     events = data.events.filter(event => (event.end || event.start) >= today);
-    const upcoming = events.filter(event => !["ملغاة", "مؤجلة"].includes(event.eventStatus));
-    const counts = [upcoming.length, upcoming.filter(event => event.registrationStatus === "مفتوح" && !event.stale).length,
-      new Set(upcoming.map(event => event.city).filter(Boolean)).size, upcoming.filter(event => event.priority === "عالية").length];
-    ["events", "open", "cities", "high"].forEach((id, index) => {
-      byId("count-" + id).textContent = number.format(counts[index]);
-    });
-    byId("updated").textContent = "آخر تحديث ناجح · " + timeFormat.format(new Date(data.updatedAt)) + " بتوقيت الرياض";
-    ["city", "category", "priority"].forEach(fill);
-    showChanges(data.changes);
-    showRegions(data.regions || [], upcoming);
-    showSources(data);
-    loaded = true;
-    render();
+    const active = events.filter(event => !["ملغاة", "مؤجلة"].includes(event.eventStatus));
+    if (page === "overview") showOverview(active.filter(event => event.start >= today), data, today);
+    if (page === "regions") showRegions(data.regions, active);
+    if (page === "changes") showChanges(data.changes);
+    if (page === "sources") showSources(data);
+    if (page === "events") {
+      byId("region").append(...data.regions.map(region => new Option(region, region)));
+      ["city", "category", "priority", "registration"].forEach(fill);
+      const parameters = new URLSearchParams(location.search);
+      for (const id of ["query", "region", "category"]) {
+        const input = byId(id);
+        const value = parameters.get(id);
+        if (value && (!input.options || [...input.options].some(option => option.value === value))) input.value = value;
+      }
+      filters.addEventListener("submit", event => event.preventDefault());
+      filters.addEventListener("input", render);
+      filters.addEventListener("change", render);
+      filters.addEventListener("reset", () => {
+        history.replaceState(null, "", location.pathname);
+        requestAnimationFrame(render);
+      });
+      loaded = true;
+      render();
+    }
   } catch (error) {
-    byId("updated").textContent = "تعذّر تحميل وقت التحديث";
-    byId("empty").textContent = "تعذّر تحميل بيانات الفعاليات. أعد تحميل الصفحة للمحاولة مجدداً.";
+    const message = byId("load-error");
+    message.hidden = false;
+    message.textContent = "تعذّر تحميل البيانات. أعد تحميل الصفحة للمحاولة مجدداً.";
+    if (byId("empty")) byId("empty").hidden = true;
+    if (byId("updated")) byId("updated").textContent = "وقت التحديث غير متاح";
     console.error(error);
   }
 })();

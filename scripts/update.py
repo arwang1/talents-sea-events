@@ -4,11 +4,13 @@ import io
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +18,6 @@ DATA = ROOT / "site/data/events.json"
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("Asia/Riyadh")).date()
 STAMP = NOW.isoformat(timespec="seconds")
-DAYS = r"\d{4}-\d{2}-\d{2}"
 TOPICS = {
     "تقنيات الموارد البشرية": r"hr[ -]?tech|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
     "التوظيف والمواهب": r"استقطاب|التوظيف|ملتقى وظيف|معرض الوظائف|career fair|recruitment|talent acquisition",
@@ -84,11 +85,16 @@ def safe_url(url):
     return url if isinstance(url, str) and urlsplit(url).scheme == "https" and urlsplit(url).hostname else None
 
 
-def read(url):
+def read_bytes(url):
     encoded = quote(url, safe=":/?&=%#@+;,[]")
     request = Request(encoded, headers={"User-Agent": "TalentsSeaEvents/1.0 (+https://github.com/arwang1/talents-sea-events)"})
     with urlopen(request, timeout=15) as response:
-        return response.read(4_000_000).decode("utf-8-sig", "replace"), response.url
+        return response.read(4_000_001), response.url
+
+
+def read(url):
+    body, final = read_bytes(url)
+    return body.decode("utf-8-sig", "replace"), final
 
 
 def load_page(url):
@@ -125,6 +131,8 @@ def registration(page, offers, ticket=None):
             page = load_page(ticket)
         except (OSError, ValueError):
             return ticket, "غير مؤكدة"
+    if ticket and page.url != ticket:
+        ticket = None
     links = [(link, label) for link, label in page.links
              if re.search(r"^\s*(?:register now|register for|book your|buy tickets|get your (?:free|vip|priority) pass|سج[ّ]?ل الآن|احجز الآن)", label, re.I)]
     if links:
@@ -199,6 +207,65 @@ def extract(page, source, known):
     return records
 
 
+def scan_hrdf(page, source, known):
+    export = next((link for link, _ in page.links if "/MediaCenter/ExportEvents" in link), None)
+    if not export:
+        raise ValueError("تعذر العثور على ملف فعاليات هدف")
+    content, _ = read_bytes(export)
+    with ZipFile(io.BytesIO(content)) as workbook:
+        files = ["xl/sharedStrings.xml", "xl/worksheets/sheet1.xml"]
+        if sum(workbook.getinfo(name).file_size for name in files) > 20_000_000:
+            raise ValueError("ملف فعاليات هدف أكبر من الحد المسموح")
+        strings = ["".join(node.itertext()) for node in ElementTree.fromstring(workbook.read(files[0]))]
+        rows = ElementTree.fromstring(workbook.read(files[1])).findall(".//{*}row")
+    records, failures = [], 0
+    epoch = date(1899, 12, 30)
+    for row in rows[1:]:
+        cells = {}
+        for cell in row:
+            value = cell.findtext("{*}v")
+            if value is not None:
+                column = cell.get("r", "").rstrip("0123456789")
+                cells[column] = strings[int(value)] if cell.get("t") == "s" else value
+        title, path = cells.get("A", "").strip(), cells.get("I", "")
+        topic = category(title + " " + cells.get("H", ""))
+        if not title or not path.startswith("/media-center/events/") or not topic or cells.get("M") != "فعالية":
+            continue
+        try:
+            start = epoch + timedelta(days=int(float(cells["B"])))
+            end = epoch + timedelta(days=int(float(cells["C"]))) if cells.get("C") else None
+        except (KeyError, ValueError, OverflowError):
+            continue
+        url = urljoin(page.url, path)
+        identifier = hashlib.sha256(url.encode()).hexdigest()[:16]
+        if (end or start) < TODAY and identifier not in known:
+            continue
+        try:
+            event_page = load_page(url)
+        except (OSError, ValueError):
+            failures += 1
+            continue
+        status = "غير معلنة"
+        for pattern, label in ((r"إلغاء الفعالية|الفعالية ملغاة", "ملغاة"), (r"تأجيل الفعالية|الفعالية مؤجلة", "مؤجلة")):
+            if re.search(pattern, title + " " + cells.get("H", "")):
+                status = label
+                break
+        reg_url, reg_status = registration(event_page, [])
+        if status in {"ملغاة", "مؤجلة"}:
+            reg_status = "مغلق" if status == "ملغاة" else "معلّق"
+        venue = cells.get("G", "").strip()
+        cities = set(CITIES.values())
+        if (end or start) >= TODAY or status in {"ملغاة", "مؤجلة"}:
+            records.append({"id": identifier, "name": title, "start": start.isoformat(),
+                            "end": end.isoformat() if end else None, "city":venue if venue in cities else None,
+                            "venue":venue or None, "sourceUrl":event_page.url, "source":source["name"],
+                            "category":topic, "priority":"عالية" if topic in list(TOPICS)[:3] else "متوسطة",
+                            "participation":"حضور ولقاءات مهنية", "eventStatus":status,
+                            "registrationStatus":reg_status, "registrationUrl":reg_url})
+    return records, failures
+
+
+
 def scan(source, known, trusted_hosts):
     url = source["url"]
     mode = source.get("format")
@@ -211,7 +278,7 @@ def scan(source, known, trusted_hosts):
             feed = re.search(r"https://docs\.google\.com/spreadsheets/d/[\w-]+/gviz/tq\?tqx=out:csv&sheet=Events", script)
             if not feed:
                 raise ValueError("تعذر العثور على دليل المعارض")
-            rows = csv.DictReader(io.StringIO(read(feed.group()[0:])[0]))
+            rows = csv.DictReader(io.StringIO(read(feed.group())[0]))
             if not rows.fieldnames or "website_link" not in rows.fieldnames:
                 raise ValueError("تغير تنسيق دليل المعارض")
             for row in rows:
@@ -221,6 +288,10 @@ def scan(source, known, trusted_hosts):
                         candidates.append(row.get("website_link"))
         else:
             page = load_page(url)
+            if mode == "hrdf":
+                records, failures = scan_hrdf(page, source, known)
+                return records, {"name":source["name"], "url":url, "status":"partial" if failures else "checked",
+                                 "checkedAt":STAMP, "found":len(records)}
             if mode == "directory":
                 relevant = [link for link, label in page.links if "/events/" in link and category(unquote(link).replace("-", " ") + " " + label)]
                 for link in list(dict.fromkeys(relevant))[:10]:
@@ -238,7 +309,7 @@ def scan(source, known, trusted_hosts):
                                       if urlsplit(link).hostname == host and category(unquote(link).replace("-", " ") + " " + label))
                 candidates.extend(event["sourceUrl"] for event in known.values()
                                   if event["source"] == source["name"] and event["sourceUrl"] != page.url)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError) as exc:
         print(f'{source["name"]}: {exc}')
         return [], {"name":source["name"], "url":url, "status":"unavailable", "checkedAt":STAMP, "found":0}
     approved = [link for link in dict.fromkeys(candidates) if safe_url(link)
@@ -267,7 +338,8 @@ def main():
     latest, history = {}, old.get("changes", [])
     for records, _ in results:
         for event in records:
-            if any(saved["sourceUrl"].rstrip("/") == event["sourceUrl"].rstrip("/") and saved["start"] == event["start"] for saved in latest.values()):
+            if any(saved["sourceUrl"].rstrip("/") == event["sourceUrl"].rstrip("/")
+                   and saved["start"] == event["start"] and saved["name"] == event["name"] for saved in latest.values()):
                 continue
             latest[event["id"]] = event
     for identifier, event in latest.items():

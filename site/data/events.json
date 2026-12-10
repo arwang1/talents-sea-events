@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T10:11:10+00:00",
+  "updatedAt": "2026-12-10T10:12:19+00:00",
   "events": [
     {
       "id": "fdd2d0cdff48b1ba",
@@ -15,8 +15,8 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:06:53+00:00",
-      "stale": true
+      "verifiedAt": "2026-12-10T10:12:19+00:00",
+      "stale": false
     },
     {
       "id": "a76f47a688f22080",
@@ -32,7 +32,7 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:11:10+00:00",
+      "verifiedAt": "2026-12-10T10:12:19+00:00",
       "stale": false
     }
   ]

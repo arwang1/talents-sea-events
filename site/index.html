@@ -28,10 +28,10 @@
     <p id="load-error" class="panel empty" role="alert" hidden></p>
 
 <section class="metrics executive-stats" aria-label="ملخص الفعاليات">
-  <article><span class="icon metric-icon" aria-hidden="true">calendar_month</span><div><p>إجمالي الفعاليات القادمة</p><strong id="count-events">—</strong></div></article>
-  <article><span class="icon metric-icon" aria-hidden="true">confirmation_number</span><div><p>التسجيل المفتوح</p><strong id="count-open">—</strong></div></article>
-  <article><span class="icon metric-icon" aria-hidden="true">flag</span><div><p>الأولوية العالية</p><strong id="count-high">—</strong></div></article>
-  <article><span class="icon metric-icon" aria-hidden="true">date_range</span><div><p>خلال ٣٠ يوماً</p><strong id="count-month">—</strong></div></article>
+  <a class="metric-card" href="./events/?view=events"><span class="icon metric-icon" aria-hidden="true">calendar_month</span><div><p>إجمالي الفعاليات القادمة</p><strong id="count-events">—</strong></div><span class="icon metric-arrow" aria-hidden="true">west</span></a>
+  <a class="metric-card" href="./events/?view=open"><span class="icon metric-icon" aria-hidden="true">confirmation_number</span><div><p>التسجيل المفتوح</p><strong id="count-open">—</strong></div><span class="icon metric-arrow" aria-hidden="true">west</span></a>
+  <a class="metric-card" href="./events/?view=high"><span class="icon metric-icon" aria-hidden="true">flag</span><div><p>الأولوية العالية</p><strong id="count-high">—</strong></div><span class="icon metric-arrow" aria-hidden="true">west</span></a>
+  <a class="metric-card" href="./events/?view=month"><span class="icon metric-icon" aria-hidden="true">date_range</span><div><p>خلال ٣٠ يوماً</p><strong id="count-month">—</strong></div><span class="icon metric-arrow" aria-hidden="true">west</span></a>
 </section>
 <div class="chart-grid">
   <section class="panel chart-card"><h2>الفعاليات حسب التصنيف</h2><div id="category-chart" class="category-chart"></div></section>

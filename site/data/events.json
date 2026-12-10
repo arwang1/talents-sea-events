@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-10T16:53:10+00:00",
+  "updatedAt": "2026-12-10T17:13:34+00:00",
   "events": [
     {
       "id": "5e9750bbb33977e9",
-      "name": "Launch of the Comprehensive Career Guidance Program",
+      "name": "انطلاق برنامج الإرشاد المهني الشامل ",
       "start": "2026-09-06",
       "end": "2026-12-31",
       "region": null,
       "city": null,
       "venue": null,
-      "sourceUrl": "https://www.kau.edu.sa/en/announcement/launch-of-the-comprehensive-career-guidance-program",
+      "sourceUrl": "https://www.kau.edu.sa/ar/announcement/launch-of-the-comprehensive-career-guidance-program",
       "source": "جامعة الملك عبدالعزيز",
       "category": "التوظيف والمسار المهني",
       "priority": "متوسطة",
@@ -17,31 +17,54 @@
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
       "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
-      "summary": "King Abdulaziz University launches the Comprehensive Career Guidance Program to enhance students’ and graduates’ career readiness through specialized pathways, workshops, career planning, training, employment, and professional skills development.",
-      "summarySource": "https://www.kau.edu.sa/en/announcement/launch-of-the-comprehensive-career-guidance-program",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "summary": "برنامج الإرشاد المهني الشامل من جامعة الملك عبدالعزيز بالتعاون مع صندوق تنمية الموارد البشرية. يقدم للطلاب والخريجين مسارات وورش عمل لاستكشاف المهن والاستعداد للتدريب والتوظيف.",
+      "summarySource": "https://www.kau.edu.sa/ar/announcement/launch-of-the-comprehensive-career-guidance-program",
+      "fieldSources": {},
+      "fieldStatus": {
+        "region": "unverified",
+        "city": "unverified",
+        "venue": "unverified",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
       "id": "cb40d5fdaebe9f49",
-      "name": "Develop your AI skills and get ready for the future of work.",
+      "name": "طوّر مهاراتك في الذكاء الاصطناعي وكن مستعدًا لمستقبل سوق العمل",
       "start": "2026-12-14",
       "end": "2026-12-17",
       "region": null,
       "city": null,
-      "venue": null,
-      "sourceUrl": "https://www.kau.edu.sa/en/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
+      "venue": "عن بُعد",
+      "sourceUrl": "https://www.kau.edu.sa/ar/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
       "source": "جامعة الملك عبدالعزيز",
-      "category": "الموارد البشرية",
+      "category": "الذكاء الاصطناعي",
       "priority": "متوسطة",
       "eventStatus": "غير معلنة",
-      "registrationStatus": "لم يُعلن عنه",
-      "registrationUrl": null,
-      "value": "التعرّف إلى احتياجات فرق الموارد البشرية وتقييم الفرص المهنية والتجارية.",
-      "summary": "King Abdulaziz University, in collaboration with the Ministry of Communications and Information Technology and Microsoft, announces the launch of a program to equip Saudi university students with the AI skills needed in the job market, designed for non-specialists.",
-      "summarySource": "https://www.kau.edu.sa/en/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
-      "stale": false
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://kau.edu.sa/u/IGsE7",
+      "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
+      "summary": "برنامج تدريبي عن بُعد لطلاب وطالبات الجامعات السعودية من غير المتخصصين، لتطوير مهارات الذكاء الاصطناعي والأتمتة وتحليل البيانات بالتعاون مع وزارة الاتصالات وتقنية المعلومات ومايكروسوفت.",
+      "summarySource": "https://www.kau.edu.sa/ar/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
+      "fieldSources": {
+        "venue": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
+        "registrationUrl": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
+        "registrationStatus": "https://docs.google.com/forms/d/e/1FAIpQLSfBSmXG-PvFehzkBvty-sahX0d-VJdqNHJjX_bUS7iZR3dPZA/viewform?usp=header"
+      },
+      "fieldStatus": {
+        "region": "notApplicable",
+        "city": "notApplicable",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "stale": false,
+      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00"
     },
     {
       "id": "bfcc9b95b5ba0ab7",
@@ -50,7 +73,6 @@
       "end": "2026-12-22",
       "region": "القصيم",
       "city": "بريدة",
-      "governorate": null,
       "venue": "مركز الملك خالد الحضاري",
       "category": "التوظيف والمسار المهني",
       "registrationStatus": "لم يُعلن عنه",
@@ -63,7 +85,15 @@
       "priority": "عالية",
       "value": "فرصة للتواصل مع أصحاب العمل والباحثين عن عمل، والتعرّف إلى احتياجات التوظيف في القصيم.",
       "manual": true,
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unannounced"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -73,7 +103,6 @@
       "end": "2027-02-02",
       "region": "المدينة المنورة",
       "city": "المدينة المنورة",
-      "governorate": null,
       "venue": "جامعة الأمير مقرن بن عبدالعزيز – مقر شطر البنين",
       "sourceUrl": "https://upm.edu.sa/ar/careerfair2026",
       "source": "جامعة الأمير مقرن – أسبوع المهنة",
@@ -83,9 +112,17 @@
       "registrationStatus": "لم يبدأ",
       "registrationUrl": null,
       "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
-      "summary": "يأتي أسبوع المهنة في نسخته الثانية بجامعة الأمير مقرن بن عبدالعزيز كإحدى المبادرات الهادفة إلى تعزيز الربط بين مخرجات التعليم واحتياجات سوق العمل، من خلال منصة مهنية تجمع الطلبة والخريجين بالجهات الحكومية والخاصة وجهات التوظيف والتدريب. ويسعى الحدث إلى دعم جاهزية الطلبة…",
+      "summary": "أسبوع مهني يربط طلاب وخريجي الجامعات بجهات التوظيف والتدريب، ويعرّفهم بفرص سوق العمل ومتطلباته.",
       "summarySource": "https://upm.edu.sa/ar/careerfair2026",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "confirmed"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -104,9 +141,18 @@
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
       "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
-      "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة AI & Data؛ الجمهور المستهدف بحسب التقويم Manager+",
+      "summary": "قمة وجوائز للقيادة في الذكاء الاصطناعي وإدارة البيانات، تستهدف المديرين والقيادات المهنية بحسب تقويم IDC.",
       "summarySource": "https://www.idc.com/mea/events/",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldSources": {},
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "unverified",
+        "end": "unverified",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -116,8 +162,7 @@
       "end": "2027-04-15",
       "region": "الرياض",
       "city": "ملهم",
-      "governorate": null,
-      "venue": "Riyadh Exhibition and Convention Center - Malham",
+      "venue": "مركز الرياض للمعارض والمؤتمرات في ملهم",
       "sourceUrl": "https://deepfest.com/",
       "source": "DeepFest",
       "category": "الذكاء الاصطناعي",
@@ -128,8 +173,21 @@
       "summary": "ملتقى للذكاء الاصطناعي يُقام بالتزامن مع LEAP ويجمع الباحثين وعلماء البيانات والشركات الناشئة ومزوّدي التقنية لعرض تطبيقات الذكاء الاصطناعي.",
       "summarySource": "https://deepfest.com/",
       "value": "تقييم حلول فرز المرشحين وتحليل المهارات، ولقاء مزوّدي الذكاء الاصطناعي لبحث إمكانات التكامل.",
-      "verifiedAt": "2026-12-10T16:50:21+00:00",
-      "stale": true
+      "fieldSources": {
+        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
+        "venue": "https://onegiantleap.com/attend/2027-tickets"
+      },
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00",
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
+      "stale": false
     },
     {
       "id": "a76f47a688f22080",
@@ -138,8 +196,7 @@
       "end": "2027-04-15",
       "region": "الرياض",
       "city": "ملهم",
-      "governorate": null,
-      "venue": "Riyadh Exhibition and Convention Center",
+      "venue": "مركز الرياض للمعارض والمؤتمرات في ملهم",
       "sourceUrl": "https://onegiantleap.com/",
       "source": "LEAP",
       "category": "الذكاء الاصطناعي",
@@ -150,7 +207,20 @@
       "summary": "مؤتمر ومعرض للتقنية يجمع الشركات التقنية والناشئة والمستثمرين ومطوّري الحلول، ويعرض تطبيقات التقنيات الناشئة عبر الجلسات والمعرض.",
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldSources": {
+        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
+        "venue": "https://onegiantleap.com/attend/2027-tickets"
+      },
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00",
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -169,9 +239,18 @@
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
       "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
-      "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة CIO Leadership, DX, AI, Cybersecurity, Cloud؛ الجمهور المستهدف بحسب التقويم C, C-1, C-2",
+      "summary": "قمة لقيادات تقنية المعلومات تتناول التحول الرقمي والذكاء الاصطناعي والأمن السيبراني والحوسبة السحابية، بحسب تقويم IDC.",
       "summarySource": "https://www.idc.com/mea/events/",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldSources": {},
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "unverified",
+        "end": "unverified",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -181,7 +260,6 @@
       "end": "2027-10-28",
       "region": "الرياض",
       "city": "الرياض",
-      "governorate": null,
       "venue": null,
       "sourceUrl": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
       "source": "إعلان معهد مبادرة مستقبل الاستثمار",
@@ -193,7 +271,16 @@
       "summary": "الدورة العاشرة من مبادرة مستقبل الاستثمار. تجمع مستثمرين وصنّاع قرار وروّاد أعمال لمناقشة الاستثمار والابتكار وفرص التعاون.",
       "summarySource": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
       "value": "استكشاف شراكات مع شركات النمو ومحافظ المستثمرين التي قد تحتاج إلى استقطاب المواهب أو خدمات التوظيف.",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldSources": {},
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "unverified",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -203,7 +290,6 @@
       "end": "2027-11-01",
       "region": null,
       "city": null,
-      "governorate": null,
       "venue": null,
       "sourceUrl": "https://www.qu.edu.sa/events/%D8%A7%D8%B3%D8%AA%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D8%A4%D8%AA%D9%85%D8%B1-ieee-mecom-2027/",
       "source": "جامعة القصيم",
@@ -215,7 +301,16 @@
       "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
       "summary": "أعلنت جامعة القصيم استضافة مؤتمر IEEE MECOM في تقويمها الرسمي، وتتولى وكالة الجامعة للدراسات العليا والبحث العلمي تنسيق الاستضافة وفق صفحة الحدث.",
       "summarySource": "https://www.qu.edu.sa/events/%D8%A7%D8%B3%D8%AA%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D8%A4%D8%AA%D9%85%D8%B1-ieee-mecom-2027/",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldSources": {},
+      "fieldStatus": {
+        "region": "unverified",
+        "city": "unverified",
+        "venue": "unverified",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     },
     {
@@ -225,8 +320,7 @@
       "end": "2027-11-03",
       "region": "الرياض",
       "city": "الرياض",
-      "governorate": null,
-      "venue": "Riyadh Front",
+      "venue": "مركز واجهة الرياض للمعارض والمؤتمرات",
       "sourceUrl": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "source": "Seamless Saudi Arabia",
       "category": "التحول الرقمي",
@@ -237,7 +331,22 @@
       "summary": "معرض ومؤتمر للتجارة الرقمية يجمع شركات التجارة الإلكترونية والتجزئة ومزوّدي الحلول التقنية لمناقشة مستقبل التجارة وعرض التقنيات المرتبطة بها.",
       "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
-      "verifiedAt": "2026-12-10T16:53:10+00:00",
+      "fieldSources": {
+        "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
+        "start": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "city": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm"
+      },
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "registrationVerifiedAt": "2026-12-10T17:18:22+00:00",
+      "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": false
     }
   ],

@@ -58,10 +58,21 @@ jobs:
           git commit -m "Reserve daily search quota"
           git push origin HEAD:main
           echo "status=ready" >> "$GITHUB_OUTPUT"
+      - name: Cache the offline Arabic model
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/talents-en-ar
+          key: talents-argos-en-ar-1.0-e2a6e843
+      - name: Prepare offline Arabic translation
+        continue-on-error: true
+        run: |
+          python -m pip install -r scripts/requirements-translation.txt
+          python scripts/translation.py "${{ runner.temp }}/talents-en-ar"
       - name: Refresh official sources
         env:
           BRAVE_SEARCH_API_KEY: ${{ steps.brave.outputs.status == 'ready' && secrets.BRAVE_SEARCH_API_KEY || '' }}
           BRAVE_SEARCH_STATE: ${{ steps.brave.outputs.status }}
+          TALENTS_TRANSLATION_MODEL: ${{ runner.temp }}/talents-en-ar
         run: python scripts/update.py
       - name: Validate public data
         run: python -m json.tool site/data/events.json > /dev/null

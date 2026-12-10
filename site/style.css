@@ -84,9 +84,6 @@ nav a[aria-current="page"]{border-inline-start:3px solid #71e9c8;background:#244
 .metrics{margin:0 0 1rem;gap:.9rem}
 .metrics article{min-height:82px;padding:1rem}
 .metric-icon{font-family:"Material Symbols Outlined";font-weight:500;line-height:1}
-.executive-stats article:nth-child(2) .metric-icon{background:#e8f1fa;color:#26698c}
-.executive-stats article:nth-child(3) .metric-icon{background:#faf1df;color:#795119}
-.executive-stats article:nth-child(4) .metric-icon{background:#eceafa;color:#555683}
 .chart-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:1rem}
 .chart-card,.upcoming-card,.audit-card{padding:1.15rem}
 .chart-card h2,.upcoming-card h2,.audit-card h2,.section-heading h2{font-size:1.16rem;margin:0 0 .55rem}
@@ -164,3 +161,13 @@ button.donut::before,button.donut strong{pointer-events:none}
  #region-list{grid-template-columns:repeat(2,minmax(0,1fr))}
  #region-list .region-tile{min-height:2.5rem}
 }
+
+.metrics .metric-card{display:flex;align-items:center;gap:.65rem;padding:1rem;min-height:82px;background:#fff;border:1px solid var(--line);border-radius:.85rem;color:var(--ink)}
+.metric-card:hover,.metric-card:focus-visible{border-color:#71b9ab;background:#f5fbfa;text-decoration:none}
+.metric-arrow{margin-inline-start:auto;color:var(--green)}
+.executive-stats .metric-card:nth-child(2) .metric-icon{background:#e8f1fa;color:#26698c}
+.executive-stats .metric-card:nth-child(3) .metric-icon{background:#faf1df;color:#795119}
+.executive-stats .metric-card:nth-child(4) .metric-icon{background:#eceafa;color:#555683}
+.active-view{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem .9rem;background:var(--mint);color:var(--green);font-size:.84rem}
+.active-view button{min-height:2rem;background:#fff}
+@media(max-width:515px){.metrics .metric-card{min-height:62px;padding:.55rem;gap:.35rem}.metric-arrow{font-size:.85rem}}

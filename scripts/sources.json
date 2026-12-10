@@ -83,9 +83,12 @@
   },
   {
     "name": "جامعة الملك عبدالعزيز",
-    "url": "https://www.kau.edu.sa/en/announcements",
+    "url": "https://www.kau.edu.sa/ar/announcements",
     "format": "kau-announcements",
-    "scopeRegion": "مكة المكرمة"
+    "scopeRegion": "مكة المكرمة",
+    "alternatives": [
+      "https://www.kau.edu.sa/en/announcements"
+    ]
   },
   {
     "name": "غرفة الرياض",

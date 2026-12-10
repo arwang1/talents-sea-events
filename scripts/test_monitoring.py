@@ -14,6 +14,7 @@ from editorial import enrich
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
 from manual_events import load_manual
+from quality import finalize_quality
 
 
 def fixture(city="Riyadh", venue="RECC Malham", state="EventScheduled"):
@@ -290,6 +291,28 @@ class MonitoringTests(unittest.TestCase):
             manual.write_text(json.dumps([{**entry, "summary":"https://example.org/private"}]))
             with self.assertRaisesRegex(ValueError, "رقم 1"):
                 load_manual(manual, date(2026, 12, 10), update.REGIONS, update.TOPICS)
+
+    def test_field_verification_distinguishes_missing_from_unannounced(self):
+        event = {"id":"unknown", "start":"2099-03-22", "region":"Riyadh Region", "city":"Riyadh",
+                 "venue":"TBA", "registrationStatus":"لم يُعلن عنه"}
+        review = finalize_quality(event, None, update.geography)
+        self.assertEqual(review["region"], "الرياض")
+        self.assertEqual(review["city"], "الرياض")
+        self.assertIsNone(review["venue"])
+        self.assertEqual(review["fieldStatus"]["venue"], "unannounced")
+        self.assertEqual(review["fieldStatus"]["end"], "unverified")
+        self.assertEqual(review["fieldStatus"]["registrationStatus"], "unverified")
+
+    def test_new_english_summary_uses_arabic_translation_and_cache(self):
+        event = {"id":"new", "start":"2099-03-22", "summary":"The career fair connects students with recruiters.",
+                 "registrationStatus":"مفتوح"}
+        repeated = dict(event)
+        with patch("quality.arabic_summary", return_value="يربط معرض المهن الطلاب بجهات التوظيف.") as translate:
+            finalize_quality(event, None, update.geography)
+            finalize_quality(repeated, event, update.geography)
+        self.assertEqual(repeated["summary"], event["summary"])
+        self.assertEqual(repeated["summaryTranslation"], "automatic")
+        self.assertEqual(translate.call_count, 1)
 
 
 if __name__ == "__main__":

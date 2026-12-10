@@ -27,23 +27,24 @@
     <header class="page-header"><h1>الفعاليات</h1></header>
     <p id="load-error" class="panel empty" role="alert" hidden></p>
 
-      <div class="section-heading"><div><h2>دليل الفعاليات</h2><p>بيانات الفعاليات من صفحات الجهات المنظمة.</p></div><span id="result-count" class="count" aria-live="polite"></span></div>
+      <div class="section-heading"><div><h2>دليل الفعاليات</h2><p>بيانات الفعاليات من صفحات الجهات المنظمة.</p></div><span id="result-count" tabindex="-1" class="count" aria-live="polite"></span></div>
       <div class="panel">
         <form class="filters" id="filters" role="search">
           <label class="search">بحث<input id="query" type="search" placeholder="اسم الفعالية أو محاورها أو موقعها"></label>
           <label>من تاريخ<input type="date" id="from"></label>
           <label>إلى تاريخ<input type="date" id="to"></label>
           <label>المنطقة<select id="region"><option value="">كل المناطق</option></select></label>
-          <label>المدينة أو المحافظة<select id="city"><option value="">كل المدن</option></select></label>
+          <label>المدينة<select id="city"><option value="">كل المدن</option></select></label>
           <label>التصنيف<select id="category"><option value="">كل التصنيفات</option></select></label>
           <label>الأولوية<select id="priority"><option value="">كل الأولويات</option></select></label>
           <label>حالة التسجيل<select id="registration"><option value="">كل الحالات</option></select></label>
-          <label>الترتيب<select id="sort"><option value="start">التاريخ · الأقرب</option><option value="latest">التاريخ · الأبعد</option><option value="region">المنطقة</option><option value="city">المدينة أو المحافظة</option><option value="category">التصنيف</option><option value="priority">الأولوية</option></select></label>
+          <label>الترتيب<select id="sort"><option value="start">التاريخ · الأقرب</option><option value="latest">التاريخ · الأبعد</option><option value="region">المنطقة</option><option value="city">المدينة</option><option value="category">التصنيف</option><option value="priority">الأولوية</option></select></label>
           <button type="reset">مسح الفلاتر</button>
         </form>
+        <div id="active-view" class="active-view" hidden><span id="active-view-label"></span><button type="button" id="clear-view">إلغاء الفلتر</button></div>
         <div class="table-wrap" tabindex="0" role="region" aria-label="جدول الفعاليات، قابل للتمرير أفقياً">
           <table>
-            <thead><tr><th scope="col">الفعالية</th><th scope="col" class="event-summary">نبذة عن الفعالية</th><th scope="col">التصنيف</th><th scope="col">البداية</th><th scope="col">النهاية</th><th scope="col">المنطقة</th><th scope="col">المدينة</th><th scope="col">المحافظة</th><th scope="col">المقر</th><th scope="col">حالة التسجيل</th><th scope="col">حالة إقامة الفعالية</th><th scope="col">رابط التسجيل</th><th scope="col">المصدر الرسمي</th><th scope="col">الأولوية</th><th scope="col" class="event-value">أهمية الفعالية لتالنت سي</th></tr></thead>
+            <thead><tr><th scope="col">الفعالية</th><th scope="col" class="event-summary">نبذة عن الفعالية</th><th scope="col">التصنيف</th><th scope="col">البداية</th><th scope="col">النهاية</th><th scope="col">المنطقة</th><th scope="col">المدينة</th><th scope="col">المقر</th><th scope="col">حالة التسجيل</th><th scope="col">حالة إقامة الفعالية</th><th scope="col">رابط التسجيل</th><th scope="col">المصدر الرسمي</th><th scope="col">الأولوية</th><th scope="col" class="event-value">أهمية الفعالية لتالنت سي</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>

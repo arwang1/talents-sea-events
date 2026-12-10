@@ -11,10 +11,11 @@ from datetime import date
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode, urljoin, urlsplit
 from html import unescape
+from reserve_search import BATCH_LIMIT
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
-EVENT_PATH = re.compile(r"event|calendar|activit|conference|fair|forum|exhibition|summit|workshop|hackathon|فعاليات|فعاليه|فعالية|أحداث|احداث|مؤتمر|معرض|ملتقى|تقويم|ورشة|لقاء", re.I)
+EVENT_PATH = re.compile(r"event|calendar|announcement|إعلان|activit|conference|fair|forum|exhibition|summit|workshop|hackathon|فعاليات|فعاليه|فعالية|أحداث|احداث|مؤتمر|معرض|ملتقى|تقويم|ورشة|لقاء", re.I)
 EVENT_HEADING = re.compile(r"upcoming events|events calendar|event calendar|فعاليات|الأحداث|الحدث|event details|exhibitions calendar|تقويم", re.I)
 SOCIAL_HOSTS = {"linkedin.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "youtube.com"}
 NAVIGATION = re.compile(r"^(?:الفعاليات|الأحداث|المعارض والفعاليات|فعاليات|جميع الفعاليات|events|upcoming events|calendar|events calendar|news and events)$", re.I)
@@ -95,11 +96,16 @@ def discover(source, first, read_bytes, load_page, classify):
         key = page_key(url)
         if not allowed(url) or key == page_key(first.url):
             return
-        if re.search(r"\.(?:pdf|png|jpe?g|webp|svg|css|js|zip|xlsx?)$", urlsplit(url).path, re.I):
+        if re.search(r"\.(?:png|jpe?g|webp|svg|css|js|zip|xlsx?)$", urlsplit(url).path, re.I):
             return
         text = unquote(url).replace("-", " ") + " " + label
-        if classify(text):
+        topical = classify(text)
+        if re.search(r"\.pdf$", urlsplit(url).path, re.I) and not topical:
+            return
+        if topical:
             score += 10
+        if re.search(r"\.ics$", urlsplit(url).path, re.I):
+            score += 9
         if NAVIGATION.fullmatch(label.strip()):
             score += 7
         if EVENT_PATH.search(text):
@@ -175,7 +181,7 @@ def discover(source, first, read_bytes, load_page, classify):
                     if not allowed(page.url):
                         return key, None, None
                     return key, page, None
-                except (OSError, ValueError) as error:
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
                     return key, None, (url, error)
             for key, page, error in workers.map(fetch, chosen):
                 visited.add(key)
@@ -226,7 +232,7 @@ def account_match(url, account):
 def search_web(regions, api_read, today=None, accounts=()):
     token = os.environ.get("BRAVE_SEARCH_API_KEY")
     if not token:
-        return {}, {"status":"disabled", "queries":0, "results":0}
+        return {}, {"status":os.environ.get("BRAVE_SEARCH_STATE", "disabled"), "queries":0, "results":0}
     today = today or date.today()
     queries = [(region, language, query, None) for region, language, query in daily_queries(regions, today)]
     if accounts:
@@ -236,6 +242,7 @@ def search_web(regions, api_read, today=None, accounts=()):
             query = f"site:{page_key(account)} (event OR summit OR فعاليات OR مؤتمر) ({today.year} OR {today.year + 1})"
             queries.append((None, None, query, account))
     candidates, failures, attempted, posts = {}, {}, 0, set()
+    queries = queries[:BATCH_LIMIT]
     for region, language, query, account in queries:
         parameters = {"q":query, "count":12, "country":"ALL"}
         if language:

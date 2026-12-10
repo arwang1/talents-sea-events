@@ -1,6 +1,48 @@
 {
-  "updatedAt": "2026-12-10T10:48:01+00:00",
+  "updatedAt": "2026-12-10T11:04:33+00:00",
   "events": [
+    {
+      "id": "5e9750bbb33977e9",
+      "name": "Launch of the Comprehensive Career Guidance Program",
+      "start": "2026-09-06",
+      "end": "2026-12-31",
+      "region": null,
+      "city": null,
+      "venue": null,
+      "sourceUrl": "https://www.kau.edu.sa/en/announcement/launch-of-the-comprehensive-career-guidance-program",
+      "source": "جامعة الملك عبدالعزيز",
+      "category": "التوظيف والمسار المهني",
+      "priority": "متوسطة",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "لم يُعلن عنه",
+      "registrationUrl": null,
+      "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
+      "summary": "King Abdulaziz University launches the Comprehensive Career Guidance Program to enhance students’ and graduates’ career readiness through specialized pathways, workshops, career planning, training, employment, and professional skills development.",
+      "summarySource": "https://www.kau.edu.sa/en/announcement/launch-of-the-comprehensive-career-guidance-program",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
+      "stale": false
+    },
+    {
+      "id": "cb40d5fdaebe9f49",
+      "name": "Develop your AI skills and get ready for the future of work.",
+      "start": "2026-12-14",
+      "end": "2026-12-17",
+      "region": null,
+      "city": null,
+      "venue": null,
+      "sourceUrl": "https://www.kau.edu.sa/en/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
+      "source": "جامعة الملك عبدالعزيز",
+      "category": "الموارد البشرية",
+      "priority": "متوسطة",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "لم يُعلن عنه",
+      "registrationUrl": null,
+      "value": "التعرّف إلى احتياجات فرق الموارد البشرية وتقييم الفرص المهنية والتجارية.",
+      "summary": "King Abdulaziz University, in collaboration with the Ministry of Communications and Information Technology and Microsoft, announces the launch of a program to equip Saudi university students with the AI skills needed in the job market, designed for non-specialists.",
+      "summarySource": "https://www.kau.edu.sa/en/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
+      "stale": false
+    },
     {
       "id": "323a50caed979ba4",
       "name": "AI Leadership Summit & Awards Saudi Arabia",
@@ -14,12 +56,12 @@
       "category": "الذكاء الاصطناعي",
       "priority": "متوسطة",
       "eventStatus": "غير معلنة",
-      "registrationStatus": "غير معلنة",
+      "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
       "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
       "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة AI & Data؛ الجمهور المستهدف بحسب التقويم Manager+",
       "summarySource": "https://www.idc.com/mea/events/",
-      "verifiedAt": "2026-12-10T10:48:01+00:00",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
       "stale": false
     },
     {
@@ -40,8 +82,8 @@
       "summary": "ملتقى للذكاء الاصطناعي يُقام بالتزامن مع LEAP ويجمع الباحثين وعلماء البيانات والشركات الناشئة ومزوّدي التقنية لعرض تطبيقات الذكاء الاصطناعي.",
       "summarySource": "https://deepfest.com/",
       "value": "تقييم حلول فرز المرشحين وتحليل المهارات، ولقاء مزوّدي الذكاء الاصطناعي لبحث إمكانات التكامل.",
-      "verifiedAt": "2026-12-10T10:45:44+00:00",
-      "stale": true
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
+      "stale": false
     },
     {
       "id": "a76f47a688f22080",
@@ -56,12 +98,12 @@
       "category": "الذكاء الاصطناعي",
       "priority": "عالية",
       "eventStatus": "مجدولة",
-      "registrationStatus": "غير مؤكدة",
+      "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
       "summary": "مؤتمر ومعرض للتقنية يجمع الشركات التقنية والناشئة والمستثمرين ومطوّري الحلول، ويعرض تطبيقات التقنيات الناشئة عبر الجلسات والمعرض.",
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
-      "verifiedAt": "2026-12-10T10:48:01+00:00",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
       "stale": false
     },
     {
@@ -77,12 +119,12 @@
       "category": "التحول الرقمي",
       "priority": "متوسطة",
       "eventStatus": "غير معلنة",
-      "registrationStatus": "غير معلنة",
+      "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
       "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
       "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة CIO Leadership, DX, AI, Cybersecurity, Cloud؛ الجمهور المستهدف بحسب التقويم C, C-1, C-2",
       "summarySource": "https://www.idc.com/mea/events/",
-      "verifiedAt": "2026-12-10T10:48:01+00:00",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
       "stale": false
     },
     {
@@ -98,12 +140,12 @@
       "category": "الشراكات",
       "priority": "متوسطة",
       "eventStatus": "أُعيدت جدولتها",
-      "registrationStatus": "غير معلنة",
+      "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
       "summary": "الدورة العاشرة من مبادرة مستقبل الاستثمار. تجمع مستثمرين وصنّاع قرار وروّاد أعمال لمناقشة الاستثمار والابتكار وفرص التعاون.",
       "summarySource": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
       "value": "استكشاف شراكات مع شركات النمو ومحافظ المستثمرين التي قد تحتاج إلى استقطاب المواهب أو خدمات التوظيف.",
-      "verifiedAt": "2026-12-10T10:48:01+00:00",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
       "stale": false
     },
     {
@@ -124,7 +166,7 @@
       "summary": "معرض ومؤتمر للتجارة الرقمية يجمع شركات التجارة الإلكترونية والتجزئة ومزوّدي الحلول التقنية لمناقشة مستقبل التجارة وعرض التقنيات المرتبطة بها.",
       "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
-      "verifiedAt": "2026-12-10T10:48:01+00:00",
+      "verifiedAt": "2026-12-10T11:04:33+00:00",
       "stale": false
     }
   ],

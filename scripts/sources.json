@@ -26,7 +26,11 @@
   {
     "name": "HR Tech Saudi Summit",
     "url": "https://hrtechsaudi.com/",
-    "category": "تقنيات الموارد البشرية"
+    "category": "تقنيات الموارد البشرية",
+    "calendars": [
+      "/agenda/"
+    ],
+    "format": "official"
   },
   {
     "name": "تحالف",
@@ -62,7 +66,7 @@
     "url": "https://www.kaust.edu.sa/en/news",
     "format": "official",
     "calendars": [
-      "/en/news"
+      "/newsroom"
     ]
   },
   {
@@ -72,8 +76,9 @@
   },
   {
     "name": "جامعة الملك عبدالعزيز",
-    "url": "https://www.kau.edu.sa/en",
-    "format": "official"
+    "url": "https://www.kau.edu.sa/en/announcements",
+    "format": "kau-announcements",
+    "scopeRegion": "مكة المكرمة"
   },
   {
     "name": "غرفة الرياض",
@@ -109,14 +114,21 @@
     "url": "https://uqu.edu.sa/",
     "format": "official",
     "scopeRegion": "مكة المكرمة",
-    "searchRegion": "Makkah Jeddah Taif"
+    "searchRegion": "Makkah Jeddah Taif",
+    "calendars": [
+      "/App/News"
+    ]
   },
   {
     "name": "جامعة طيبة",
     "url": "https://www.taibahu.edu.sa/",
     "format": "official",
     "scopeRegion": "المدينة المنورة",
-    "searchRegion": "Madinah Yanbu"
+    "searchRegion": "Madinah Yanbu",
+    "calendars": [
+      "/media-center/events-and-activities",
+      "/media-center/announcements"
+    ]
   },
   {
     "name": "جامعة القصيم",
@@ -133,6 +145,10 @@
     "searchRegion": "Asir Abha",
     "alternatives": [
       "https://www.kku.edu.sa/en"
+    ],
+    "calendars": [
+      "/ar/events",
+      "/ar/announcements"
     ]
   },
   {
@@ -140,7 +156,11 @@
     "url": "https://www.ut.edu.sa/",
     "format": "official",
     "scopeRegion": "تبوك",
-    "searchRegion": "Tabuk"
+    "searchRegion": "Tabuk",
+    "calendars": [
+      "/media-center/events",
+      "/media-center/announcements"
+    ]
   },
   {
     "name": "جامعة حائل",
@@ -150,6 +170,9 @@
     "searchRegion": "Hail",
     "alternatives": [
       "https://www.uoh.edu.sa/En/Pages/Home.aspx"
+    ],
+    "calendars": [
+      "/Ar/Pages/AnnouncementsList.aspx"
     ]
   },
   {
@@ -157,7 +180,11 @@
     "url": "https://www.nbu.edu.sa/",
     "format": "official",
     "scopeRegion": "الحدود الشمالية",
-    "searchRegion": "Northern Borders Arar"
+    "searchRegion": "Northern Borders Arar",
+    "calendars": [
+      "/media-center/university-events",
+      "/media-center/announcements"
+    ]
   },
   {
     "name": "غرفة جازان",
@@ -166,8 +193,8 @@
     "scopeRegion": "جازان",
     "searchRegion": "Jazan",
     "calendars": [
-      "/media-center/calendar-events",
-      "/media-center/events"
+      "/media-center/events",
+      "/media-center/advertisements"
     ]
   },
   {
@@ -182,36 +209,53 @@
     "url": "https://bcci.org.sa/",
     "format": "official",
     "scopeRegion": "الباحة",
-    "searchRegion": "Al Baha"
+    "searchRegion": "Al Baha",
+    "calendars": [
+      "/?cat=68",
+      "/?cat=73"
+    ]
   },
   {
     "name": "جامعة الجوف",
     "url": "https://ju.edu.sa/ar",
     "format": "official",
     "scopeRegion": "الجوف",
-    "searchRegion": "Al Jouf Sakaka"
+    "searchRegion": "Al Jouf Sakaka",
+    "calendars": [
+      "/ar/events-calendar"
+    ]
   },
   {
     "name": "وزارة الموارد البشرية والتنمية الاجتماعية",
     "url": "https://www.hrsd.gov.sa/",
-    "format": "official"
+    "format": "official",
+    "calendars": [
+      "/media-center/events/calendar",
+      "/media-center/announcements"
+    ]
   },
   {
     "name": "منشآت",
     "url": "https://www.monshaat.gov.sa/ar",
     "format": "official",
     "calendars": [
-      "/ar/events"
+      "/ar/media-center"
     ],
     "alternatives": [
-      "https://monshaat.gov.sa/ar"
+      "https://www.monshaat.gov.sa/ar/media-center"
     ]
   },
   {
     "name": "هيئة الحكومة الرقمية",
     "url": "https://dga.gov.sa/ar",
     "format": "official",
-    "dynamic": true
+    "dynamic": true,
+    "calendars": [
+      "/ar/events"
+    ],
+    "alternatives": [
+      "https://dga.gov.sa/ar/events"
+    ]
   },
   {
     "name": "وزارة الاتصالات وتقنية المعلومات",
@@ -244,13 +288,19 @@
     "name": "غرفة أبها",
     "url": "https://www.abhacci.org.sa/",
     "format": "official",
-    "scopeRegion": "عسير"
+    "scopeRegion": "عسير",
+    "calendars": [
+      "/Announcement"
+    ]
   },
   {
     "name": "غرفة تبوك",
     "url": "https://tabukchamber.sa/",
     "format": "official",
-    "scopeRegion": "تبوك"
+    "scopeRegion": "تبوك",
+    "calendars": [
+      "/activities"
+    ]
   },
   {
     "name": "Seamless Saudi Arabia",
@@ -270,6 +320,9 @@
     "searchAccounts": [
       "https://www.linkedin.com/company/fiiinstitute",
       "https://x.com/FII_Institute1"
+    ],
+    "calendars": [
+      "/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/"
     ]
   },
   {
@@ -281,7 +334,13 @@
   {
     "name": "معهد الإدارة العامة",
     "url": "https://www.ipa.edu.sa/",
-    "format": "official"
+    "format": "official",
+    "calendars": [
+      "/ar/events"
+    ],
+    "alternatives": [
+      "https://www.ipa.edu.sa/ar/events"
+    ]
   },
   {
     "name": "جامعة جازان",
@@ -296,7 +355,13 @@
     "name": "جامعة الباحة",
     "url": "https://bu.edu.sa/",
     "format": "official",
-    "scopeRegion": "الباحة"
+    "scopeRegion": "الباحة",
+    "calendars": [
+      "/en/articles"
+    ],
+    "alternatives": [
+      "https://bu.edu.sa/en/articles"
+    ]
   },
   {
     "name": "غرفة القصيم",
@@ -337,6 +402,9 @@
     "calendars": [
       "/ar/events",
       "/ar/calendar"
+    ],
+    "renderPages": [
+      "https://events.jazancci.org.sa/ar/events"
     ]
   },
   {
@@ -348,5 +416,18 @@
     "name": "شركة معارض الرياض",
     "url": "https://recexpo.com/",
     "format": "official"
+  },
+  {
+    "name": "منصة فعاليات جامعة الملك خالد",
+    "url": "https://events.kku.edu.sa/ar",
+    "format": "official",
+    "scopeRegion": "عسير",
+    "dynamic": true
+  },
+  {
+    "name": "بوابة مؤتمرات جامعة حائل",
+    "url": "https://conferences.uoh.edu.sa/",
+    "format": "official",
+    "scopeRegion": "حائل"
   }
 ]

@@ -19,6 +19,8 @@ from zoneinfo import ZoneInfo
 
 from discovery import discover, host, page_key, relevant_page, render, search_web, official_accounts
 from editorial import enrich
+from documents import announcement, calendar_events, pdf_text
+from registration import UNKNOWN, normalized_status, read_status
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "site/data/events.json"
@@ -28,10 +30,10 @@ STAMP = NOW.isoformat(timespec="seconds")
 TOPICS = {
     "تقنيات الموارد البشرية": r"hr[ -]?tech|human resources technolog|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
     "استقطاب المواهب": r"استقطاب المواهب|ادارة المواهب|talent acquisition|talent management|talent summit",
-    "التوظيف والمسار المهني": r"التوظيف|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|job fair|careers? (?:day|expo|forum)|recruitment|employment forum",
+    "التوظيف والمسار المهني": r"لقاءات القصيم|التوظيف|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum",
     "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
     "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
-    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|deepfest|\bai (?:leadership|summit|forum|conference|hackathon|expo)\b",
+    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|hackathon|expo)\b",
     "التحول الرقمي": r"التحول الرقمي|digital transformation|digital government forum|الحكومة الرقمية|cio summit",
     "ريادة الأعمال": r"ريادة الاعمال|ريادة الأعمال|entrepreneur|start[ -]?up (?:expo|forum|summit|conference)|ملتقى المنشآت|منتدى بيبان",
     "الشراكات": r"الشراكات|partnership forum|investment forum|future investment initiative|منتدى الاستثمار|مبادرة مستقبل الاستثمار|الفرص الاستثمارية",
@@ -81,6 +83,8 @@ class Page(HTMLParser):
         self.body = body
         self.url, self.links, self.documents, self.meta = url, [], [], {}
         self.feeds, self.micro = [], {}
+        self.registration_text, self.visible_text = [], []
+        self.suppressed = 0
         self.heading, self.in_heading = "", False
         self.title = self.label = self.href = self.script = ""
         self.in_title = self.in_json = False
@@ -88,6 +92,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag in {"script", "style", "noscript", "template"}:
+            self.suppressed += 1
         item = attrs.get("itemprop")
         value = attrs.get("content") or attrs.get("datetime")
         if item and value:
@@ -109,6 +115,10 @@ class Page(HTMLParser):
             self.meta[attrs.get("property", attrs.get("name", ""))] = attrs.get("content", "")
 
     def handle_data(self, data):
+        if not self.suppressed and not self.in_title and data.strip():
+            self.visible_text.append(data.strip())
+            if re.search(r"registration|ticket sales|booking|التسجيل|التذاكر", data, re.I):
+                self.registration_text.append(data.strip())
         if self.in_json:
             self.script += data
         if self.in_title:
@@ -119,6 +129,8 @@ class Page(HTMLParser):
             self.label += data
 
     def handle_endtag(self, tag):
+        if tag in {"script", "style", "noscript", "template"} and self.suppressed:
+            self.suppressed -= 1
         if tag == "script" and self.in_json:
             try:
                 self.documents.append(json.loads(self.script))
@@ -185,7 +197,9 @@ def failure_reason(error):
     if isinstance(error, subprocess.TimeoutExpired):
         return "انتهت مهلة عرض الصفحة الديناميكية"
     if isinstance(error, subprocess.SubprocessError):
-        return "تعذر عرض الصفحة عبر Chromium"
+        return "تعذر تشغيل قارئ المستند أو عارض الصفحة"
+    if isinstance(error, ValueError) and str(error) in {"ملف PDF المصوّر يحتاج إلى OCR", "ملف PDF يتجاوز حد الفحص"}:
+        return str(error)
     if isinstance(error, (ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError)):
         return "تغير تنسيق بيانات المصدر أو تعذر قراءتها"
     return "تعذر الاتصال بالمصدر"
@@ -195,8 +209,38 @@ def read(url):
     return body.decode("utf-8-sig", "replace"), final
 
 
+def locate_description(place):
+    region, city = geography(place)
+    if region:
+        return region, city
+    for piece in re.split(r"[-–،,|]", place):
+        region, city = geography(piece.strip())
+        if region:
+            return region, city
+    phrase = normalized(place)
+    for alias in sorted(CITIES, key=len, reverse=True):
+        if len(alias) >= 4 and re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", phrase):
+            return CITIES[alias]
+    return None, None
+
+
 def load_page(url):
-    body, final = read(url)
+    raw, final = read_bytes(url)
+    if raw.startswith(b"%PDF-"):
+        content = pdf_text(raw)
+        page = Page("", final)
+        page.visible_text = [line.strip() for line in content.splitlines() if line.strip()]
+        page.body = content
+        event = announcement(page.visible_text, "", locate_description)
+        if event:
+            page.documents.append(event)
+        return page
+    body = raw.decode("utf-8-sig", "replace")
+    if body.lstrip().startswith("BEGIN:VCALENDAR"):
+        page = Page("", final)
+        page.documents = calendar_events(body, locate_description)
+        page.body = body
+        return page
     if re.search(r"/(?:error/)?404(?:[/?;]|$)", final, re.I) or re.search(r"<title[^>]*>\s*(?:just a moment|access denied|attention required)", body, re.I):
         raise ValueError("صفحة غير متاحة")
     return Page(body, final)
@@ -224,29 +268,24 @@ def day(value):
 
 
 def registration(page, offers, ticket=None):
-    if ticket and any(link == ticket for link, _ in page.links):
+    route = ticket if ticket and (page.url == ticket or any(link == ticket for link, _ in page.links)) else None
+    if route and page.url != route:
         try:
-            page = load_page(ticket)
+            ticket_page = load_page(route)
+            result = read_status(ticket_page, offers, TODAY.isoformat(), day, safe_url, route)
+            if result[1] != UNKNOWN:
+                return result
         except (OSError, ValueError):
-            return ticket, "غير مؤكدة"
-    if ticket and page.url != ticket:
-        ticket = None
-    links = [(link, label) for link, label in page.links
-             if re.search(r"^\s*(?:register now|register for|book your|buy tickets|get your (?:free|vip|priority) pass|سج[ّ]?ل الآن|احجز الآن)", label, re.I)]
-    if links:
-        return (ticket if page.url == ticket else links[0][0]), "مفتوح"
-    availability = {str(offer.get("availability", "")).rsplit("/", 1)[-1] for offer in offers}
-    offer_url = next((safe_url(offer.get("url")) for offer in offers if safe_url(offer.get("url"))), None)
-    if "InStock" in availability and offer_url:
-        return offer_url, "مفتوح"
-    if availability & {"SoldOut", "OutOfStock"}:
-        return offer_url, "مغلق"
-    return offer_url or ticket, "غير معلنة"
-
+            pass
+    return read_status(page, offers, TODAY.isoformat(), day, safe_url, route)
 
 def extract(page, source, known):
     records = []
     items = [obj for doc in page.documents for obj in objects(doc)]
+    if not has_event_schema(page) and page.heading and host(page.url) != "ksaevent.com":
+        item = announcement(page.visible_text, " ".join(page.heading.split()), locate_description)
+        if item:
+            items.append(item)
     if page.micro.get("startDate") and (page.heading or page.micro.get("name")):
         items.append({"@type":"Event", "name":page.heading.strip() or page.micro.get("name"),
                       "description":page.meta.get("description", ""), "startDate":page.micro["startDate"],
@@ -316,8 +355,6 @@ def extract(page, source, known):
         if source.get("format") == "visible-title":
             ticket = next((link for link, label in page.links if re.search(r"explore tickets", label, re.I)), None)
         reg_url, reg_status = registration(page, [x for x in offers if isinstance(x, dict)], ticket)
-        if status in {"ملغاة", "مؤجلة"}:
-            reg_status = "مغلق" if status == "ملغاة" else "معلّق"
         records.append(enrich({"id":identifier, "name":title, "start":start, "end":end,
                         "region":region, "city":city, "venue":venue,
                         "sourceUrl":page.url, "source":source["name"], "category":topic,
@@ -360,7 +397,7 @@ def scan_idc(page, source):
         event = {"id":identifier, "name":title, "start":start, "end":None, "region":region,
                  "city":city, "venue":None, "sourceUrl":page.url, "source":source["name"],
                  "category":topic, "priority":"متوسطة", "participation":"حضور ولقاءات مهنية",
-                 "eventStatus":"غير معلنة", "registrationStatus":"غير معلنة", "registrationUrl":None}
+                 "eventStatus":"غير معلنة", "registrationStatus":UNKNOWN, "registrationUrl":None}
         records.append(enrich(event, description=summary))
     return records
 
@@ -375,6 +412,61 @@ def has_event_schema(page):
                 if item.get("name") and (item.get("startDate") or item.get("eventStatus")):
                     return True
     return False
+
+
+def next_values(html, field):
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r'self\.__next_f\.push\((\[1,.*?)\)</script>', html, re.S):
+        try:
+            packet = json.loads(match[1])[1]
+        except (ValueError, TypeError, IndexError):
+            continue
+        for part in re.finditer(r'"' + re.escape(field) + r'"\s*:\s*(?=\[)', packet):
+            try:
+                value, _ = decoder.raw_decode(packet[part.end():])
+            except ValueError:
+                continue
+            yield from value
+
+
+def scan_kau(page, source):
+    links = {page_key(link) for link, _ in page.links}
+    rows = [row for row in next_values(page.body, "items") if isinstance(row, dict)
+            and isinstance(row.get("href"), str) and row["href"].startswith("/en/announcement/")]
+    if not rows:
+        raise ValueError("تعذر العثور على محتوى إعلانات الجامعة")
+    records, failures = [], []
+    for row in rows:
+        title = row.get("title", "")
+        summary = row.get("summary", "")
+        topic = category(title + " " + summary)
+        start, end = day(row.get("start")), day(row.get("end"))
+        if not topic or not start or (end or start) < TODAY.isoformat():
+            continue
+        url = urljoin(page.url, row["href"])
+        if page_key(url) not in links:
+            continue
+        try:
+            detail = load_page(url)
+        except (OSError, ValueError) as error:
+            failures.append((url, error))
+            continue
+        if normalized(detail.heading) != normalized(title):
+            continue
+        reg_url, reg_status = registration(detail, [])
+        identifier = hashlib.sha256(("kau-announcement|" + page_key(url)).encode()).hexdigest()[:16]
+        records.append(enrich({"id":identifier, "name":title, "start":start, "end":end,
+                               "region":None, "city":None, "venue":None, "sourceUrl":detail.url,
+                               "source":source["name"], "category":topic, "priority":"متوسطة",
+                               "eventStatus":"غير معلنة", "registrationStatus":reg_status,
+                               "registrationUrl":reg_url}, description=summary))
+    return records, failures
+
+
+def structured_calendar(page):
+    return any(isinstance(row, dict) and row.get("title") and row.get("canonical")
+               and isinstance(row.get("date_range"), dict) and day(row["date_range"].get("value"))
+               for row in next_values(page.body, "events"))
 
 
 def scan_hrdf(page, source, known):
@@ -421,8 +513,6 @@ def scan_hrdf(page, source, known):
                 status = label
                 break
         reg_url, reg_status = registration(event_page, [])
-        if status in {"ملغاة", "مؤجلة"}:
-            reg_status = "مغلق" if status == "ملغاة" else "معلّق"
         venue = cells.get("G", "").strip()
         region, city = geography(venue)
         if not region:
@@ -500,6 +590,13 @@ def scan(source, known, trusted_hosts):
                     page = render(page, Page)
                 except (OSError, ValueError, subprocess.SubprocessError) as error:
                     note(page.url, error)
+            if mode == "kau-announcements":
+                pages.append(page)
+                records, failures = scan_kau(page, source)
+                for link, error in failures:
+                    note(link, error)
+                processed, content_pages = True, 1
+                return finish(records)
             if mode == "idc-calendar":
                 pages.append(page)
                 records = scan_idc(page, source)
@@ -532,7 +629,7 @@ def scan(source, known, trusted_hosts):
             if mode not in {"utd", "directory"}:
                 candidates.extend(event["sourceUrl"] for event in known.values()
                                   if event["source"] == source["name"] and page_key(event["sourceUrl"]) not in {page_key(item.url) for item in pages})
-    except (OSError, ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError) as error:
+    except (OSError, ValueError, subprocess.SubprocessError, BadZipFile, ElementTree.ParseError, KeyError, IndexError) as error:
         note(url, error)
 
     approved = []
@@ -546,7 +643,7 @@ def scan(source, known, trusted_hosts):
     for link in approved[:8]:
         try:
             pages.append(load_page(link))
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
             note(link, error)
     if mode == "official":
         for page in pages:
@@ -561,7 +658,27 @@ def scan(source, known, trusted_hosts):
             records.extend(extract(page, source, known))
         except (ValueError, TypeError, OverflowError, AttributeError) as error:
             note(page.url, error)
-    content_pages = sum(relevant_page(page, has_event_schema(page)) for page in pages)
+    if mode == "official" and source.get("dynamic") and not records:
+        for original in [page for page in pages if page.url in source.get("renderPages", [])][:2]:
+            try:
+                rendered = render(original, Page)
+                pages.append(rendered)
+                records.extend(extract(rendered, source, known))
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                note(original.url, error)
+    content_pages = len({page_key(page.url) for page in pages if relevant_page(page, has_event_schema(page)) or structured_calendar(page)})
+    if mode == "official" and not content_pages and not records:
+        for endpoint in source.get("alternatives", []):
+            if page_key(endpoint) in {page_key(page.url) for page in pages}:
+                continue
+            try:
+                alternative = load_page(endpoint)
+                pages.append(alternative)
+                records.extend(extract(alternative, source, known))
+                if relevant_page(alternative, has_event_schema(alternative)):
+                    content_pages += 1
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                note(endpoint, error)
     processed = processed or bool(content_pages or records)
     if connected and not processed:
         problems.append({"url":url, "reason":"تم الاتصال ولم يُفحص محتوى فعاليات قابل للتحقق"})
@@ -586,6 +703,7 @@ def main():
     old = json.loads(DATA.read_text()) if DATA.exists() else {}
     known = {event["id"]:event for event in old.get("events", [])}
     for event in known.values():
+        event["registrationStatus"] = normalized_status(event.get("registrationStatus"))
         if not event.get("region"):
             event["region"], event["city"] = geography(event.get("city"), venue=event.get("venue") or "")
     hosts = {host(source["url"]) for source in sources if source.get("format") not in {"utd", "directory"}}
@@ -625,7 +743,12 @@ def main():
             if is_official_domain(source["url"]) and domain not in hosts and report["inspectedEventContent"]:
                 verified[domain] = source
         active = sorted(verified.values(), key=lambda source:source["url"])[:150]
-        results.extend(checked_results)
+        for source, result in zip(checked_sources, checked_results):
+            _, report, _ = result
+            article = source.get("calendars", [source["url"]])[0]
+            only_indexed = article in indexed_urls and article not in peers and host(source["url"]) not in {host(item["url"]) for item in retained}
+            if report["inspectedEventContent"] or not only_indexed:
+                results.append(result)
     reports = [report for _, report, _ in results]
     if not any(report["inspectedEventContent"] for report in reports):
         raise SystemExit("تعذرت معالجة جميع المصادر")
@@ -654,6 +777,8 @@ def main():
     profiles = {hashlib.sha256(source["key"].encode()).hexdigest()[:16]:source["key"] for source in sources if source.get("key")}
     for event in latest.values():
         enrich(event, profiles.get(event["id"]))
+        event.pop("participationType", None)
+        event.pop("participation", None)
         event["stale"] = event["verifiedAt"] != STAMP
     result = {"updatedAt":STAMP, "events":sorted(latest.values(), key=lambda x: (x["start"], x["name"])),
               "changes":history[:120], "sources":reports, "discoveredSources":active,

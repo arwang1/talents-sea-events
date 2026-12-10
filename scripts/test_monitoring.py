@@ -1,6 +1,8 @@
 import json
 import os
 from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 import unittest
 from unittest.mock import patch
@@ -9,6 +11,8 @@ from urllib.error import HTTPError
 import update
 from discovery import daily_queries, discover, search_web
 from editorial import enrich
+from documents import announcement, calendar_events, dates
+from reserve_search import reserve
 
 
 def fixture(city="Riyadh", venue="RECC Malham", state="EventScheduled"):
@@ -33,7 +37,7 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual((event["region"], event["city"], event["registrationStatus"]), ("الرياض", "ملهم", "مفتوح"))
         postponed = update.extract(fixture("Jeddah", "Conference Center", "EventPostponed"), source, {event["id"]:event})[0]
         self.assertEqual(postponed["id"], event["id"])
-        self.assertEqual((postponed["region"], postponed["registrationStatus"]), ("مكة المكرمة", "معلّق"))
+        self.assertEqual((postponed["region"], postponed["registrationStatus"]), ("مكة المكرمة", "مفتوح"))
         cancelled = update.extract(fixture(state="EventCancelled"), source, {event["id"]:event})[0]
         self.assertEqual(cancelled["eventStatus"], "ملغاة")
         self.assertFalse(update.extract(update.Page("<h1>Future AI Summit</h1>", fixture().url), source, {}))
@@ -135,6 +139,63 @@ class MonitoringTests(unittest.TestCase):
         self.assertFalse(candidates)
         self.assertEqual(report["errors"], {"HTTP 401":1})
         self.assertEqual(api.call_count, 1)
+
+    def test_registration_does_not_filter_events(self):
+        for notice, state in (
+            ("Registration is closed", "مغلق"),
+            ("Registration opens soon", "لم يبدأ"),
+            ("التسجيل مفتوح", "مفتوح"),
+            ("The event has been announced", "لم يُعلن عنه")
+        ):
+            page = fixture()
+            page.links = []
+            page.registration_text = [notice]
+            records = update.extract(page, {"name":"Test"}, {})
+            self.assertEqual(len(records), 1)
+            self.assertIsNone(records[0]["registrationUrl"])
+            self.assertEqual(records[0]["registrationStatus"], state)
+            self.assertEqual(records[0]["eventStatus"], "مجدولة")
+
+    def test_registration_uses_offer_dates(self):
+        page = fixture()
+        page.links = []
+        page.registration_text = []
+        cases = [({"validFrom":"2099-12-01"}, "لم يبدأ"), ({"validThrough":"2000-01-01"}, "مغلق"),
+                 ({"availability":"https://schema.org/InStock"}, "مفتوح")]
+        for offer, state in cases:
+            self.assertEqual(update.registration(page, [offer])[1], state)
+
+    def test_announcement_and_pdf_date_ranges(self):
+        self.assertEqual(dates("٢٠ إلى ٢٢ ديسمبر ٢٠٢٦"), (date(2026, 12, 20), date(2026, 12, 22)))
+        self.assertEqual(dates("December 20–22, 2026"), (date(2026, 12, 20), date(2026, 12, 22)))
+        text = ["ملتقى التوظيف التجريبي", "الفترة: 20–22 ديسمبر 2099", "الموقع: بريدة"]
+        item = announcement(text, "", update.locate_description)
+        self.assertEqual(item["startDate"], "2099-12-20")
+        self.assertEqual(item["location"]["address"]["addressRegion"], "القصيم")
+        self.assertIsNone(announcement(text + ["تاريخ الفعالية: 23 ديسمبر 2099"], "", update.locate_description))
+        self.assertIsNone(announcement(text[:2], "", update.locate_description))
+        english = ["Career Fair Qassim", "Event dates: December 20–22, 2099", "Location: Buraydah"]
+        self.assertEqual(announcement(english, "", update.locate_description)["endDate"], "2099-12-22")
+
+    def test_ical_day_end_is_exclusive(self):
+        content = "\n".join(["BEGIN:VCALENDAR","BEGIN:VEVENT","UID:career-1","SUMMARY:Career Fair",
+          "DTSTART;VALUE=DATE:20991220","DTEND;VALUE=DATE:20991223","LOCATION:بريدة","STATUS:CONFIRMED",
+          "END:VEVENT","END:VCALENDAR"])
+        event, = calendar_events(content, update.locate_description)
+        self.assertEqual(event["startDate"], "2099-12-20")
+        self.assertEqual(event["endDate"], "2099-12-22")
+        self.assertEqual(event["location"]["address"]["addressLocality"], "بريدة")
+
+    def test_reserves_once_and_caps_month(self):
+        with TemporaryDirectory() as path:
+            ledger = Path(path) / "usage.json"
+            for day in range(1, 32):
+                today = f"2026-12-{day:02}"
+                self.assertTrue(reserve(ledger, today))
+                self.assertFalse(reserve(ledger, today))
+            self.assertEqual(json.loads(ledger.read_text())["reserved"], 930)
+            self.assertTrue(reserve(ledger, "2027-01-01"))
+            self.assertEqual(json.loads(ledger.read_text())["reserved"], 30)
 
 
 if __name__ == "__main__":

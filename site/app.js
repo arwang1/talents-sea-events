@@ -45,7 +45,6 @@ function row(event) {
   const tr = element("tr");
   const title = element("td");
   title.append(element("strong", event.name), element("small", event.category));
-  if (event.eventStatus !== "مجدولة") title.append(pill(event.eventStatus, "warn"));
   if (event.stale) title.append(element("small", "آخر تحقق " + timeFormat.format(new Date(event.verifiedAt))));
   const summary = element("td", event.summary || "نبذة موثقة غير متاحة", "event-summary");
   if (event.summary && event.summarySource) summary.append(link("مصدر النبذة ↗", event.summarySource));
@@ -63,10 +62,9 @@ function row(event) {
   const priority = element("td");
   priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
   const value = element("td", event.value || "لم تُقيّم بعد", "event-value");
-  const participation = element("td");
-  if (event.participationType) participation.append(pill(event.participationType, "good"));
-  if (event.participation) participation.append(element("small", event.participation));
-  tr.append(title, summary, date, region, city, venue, registration, source, priority, value, participation);
+  const eventStatus = element("td");
+  eventStatus.append(pill(event.eventStatus || "غير معلنة", ["ملغاة", "مؤجلة"].includes(event.eventStatus) ? "warn" : ""));
+  tr.append(title, summary, date, region, city, venue, registration, eventStatus, source, priority, value);
   return tr;
 }
 
@@ -85,7 +83,7 @@ function render() {
     priority: (a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)
   };
   const shown = events.filter(event =>
-    normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.participationType].join(" ")).includes(term) &&
+    normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.registrationStatus, event.eventStatus].join(" ")).includes(term) &&
     (!from || (event.end || event.start) >= from) && (!to || event.start <= to) &&
     (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
     (!priority || event.priority === priority)
@@ -156,6 +154,7 @@ function showSources(data) {
   const search = data.search;
   byId("scan-note").textContent = search?.status === "disabled" || !search
     ? "يجري الاكتشاف عبر روابط وتقويمات المصادر. البحث عبر فهرس الويب يحتاج إلى مفتاح Brave Search API."
+    : search.status === "quota-reserved" ? "حُجزت حصة Brave لتشغيل اليوم. تستمر مراجعة المصادر المباشرة."
     : "استعلامات فهرس الويب " + number.format(search.queries) + " · روابط مرشحة " + number.format(search.results)
       + (search.failedQueries ? " · استعلامات متعذرة " + number.format(search.failedQueries) : "")
       + (search.matchedAccountResults ? " · منشورات مرتبطة " + number.format(search.matchedAccountResults) : "")

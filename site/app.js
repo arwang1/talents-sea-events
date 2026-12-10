@@ -47,6 +47,8 @@ function row(event) {
   title.append(element("strong", event.name), element("small", event.category));
   if (event.eventStatus !== "مجدولة") title.append(pill(event.eventStatus, "warn"));
   if (event.stale) title.append(element("small", "آخر تحقق " + timeFormat.format(new Date(event.verifiedAt))));
+  const summary = element("td", event.summary || "نبذة موثقة غير متاحة", "event-summary");
+  if (event.summary && event.summarySource) summary.append(link("مصدر النبذة ↗", event.summarySource));
   const date = element("td");
   date.append(element("span", dateLabel(event.start), "date"));
   if (event.end && event.end !== event.start) date.append(element("small", "إلى " + dateLabel(event.end), "date"));
@@ -60,7 +62,11 @@ function row(event) {
   source.append(link(event.source + " ↗", event.sourceUrl));
   const priority = element("td");
   priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
-  tr.append(title, date, region, city, venue, registration, source, priority, element("td", event.participation));
+  const value = element("td", event.value || "لم تُقيّم بعد", "event-value");
+  const participation = element("td");
+  if (event.participationType) participation.append(pill(event.participationType, "good"));
+  if (event.participation) participation.append(element("small", event.participation));
+  tr.append(title, summary, date, region, city, venue, registration, source, priority, value, participation);
   return tr;
 }
 
@@ -79,7 +85,7 @@ function render() {
     priority: (a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)
   };
   const shown = events.filter(event =>
-    normalize([event.name, event.region, event.city, event.venue, event.category, event.source].join(" ")).includes(term) &&
+    normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.participationType].join(" ")).includes(term) &&
     (!from || (event.end || event.start) >= from) && (!to || event.start <= to) &&
     (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
     (!priority || event.priority === priority)
@@ -87,7 +93,9 @@ function render() {
   byId("rows").replaceChildren(...shown.map(row));
   byId("result-count").textContent = number.format(shown.length) + " نتيجة";
   byId("empty").hidden = shown.length > 0;
-  byId("empty").textContent = events.length ? "لا توجد نتائج مطابقة للفلاتر الحالية." : "لا توجد فعاليات قادمة أمكن التحقق منها حالياً.";
+  byId("empty").textContent = region
+    ? "لا توجد نتائج موثقة مطابقة في هذه المنطقة ضمن التغطية الحالية."
+    : events.length ? "لا توجد نتائج مطابقة للفلاتر الحالية." : "لا توجد فعاليات قادمة أمكن التحقق منها حالياً.";
 }
 
 function fill(id) {
@@ -149,7 +157,10 @@ function showSources(data) {
   byId("scan-note").textContent = search?.status === "disabled" || !search
     ? "يجري الاكتشاف عبر روابط وتقويمات المصادر. البحث عبر فهرس الويب يحتاج إلى مفتاح Brave Search API."
     : "استعلامات فهرس الويب " + number.format(search.queries) + " · روابط مرشحة " + number.format(search.results)
-      + (search.failedQueries ? " · استعلامات متعذرة " + number.format(search.failedQueries) : "");
+      + (search.failedQueries ? " · استعلامات متعذرة " + number.format(search.failedQueries) : "")
+      + (search.matchedAccountResults ? " · منشورات مرتبطة " + number.format(search.matchedAccountResults) : "")
+      + (search.plannedQueries > search.queries ? " · المخطط " + number.format(search.plannedQueries) : "")
+      + (search.errors ? Object.keys(search.errors).filter(key => key.startsWith("HTTP")).map(key => " · " + key).join("") : "");
   byId("source-list").append(...sources.map(source => {
     const item = element("article");
     const summary = element("div", null, "source-summary");
@@ -157,6 +168,7 @@ function showSources(data) {
       pill(labels[source.status], source.status === "checked" ? "good" : "warn"));
     const detail = element("small",
       (source.connected ? "تم الاتصال" : "الاتصال غير مؤكد") + " · " +
+      (source.inspectedEventContent ? "فُحص محتوى الفعاليات" : "تعذّر فحص محتوى الفعاليات") + " · " +
       (source.extracted ? number.format(source.found) + " نتيجة مستخرجة" : "لم تُستخرج فعاليات مؤكدة"));
     item.append(summary, detail);
     if (source.errors?.length) {
@@ -168,6 +180,15 @@ function showSources(data) {
         details.append(entry);
       }
       item.append(details);
+    }
+    if (source.officialAccounts?.length) {
+      const accounts = element("details");
+      accounts.append(element("summary", "حسابات مرتبطة من المصدر"));
+      for (const url of source.officialAccounts) {
+        const handle = url.replace(/^https:\/\//, "");
+        accounts.append(link(handle, url));
+      }
+      item.append(accounts);
     }
     return item;
   }));

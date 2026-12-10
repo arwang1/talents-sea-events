@@ -73,4 +73,9 @@ footer{display:flex;justify-content:space-between;gap:1rem;padding:1.35rem 0;col
 .source-list small,.source-list details{color:var(--muted)}
 .source-list details p{margin:.25rem 0}
 .source-list details summary{cursor:pointer}
-table{min-width:980px}
+table{min-width:1390px}
+.event-summary{min-width:255px;max-width:350px}
+.event-value{min-width:205px;max-width:275px}
+td.event-summary,td.event-value{line-height:1.55}
+td.event-summary a{margin-top:.2rem}
+.source-list details>a{display:block;overflow-wrap:anywhere;margin:.25rem 0}

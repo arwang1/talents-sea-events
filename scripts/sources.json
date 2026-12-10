@@ -6,7 +6,10 @@
     "ticket": "https://onegiantleap.com/attend/2027-tickets",
     "category": "الذكاء الاصطناعي",
     "priority": "عالية",
-    "participation": "لقاءات شراكات واستكشاف حلول"
+    "participation": "لقاءات شراكات واستكشاف حلول",
+    "searchAccounts": [
+      "https://www.linkedin.com/company/leap-expo"
+    ]
   },
   {
     "name": "DeepFest",
@@ -15,7 +18,10 @@
     "format": "visible-title",
     "category": "الذكاء الاصطناعي",
     "priority": "عالية",
-    "participation": "حضور الجلسات ولقاءات الشراكات"
+    "participation": "حضور الجلسات ولقاءات الشراكات",
+    "searchAccounts": [
+      "https://www.linkedin.com/company/deepfestai"
+    ]
   },
   {
     "name": "HR Tech Saudi Summit",
@@ -25,7 +31,8 @@
   {
     "name": "تحالف",
     "url": "https://tahaluf.com/",
-    "format": "official"
+    "format": "official",
+    "alternatives": []
   },
   {
     "name": "بيبان",
@@ -123,7 +130,10 @@
     "url": "https://www.kku.edu.sa/ar",
     "format": "official",
     "scopeRegion": "عسير",
-    "searchRegion": "Asir Abha"
+    "searchRegion": "Asir Abha",
+    "alternatives": [
+      "https://www.kku.edu.sa/en"
+    ]
   },
   {
     "name": "جامعة تبوك",
@@ -137,7 +147,10 @@
     "url": "https://www.uoh.edu.sa/Ar/Pages/Home.aspx",
     "format": "official",
     "scopeRegion": "حائل",
-    "searchRegion": "Hail"
+    "searchRegion": "Hail",
+    "alternatives": [
+      "https://www.uoh.edu.sa/En/Pages/Home.aspx"
+    ]
   },
   {
     "name": "جامعة الحدود الشمالية",
@@ -151,7 +164,11 @@
     "url": "https://jazancci.org.sa/",
     "format": "official",
     "scopeRegion": "جازان",
-    "searchRegion": "Jazan"
+    "searchRegion": "Jazan",
+    "calendars": [
+      "/media-center/calendar-events",
+      "/media-center/events"
+    ]
   },
   {
     "name": "جامعة نجران",
@@ -185,6 +202,9 @@
     "format": "official",
     "calendars": [
       "/ar/events"
+    ],
+    "alternatives": [
+      "https://monshaat.gov.sa/ar"
     ]
   },
   {
@@ -238,18 +258,19 @@
     "key": "seamless-saudi",
     "category": "التحول الرقمي",
     "participation": "استكشاف حلول التجارة الرقمية ولقاءات شراكات",
-    "priority": "متوسطة"
+    "priority": "متوسطة",
+    "searchAccounts": [
+      "https://www.linkedin.com/company/seamless-saudi-arabia"
+    ]
   },
   {
     "name": "مؤسسة مبادرة مستقبل الاستثمار",
     "url": "https://fii-institute.org/",
-    "format": "official"
-  },
-  {
-    "name": "واجهة الرياض للمعارض والمؤتمرات",
-    "url": "https://www.ricec.com.sa/",
     "format": "official",
-    "scopeRegion": "الرياض"
+    "searchAccounts": [
+      "https://www.linkedin.com/company/fiiinstitute",
+      "https://x.com/FII_Institute1"
+    ]
   },
   {
     "name": "جامعة الملك سعود",
@@ -263,15 +284,13 @@
     "format": "official"
   },
   {
-    "name": "الأكاديمية السعودية الرقمية",
-    "url": "https://sda.edu.sa/",
-    "format": "official"
-  },
-  {
     "name": "جامعة جازان",
     "url": "https://www.jazanu.edu.sa/ar",
     "format": "official",
-    "scopeRegion": "جازان"
+    "scopeRegion": "جازان",
+    "alternatives": [
+      "https://jazanu.edu.sa/ar"
+    ]
   },
   {
     "name": "جامعة الباحة",
@@ -287,7 +306,7 @@
   },
   {
     "name": "مركز الرياض الدولي للمؤتمرات والمعارض",
-    "url": "https://www.ricec.com.sa/",
+    "url": "https://www.ricc.com.sa/",
     "format": "official",
     "scopeRegion": "الرياض"
   },
@@ -299,5 +318,35 @@
     "category": "الشراكات",
     "priority": "متوسطة",
     "participation": "تقييم فرص الشراكات مع رواد الأعمال والمستثمرين"
+  },
+  {
+    "name": "تقويم IDC للشرق الأوسط وأفريقيا",
+    "url": "https://www.idc.com/mea/events/",
+    "format": "idc-calendar",
+    "searchAccounts": [
+      "https://www.linkedin.com/company/idc-mea",
+      "https://x.com/IDCMEA"
+    ]
+  },
+  {
+    "name": "منصة فعاليات غرفة جازان",
+    "url": "https://events.jazancci.org.sa/ar",
+    "format": "official",
+    "scopeRegion": "جازان",
+    "dynamic": true,
+    "calendars": [
+      "/ar/events",
+      "/ar/calendar"
+    ]
+  },
+  {
+    "name": "مركز ريادة الأعمال الرقمية – وزارة الاتصالات",
+    "url": "https://mcit.gov.sa/code",
+    "format": "official"
+  },
+  {
+    "name": "شركة معارض الرياض",
+    "url": "https://recexpo.com/",
+    "format": "official"
   }
 ]

@@ -1,6 +1,27 @@
 {
-  "updatedAt": "2026-12-10T10:33:00+00:00",
+  "updatedAt": "2026-12-10T10:45:44+00:00",
   "events": [
+    {
+      "id": "323a50caed979ba4",
+      "name": "AI Leadership Summit & Awards Saudi Arabia",
+      "start": "2027-03-22",
+      "end": null,
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": null,
+      "sourceUrl": "https://www.idc.com/mea/events/",
+      "source": "تقويم IDC للشرق الأوسط وأفريقيا",
+      "category": "الذكاء الاصطناعي",
+      "priority": "متوسطة",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "غير معلنة",
+      "registrationUrl": null,
+      "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
+      "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة AI & Data؛ الجمهور المستهدف بحسب التقويم Manager+",
+      "summarySource": "https://www.idc.com/mea/events/",
+      "verifiedAt": "2026-12-10T10:45:44+00:00",
+      "stale": false
+    },
     {
       "id": "fdd2d0cdff48b1ba",
       "name": "DeepFest 2027",
@@ -16,8 +37,11 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:30:32+00:00",
-      "stale": true
+      "summary": "ملتقى للذكاء الاصطناعي يُقام بالتزامن مع LEAP ويجمع الباحثين وعلماء البيانات والشركات الناشئة ومزوّدي التقنية لعرض تطبيقات الذكاء الاصطناعي.",
+      "summarySource": "https://deepfest.com/",
+      "value": "تقييم حلول فرز المرشحين وتحليل المهارات، ولقاء مزوّدي الذكاء الاصطناعي لبحث إمكانات التكامل.",
+      "verifiedAt": "2026-12-10T10:45:44+00:00",
+      "stale": false
     },
     {
       "id": "a76f47a688f22080",
@@ -34,7 +58,31 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "verifiedAt": "2026-12-10T10:33:00+00:00",
+      "summary": "مؤتمر ومعرض للتقنية يجمع الشركات التقنية والناشئة والمستثمرين ومطوّري الحلول، ويعرض تطبيقات التقنيات الناشئة عبر الجلسات والمعرض.",
+      "summarySource": "https://onegiantleap.com/",
+      "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
+      "verifiedAt": "2026-12-10T10:45:44+00:00",
+      "stale": false
+    },
+    {
+      "id": "8a71a81b5b06a6f9",
+      "name": "CIO Summit Saudi Arabia",
+      "start": "2027-09-15",
+      "end": null,
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": null,
+      "sourceUrl": "https://www.idc.com/mea/events/",
+      "source": "تقويم IDC للشرق الأوسط وأفريقيا",
+      "category": "التحول الرقمي",
+      "priority": "متوسطة",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "غير معلنة",
+      "registrationUrl": null,
+      "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
+      "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة CIO Leadership, DX, AI, Cybersecurity, Cloud؛ الجمهور المستهدف بحسب التقويم C, C-1, C-2",
+      "summarySource": "https://www.idc.com/mea/events/",
+      "verifiedAt": "2026-12-10T10:45:44+00:00",
       "stale": false
     },
     {
@@ -52,7 +100,10 @@
       "eventStatus": "أُعيدت جدولتها",
       "registrationStatus": "غير معلنة",
       "registrationUrl": null,
-      "verifiedAt": "2026-12-10T10:33:00+00:00",
+      "summary": "الدورة العاشرة من مبادرة مستقبل الاستثمار. تجمع مستثمرين وصنّاع قرار وروّاد أعمال لمناقشة الاستثمار والابتكار وفرص التعاون.",
+      "summarySource": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
+      "value": "استكشاف شراكات مع شركات النمو ومحافظ المستثمرين التي قد تحتاج إلى استقطاب المواهب أو خدمات التوظيف.",
+      "verifiedAt": "2026-12-10T10:45:44+00:00",
       "stale": false
     },
     {
@@ -70,7 +121,10 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
-      "verifiedAt": "2026-12-10T10:33:00+00:00",
+      "summary": "معرض ومؤتمر للتجارة الرقمية يجمع شركات التجارة الإلكترونية والتجزئة ومزوّدي الحلول التقنية لمناقشة مستقبل التجارة وعرض التقنيات المرتبطة بها.",
+      "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
+      "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
+      "verifiedAt": "2026-12-10T10:45:44+00:00",
       "stale": false
     }
   ],

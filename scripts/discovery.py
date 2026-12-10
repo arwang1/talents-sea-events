@@ -7,11 +7,16 @@ import subprocess
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode, urljoin, urlsplit
+from html import unescape
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
 EVENT_PATH = re.compile(r"event|calendar|activit|conference|fair|forum|exhibition|summit|workshop|hackathon|فعاليات|فعاليه|فعالية|أحداث|احداث|مؤتمر|معرض|ملتقى|تقويم|ورشة|لقاء", re.I)
+EVENT_HEADING = re.compile(r"upcoming events|events calendar|event calendar|فعاليات|الأحداث|الحدث|event details|exhibitions calendar|تقويم", re.I)
+SOCIAL_HOSTS = {"linkedin.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "youtube.com"}
 NAVIGATION = re.compile(r"^(?:الفعاليات|الأحداث|المعارض والفعاليات|فعاليات|جميع الفعاليات|events|upcoming events|calendar|events calendar|news and events)$", re.I)
 SITEMAP = re.compile(r"event|news|post|page|activit|agenda|sitemap.xml", re.I)
 BROWSER = shutil.which("chromium") or shutil.which("google-chrome")
@@ -25,6 +30,46 @@ def host(url):
 def page_key(url):
     parsed = urlsplit(url)
     return host(url) + unquote(parsed.path).rstrip("/") + ("?" + parsed.query if parsed.query else "")
+
+
+def official_accounts(pages):
+    accounts = set()
+    for page in pages:
+        for link, _ in page.links:
+            domain = host(link)
+            if domain not in SOCIAL_HOSTS:
+                continue
+            path = urlsplit(link).path.strip("/").split("/")
+            if not path[0] or path[0].lower() in {"share", "sharer", "intent", "login", "watch", "reel", "posts", "in"}:
+                continue
+            if domain == "linkedin.com":
+                if len(path) < 2 or path[0] not in {"company", "school", "showcase"}:
+                    continue
+                path = path[:2]
+            elif domain == "youtube.com":
+                if not path[0].startswith("@") and (len(path) < 2 or path[0] not in {"channel", "user", "c"}):
+                    continue
+                path = path[:1] if path[0].startswith("@") else path[:2]
+            else:
+                path = path[:1]
+            accounts.add("https://" + domain + "/" + "/".join(path))
+    return sorted(accounts)[:8]
+
+
+def relevant_page(page, event_schema):
+    if event_schema or page.micro.get("startDate"):
+        return True
+    path = unquote(urlsplit(page.url).path).strip("/")
+    if not path or path in {"ar", "en"}:
+        return False
+    heading = page.heading + " " + page.title
+    if not EVENT_HEADING.search(heading) or not EVENT_PATH.search(path):
+        return False
+    detail = re.compile(r"/(?:events?|calendar|exhibitions?)/[^/?#]+|eventdetails\.aspx|(?:/|[?&])eventId=", re.I)
+    has_details = any(host(link) == host(page.url) and page_key(link) != page_key(page.url) and detail.search(unquote(link))
+                      for link, _ in page.links)
+    has_calendar = bool(re.search(r'(?:class|id)=["\'][^"\']*(?:event-card|event-list|events-list|calendar-events|fullcalendar)', page.body, re.I))
+    return has_details or has_calendar
 
 
 def discover(source, first, read_bytes, load_page, classify):
@@ -59,6 +104,8 @@ def discover(source, first, read_bytes, load_page, classify):
             score += 7
         if EVENT_PATH.search(text):
             score += 3
+        if re.search(r"EventDetails|/[\w-]*events?/[\w%-]+", url, re.I):
+            score += 2
         if score:
             found[key] = max(found.get(key, (0, "")), (score, url))
 
@@ -154,30 +201,76 @@ def render(page, parse):
     return parse(result.stdout.decode("utf-8", "replace"), page.url)
 
 
-def search_web(regions, api_read):
+QUERY_TOPICS = [
+    ('("معرض توظيف" OR "يوم المهنة" OR "ملتقى الخريجين")', '("career fair" OR "career day" OR "graduate recruitment")'),
+    ('("الموارد البشرية" OR "استقطاب المواهب" OR "تقنيات التوظيف")', '("human resources" OR "talent acquisition" OR "HR tech")'),
+    ('("الذكاء الاصطناعي" OR "التحول الرقمي" OR "تقنيات التوظيف")', '("AI summit" OR "digital transformation" OR "recruitment technology")'),
+    ('("ريادة الأعمال" OR "فرص الشراكات" OR "ملتقى الاستثمار")', '("entrepreneurship forum" OR "startup expo" OR "investment summit")'),
+]
+
+
+def daily_queries(regions, today):
+    for offset, (region, english) in enumerate(regions.items()):
+        topics = QUERY_TOPICS[(today.toordinal() + offset) % len(QUERY_TOPICS)]
+        for language, place, topic, extra in (("ar", region, topics[0], "السعودية فعالية"),
+                                              ("en", english, topics[1], "Saudi Arabia upcoming event")):
+            yield region, language, f"{place} {topic} {extra} ({today.year} OR {today.year + 1})"
+
+
+def account_match(url, account):
+    candidate = page_key(url).split("?", 1)[0].lower()
+    profile = page_key(account).split("?", 1)[0].lower()
+    return candidate.startswith(profile + "/")
+
+
+def search_web(regions, api_read, today=None, accounts=()):
     token = os.environ.get("BRAVE_SEARCH_API_KEY")
     if not token:
-        return {}, {"status": "disabled", "queries": 0, "results": 0}
-    names = list(regions.items())
-    queries = [
-        (label, f'{name} معرض توظيف ملتقى مهن موارد بشرية ذكاء اصطناعي ريادة أعمال فعاليات السعودية', 'ar')
-        for label, (name, _) in enumerate(names)
-    ] + [
-        (label, f'{english} Saudi Arabia upcoming career fair HR tech AI conference entrepreneurship events', 'en')
-        for label, (_, english) in enumerate(names)
-    ]
-    candidates, failures = {}, 0
-    for label, query, language in queries:
-        endpoint = "https://api.search.brave.com/res/v1/web/search?" + urlencode(
-            {"q": query, "count": 8, "country": "ALL", "search_lang": language, "freshness": "py"})
+        return {}, {"status":"disabled", "queries":0, "results":0}
+    today = today or date.today()
+    queries = [(region, language, query, None) for region, language, query in daily_queries(regions, today)]
+    if accounts:
+        offset = (today.toordinal() * 4) % len(accounts)
+        rotation = (list(accounts)[offset:] + list(accounts)[:offset])[:4]
+        for account in rotation:
+            query = f"site:{page_key(account)} (event OR summit OR فعاليات OR مؤتمر) ({today.year} OR {today.year + 1})"
+            queries.append((None, None, query, account))
+    candidates, failures, attempted, posts = {}, {}, 0, set()
+    for region, language, query, account in queries:
+        parameters = {"q":query, "count":12, "country":"ALL"}
+        if language:
+            parameters["search_lang"] = language
+        if account:
+            parameters["extra_snippets"] = "true"
+        endpoint = "https://api.search.brave.com/res/v1/web/search?" + urlencode(parameters)
+        attempted += 1
         try:
             for result in api_read(endpoint, token).get("web", {}).get("results", []):
                 url = result.get("url", "")
-                if urlsplit(url).scheme == "https":
-                    candidates[page_key(url)] = {"url":url, "name":result.get("title", host(url)),
-                                                 "region":names[label][0]}
+                if urlsplit(url).scheme != "https":
+                    continue
+                if not account:
+                    candidates[page_key(url)] = {"url":url, "region":region}
+                    continue
+                if not account_match(url, account):
+                    continue
+                posts.add(page_key(url))
+                snippets = [result.get("description", ""), *result.get("extra_snippets", [])]
+                for snippet in snippets:
+                    for link in re.findall(r'https://[^\s<>"\']+', unescape(snippet)):
+                        if host(link) not in SOCIAL_HOSTS:
+                            link = link.rstrip(").،,;")
+                            candidates[page_key(link)] = {"url":link, "region":None}
+        except HTTPError as error:
+            reason = f"HTTP {error.code}"
+            failures[reason] = failures.get(reason, 0) + 1
+            if error.code in {401, 403, 422, 429}:
+                break
         except (OSError, ValueError):
-            failures += 1
+            reason = "تعذر الاتصال أو قراءة بيانات البحث"
+            failures[reason] = failures.get(reason, 0) + 1
         time.sleep(1.1)
-    return candidates, {"status":"partial" if failures else "checked", "queries":len(queries),
-                        "results":len(candidates), "failedQueries":failures}
+    failed = sum(failures.values())
+    state = "unavailable" if failed == attempted else "partial" if failed else "checked"
+    return candidates, {"status":state, "queries":attempted, "plannedQueries":len(queries), "results":len(candidates),
+                        "failedQueries":failed, "matchedAccountResults":len(posts), "errors":failures}

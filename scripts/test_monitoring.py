@@ -1,10 +1,14 @@
 import json
+import os
+from datetime import date
+from urllib.parse import parse_qs, urlsplit
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
 import update
-from discovery import discover
+from discovery import daily_queries, discover, search_web
+from editorial import enrich
 
 
 def fixture(city="Riyadh", venue="RECC Malham", state="EventScheduled"):
@@ -69,6 +73,68 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(report["status"], "partial")
         self.assertTrue(report["connected"])
         self.assertIn("403", report["errors"][0]["reason"])
+
+    def test_home_page_connection_is_partial(self):
+        url = "https://example.gov.sa/"
+        home = update.Page("<h1>Official website</h1>", url)
+        source = {"name":"Example", "url":url}
+        with patch.object(update, "load_page", return_value=home):
+            records, report, _ = update.scan(source, {}, set())
+        self.assertFalse(records)
+        self.assertTrue(report["connected"])
+        self.assertFalse(report["inspectedEventContent"])
+        self.assertEqual(report["status"], "partial")
+
+    def test_public_idc_calendar_requires_date_city_and_relevance(self):
+        page = update.Page(
+            '<script>const events=[{name:"AI Leadership Summit Saudi Arabia",city:"Riyadh",'
+            'date:"2099-03-22",topic:"AI \\x26 Data",aud:"Manager+"},'
+            '{name:"IT Security Summit Saudi Arabia",city:"Riyadh",date:"2099-06-15",topic:"Security"}]'
+            '</script>', "https://www.idc.com/mea/events/")
+        first, = update.scan_idc(page, {"name":"IDC"})
+        self.assertEqual((first["city"], first["start"]), ("الرياض", "2099-03-22"))
+        self.assertIn("AI & Data", first["summary"])
+        self.assertIsNone(first["venue"])
+        self.assertIsNone(first["registrationUrl"])
+
+    def test_summary_stays_attributed_and_recommendation_is_typed(self):
+        event = {"category":"التوظيف والمسار المهني", "sourceUrl":"https://example.gov.sa/events/career"}
+        enriched = enrich(event, description="<b>Career fair for graduating university students and employers</b>")
+        self.assertEqual(enriched["participationType"], "جناح")
+        self.assertEqual(enriched["summarySource"], event["sourceUrl"])
+        self.assertNotIn("<b>", enriched["summary"])
+        self.assertNotIn("summary", enrich({"category":"التوظيف والمسار المهني"}))
+
+    def test_query_plan_and_indexed_official_account(self):
+        regions = {region:english for region, english in update.REGION_NAMES.items()}
+        today = date(2026, 12, 10)
+        queries = list(daily_queries(regions, today))
+        self.assertEqual(len(queries), 26)
+        self.assertEqual({region for region, _, _ in queries}, set(regions))
+        self.assertNotEqual(queries, list(daily_queries(regions, date(2026, 12, 11))))
+
+        def api(url, token):
+            if "extra_snippets" not in parse_qs(urlsplit(url).query):
+                return {"web":{"results":[]}}
+            return {"web":{"results":[
+                {"url":"https://x.com/official/status/1", "description":"Details https://example.gov.sa/events/ai"},
+                {"url":"https://x.com/official-other/status/1", "description":"https://unrelated.example/event"}
+            ]}}
+
+        with patch.dict(os.environ, {"BRAVE_SEARCH_API_KEY":"test"}), patch("discovery.time.sleep"):
+            candidates, report = search_web({"الرياض":"Riyadh"}, api, today, ["https://x.com/official"])
+        self.assertEqual(report["queries"], 3)
+        self.assertEqual(report["matchedAccountResults"], 1)
+        self.assertEqual(set(candidates), {"example.gov.sa/events/ai"})
+
+    def test_brave_stops_after_credentials_rejection(self):
+        error = HTTPError("https://api.search.brave.com/", 401, "Unauthorized", {}, None)
+        with patch.dict(os.environ, {"BRAVE_SEARCH_API_KEY":"test"}), patch("discovery.time.sleep"):
+            with patch("update.api_read", side_effect=error) as api:
+                candidates, report = search_web({"الرياض":"Riyadh"}, api, date(2026, 12, 10))
+        self.assertFalse(candidates)
+        self.assertEqual(report["errors"], {"HTTP 401":1})
+        self.assertEqual(api.call_count, 1)
 
 
 if __name__ == "__main__":

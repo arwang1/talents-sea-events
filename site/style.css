@@ -1,3 +1,4 @@
+@font-face{font-family:"Material Symbols Outlined";src:url("./fonts/material-symbols.woff2") format("woff2");font-style:normal;font-weight:500;font-display:block}
 :root{color-scheme:light;--ink:#112b38;--muted:#51656f;--line:#dce6e7;--bg:#f3f7f7;--white:#fff;--green:#006a60;--mint:#e2f5ef;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding:1rem}
@@ -11,7 +12,7 @@ a:hover{text-decoration:underline}
 .logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#67e8c3;color:#113635;font:bold 2rem Arial}
 nav{display:grid;gap:.35rem}
 nav a{padding:.65rem .75rem;color:#dae9eb;border-radius:.6rem;display:flex;align-items:center;gap:.65rem;font-weight:500}
-nav a span{color:#75e0c3;width:1.3rem;text-align:center;font-size:1.15rem}
+nav a .icon{color:#75e0c3;width:1.3rem;text-align:center;font-size:1.15rem}
 nav a[aria-current],nav a:hover{background:#244554;text-decoration:none}
 .side-note{margin-top:auto;padding:.9rem .5rem;border-top:1px solid #36505a;font-size:.83rem}
 main{width:100%;max-width:1650px;margin:auto;padding:0 clamp(1rem,3vw,3rem)}

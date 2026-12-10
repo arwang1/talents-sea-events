@@ -1,5 +1,20 @@
 {
   "updatedAt": "2026-12-10T17:43:26+00:00",
+  "regions": [
+    "الرياض",
+    "مكة المكرمة",
+    "المدينة المنورة",
+    "القصيم",
+    "الشرقية",
+    "عسير",
+    "تبوك",
+    "حائل",
+    "الحدود الشمالية",
+    "جازان",
+    "نجران",
+    "الباحة",
+    "الجوف"
+  ],
   "events": [
     {
       "id": "bfcc9b95b5ba0ab7",
@@ -9,17 +24,16 @@
       "region": "القصيم",
       "city": "بريدة",
       "venue": "مركز الملك خالد الحضاري",
-      "category": "التوظيف والمسار المهني",
-      "registrationStatus": "لم يُعلن عنه",
-      "registrationUrl": null,
-      "eventStatus": "مجدولة",
-      "source": "صندوق تنمية الموارد البشرية (هدف) · دعوة رسمية اعتمدها مالك الموقع",
       "sourceUrl": null,
+      "source": "صندوق تنمية الموارد البشرية (هدف) · دعوة رسمية اعتمدها مالك الموقع",
+      "category": "التوظيف والمسار المهني",
+      "priority": "عالية",
       "summary": "ملتقى للتوظيف والإرشاد المهني يجمع منشآت القطاع الخاص بالباحثين عن عمل والطلاب والموظفين ورواد الأعمال. يتضمن معرض توظيف وورش عمل وندوات تخصصية وجلسات مفتوحة.",
       "summarySource": null,
-      "priority": "عالية",
       "value": "فرصة للتواصل مع أصحاب العمل والباحثين عن عمل، والتعرّف إلى احتياجات التوظيف في القصيم.",
-      "manual": true,
+      "eventStatus": "مجدولة",
+      "registrationStatus": "لم يُعلن عنه",
+      "registrationUrl": null,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -43,14 +57,12 @@
       "source": "جامعة الأمير مقرن – أسبوع المهنة",
       "category": "التوظيف والمسار المهني",
       "priority": "عالية",
+      "summary": "أسبوع مهني يربط طلاب وخريجي الجامعات بجهات التوظيف والتدريب، ويعرّفهم بفرص سوق العمل ومتطلباته.",
+      "summarySource": "https://upm.edu.sa/ar/careerfair2026",
+      "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
       "eventStatus": "مجدولة",
       "registrationStatus": "لم يبدأ",
       "registrationUrl": null,
-      "attendanceMode": "inPerson",
-      "companyAccess": false,
-      "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
-      "summary": "أسبوع مهني يربط طلاب وخريجي الجامعات بجهات التوظيف والتدريب، ويعرّفهم بفرص سوق العمل ومتطلباته.",
-      "summarySource": "https://upm.edu.sa/ar/careerfair2026",
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -74,13 +86,12 @@
       "source": "تقويم IDC للشرق الأوسط وأفريقيا",
       "category": "الذكاء الاصطناعي",
       "priority": "متوسطة",
+      "summary": "قمة وجوائز للقيادة في الذكاء الاصطناعي وإدارة البيانات، تستهدف المديرين والقيادات المهنية بحسب تقويم IDC.",
+      "summarySource": "https://www.idc.com/mea/events/",
+      "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
       "eventStatus": "غير معلنة",
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
-      "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
-      "summary": "قمة وجوائز للقيادة في الذكاء الاصطناعي وإدارة البيانات، تستهدف المديرين والقيادات المهنية بحسب تقويم IDC.",
-      "summarySource": "https://www.idc.com/mea/events/",
-      "fieldSources": {},
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -89,6 +100,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
+      "fieldSources": {},
       "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
@@ -104,16 +116,12 @@
       "source": "DeepFest",
       "category": "الذكاء الاصطناعي",
       "priority": "عالية",
-      "eventStatus": "مجدولة",
-      "registrationStatus": "مفتوح",
-      "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
       "summary": "ملتقى للذكاء الاصطناعي يُقام بالتزامن مع LEAP ويجمع الباحثين وعلماء البيانات والشركات الناشئة ومزوّدي التقنية لعرض تطبيقات الذكاء الاصطناعي.",
       "summarySource": "https://deepfest.com/",
       "value": "تقييم حلول فرز المرشحين وتحليل المهارات، ولقاء مزوّدي الذكاء الاصطناعي لبحث إمكانات التكامل.",
-      "fieldSources": {
-        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
-        "venue": "https://onegiantleap.com/attend/2027-tickets"
-      },
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -122,7 +130,10 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:43:26+00:00",
+      "fieldSources": {
+        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
+        "venue": "https://onegiantleap.com/attend/2027-tickets"
+      },
       "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": true
     },
@@ -138,18 +149,12 @@
       "source": "LEAP",
       "category": "الذكاء الاصطناعي",
       "priority": "عالية",
-      "eventStatus": "مجدولة",
-      "registrationStatus": "مفتوح",
-      "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "attendanceMode": "inPerson",
-      "companyAccess": false,
       "summary": "مؤتمر ومعرض للتقنية يجمع الشركات التقنية والناشئة والمستثمرين ومطوّري الحلول، ويعرض تطبيقات التقنيات الناشئة عبر الجلسات والمعرض.",
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
-      "fieldSources": {
-        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
-        "venue": "https://onegiantleap.com/attend/2027-tickets"
-      },
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -158,7 +163,10 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:43:26+00:00",
+      "fieldSources": {
+        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
+        "venue": "https://onegiantleap.com/attend/2027-tickets"
+      },
       "verifiedAt": "2026-12-10T17:40:30+00:00",
       "stale": true
     },
@@ -174,13 +182,12 @@
       "source": "تقويم IDC للشرق الأوسط وأفريقيا",
       "category": "التحول الرقمي",
       "priority": "متوسطة",
+      "summary": "قمة لقيادات تقنية المعلومات تتناول التحول الرقمي والذكاء الاصطناعي والأمن السيبراني والحوسبة السحابية، بحسب تقويم IDC.",
+      "summarySource": "https://www.idc.com/mea/events/",
+      "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
       "eventStatus": "غير معلنة",
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
-      "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
-      "summary": "قمة لقيادات تقنية المعلومات تتناول التحول الرقمي والذكاء الاصطناعي والأمن السيبراني والحوسبة السحابية، بحسب تقويم IDC.",
-      "summarySource": "https://www.idc.com/mea/events/",
-      "fieldSources": {},
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -189,6 +196,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
+      "fieldSources": {},
       "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
@@ -204,15 +212,12 @@
       "source": "إعلان معهد مبادرة مستقبل الاستثمار",
       "category": "الشراكات",
       "priority": "متوسطة",
-      "eventStatus": "أُعيدت جدولتها",
-      "registrationStatus": "لم يُعلن عنه",
-      "registrationUrl": null,
-      "attendanceMode": "inPerson",
-      "companyAccess": false,
       "summary": "الدورة العاشرة من مبادرة مستقبل الاستثمار. تجمع مستثمرين وصنّاع قرار وروّاد أعمال لمناقشة الاستثمار والابتكار وفرص التعاون.",
       "summarySource": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
       "value": "استكشاف شراكات مع شركات النمو ومحافظ المستثمرين التي قد تحتاج إلى استقطاب المواهب أو خدمات التوظيف.",
-      "fieldSources": {},
+      "eventStatus": "أُعيدت جدولتها",
+      "registrationStatus": "لم يُعلن عنه",
+      "registrationUrl": null,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -221,6 +226,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
+      "fieldSources": {},
       "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
@@ -236,15 +242,12 @@
       "source": "جامعة القصيم",
       "category": "التحول الرقمي",
       "priority": "متوسطة",
+      "summary": "مؤتمر تقني أعلنت جامعة القصيم استضافته. يرتبط عمل تالنت سي بالوصول المحتمل للباحثين والمواهب التقنية، وتظل تفاصيل الحضور والمقر بانتظار التحقق.",
+      "summarySource": "https://www.qu.edu.sa/en/events/hosting-ieee-mecom-2027-conference/",
+      "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
       "eventStatus": "غير معلنة",
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
-      "attendanceMode": "inPerson",
-      "companyAccess": false,
-      "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
-      "summary": "مؤتمر تقني أعلنت جامعة القصيم استضافته. يرتبط عمل تالنت سي بالوصول المحتمل للباحثين والمواهب التقنية، وتظل تفاصيل الحضور والمقر بانتظار التحقق.",
-      "summarySource": "https://www.qu.edu.sa/en/events/hosting-ieee-mecom-2027-conference/",
-      "fieldSources": {},
       "fieldStatus": {
         "region": "unverified",
         "city": "unverified",
@@ -253,6 +256,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
+      "fieldSources": {},
       "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
@@ -268,20 +272,12 @@
       "source": "Seamless Saudi Arabia",
       "category": "التحول الرقمي",
       "priority": "متوسطة",
-      "eventStatus": "مجدولة",
-      "registrationStatus": "مفتوح",
-      "registrationUrl": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
-      "attendanceMode": "inPerson",
-      "companyAccess": false,
       "summary": "معرض ومؤتمر للتجارة الرقمية يجمع شركات التجارة الإلكترونية والتجزئة ومزوّدي الحلول التقنية لمناقشة مستقبل التجارة وعرض التقنيات المرتبطة بها.",
       "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
-      "fieldSources": {
-        "start": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
-        "city": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
-        "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
-        "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
-      },
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
@@ -290,24 +286,14 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:43:26+00:00",
+      "fieldSources": {
+        "start": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "city": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
+        "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
+      },
       "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     }
-  ],
-  "regions": [
-    "الرياض",
-    "مكة المكرمة",
-    "المدينة المنورة",
-    "القصيم",
-    "الشرقية",
-    "عسير",
-    "تبوك",
-    "حائل",
-    "الحدود الشمالية",
-    "جازان",
-    "نجران",
-    "الباحة",
-    "الجوف"
   ]
 }

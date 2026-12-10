@@ -14,6 +14,7 @@ from editorial import enrich
 from eligibility import exclusion, participation_mode
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
+from reporting import public_feed
 from manual_events import load_manual
 from quality import finalize_quality
 
@@ -27,6 +28,19 @@ def fixture(city="Riyadh", venue="RECC Malham", state="EventScheduled"):
 
 
 class MonitoringTests(unittest.TestCase):
+    def test_public_feed_keeps_admin_diagnostics_out(self):
+        data = {
+            "updatedAt": "2026-12-10T03:17:00+00:00", "regions": ["الرياض"],
+            "sources": [{"name": "private report"}], "changes": ["change"],
+            "search": {"status": "checked"}, "discoveredSources": ["discovered"],
+            "events": [{"name": "Event", "start": "2026-12-30", "privateReport": "details",
+                        "fieldSources": {"venue": "https://example.gov.sa/", "privateReport": "details"}}],
+        }
+        feed = public_feed(data)
+        self.assertEqual(set(feed), {"updatedAt", "regions", "events"})
+        self.assertEqual(feed["events"], [{"name": "Event", "start": "2026-12-30",
+                                           "fieldSources": {"venue": "https://example.gov.sa/"}}])
+
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)
         for region, cities in update.REGIONS.items():

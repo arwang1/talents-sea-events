@@ -2,6 +2,9 @@
   {
     "name": "LEAP",
     "url": "https://onegiantleap.com/",
+    "alternatives": [
+      "https://www.onegiantleap.com/"
+    ],
     "key": "leap",
     "ticket": "https://onegiantleap.com/attend/2027-tickets",
     "category": "الذكاء الاصطناعي",
@@ -14,6 +17,9 @@
   {
     "name": "DeepFest",
     "url": "https://deepfest.com/",
+    "alternatives": [
+      "https://www.deepfest.com/"
+    ],
     "key": "deepfest",
     "format": "visible-title",
     "category": "الذكاء الاصطناعي",
@@ -108,6 +114,9 @@
   {
     "name": "غرفة الشرقية",
     "url": "https://www.chamber.org.sa/events/",
+    "alternatives": [
+      "https://www.chamber.org.sa/"
+    ],
     "format": "official",
     "scopeRegion": "الشرقية",
     "searchRegion": "Eastern Province Dammam Dhahran"
@@ -302,6 +311,9 @@
   {
     "name": "الهيئة العامة للمعارض والمؤتمرات",
     "url": "https://www.scega.gov.sa/",
+    "alternatives": [
+      "https://www.scega.gov.sa/ar/Events"
+    ],
     "format": "official"
   },
   {

@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -24,6 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -68,14 +70,63 @@ jobs:
         run: |
           python -m pip install -r scripts/requirements-translation.txt
           python scripts/translation.py "${{ runner.temp }}/talents-en-ar"
+      - name: Verify private administration repository
+        id: admin
+        env:
+          GH_TOKEN: ${{ secrets.TALENTS_ADMIN_TOKEN }}
+        run: |
+          if [ -n "$GH_TOKEN" ] && [ "$(gh api repos/arwang1/talents-sea-events-admin --jq '.private' 2>/dev/null)" = true ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Private administration storage is unavailable. Public events will still be published."
+          fi
+      - name: Open private administration storage
+        if: steps.admin.outputs.ready == 'true'
+        id: private_checkout
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: arwang1/talents-sea-events-admin
+          token: ${{ secrets.TALENTS_ADMIN_TOKEN }}
+          path: admin-state
+      - name: Prepare monitoring state
+        run: |
+          if [ -f admin-state/monitor-state.json ]; then
+            cp admin-state/monitor-state.json "$RUNNER_TEMP/monitor-state.json"
+          elif [ "${{ steps.private_checkout.outcome }}" = success ]; then
+            git show 049cec245222847539b9fc23fad1a5ee771db714:site/data/events.json > "$RUNNER_TEMP/legacy-monitor-state.json"
+            python scripts/reporting.py seed "$RUNNER_TEMP/legacy-monitor-state.json" "$RUNNER_TEMP/monitor-state.json"
+          else
+            cp site/data/events.json "$RUNNER_TEMP/monitor-state.json"
+          fi
       - name: Refresh official sources
         env:
           BRAVE_SEARCH_API_KEY: ${{ steps.brave.outputs.status == 'ready' && secrets.BRAVE_SEARCH_API_KEY || '' }}
           BRAVE_SEARCH_STATE: ${{ steps.brave.outputs.status }}
           TALENTS_TRANSLATION_MODEL: ${{ runner.temp }}/talents-en-ar
-        run: python scripts/update.py
-      - name: Validate public data
-        run: python -m json.tool site/data/events.json > /dev/null
+          TALENTS_MONITOR_STATE: ${{ runner.temp }}/monitor-state.json
+        run: |
+          if ! python scripts/update.py > "$RUNNER_TEMP/monitor.log" 2>&1; then
+            echo "::error::Event monitoring did not complete successfully."
+            exit 1
+          fi
+      - name: Save private administration dashboard
+        if: steps.private_checkout.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python scripts/reporting.py admin "$RUNNER_TEMP/monitor-state.json" admin-state/README.md
+          cp "$RUNNER_TEMP/monitor-state.json" admin-state/monitor-state.json
+          git -C admin-state config user.name 'github-actions[bot]'
+          git -C admin-state config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C admin-state add README.md monitor-state.json
+          if ! git -C admin-state diff --cached --quiet; then
+            git -C admin-state commit --quiet -m "Update private monitoring dashboard"
+            git -C admin-state push --quiet
+          fi
+      - name: Export public event data
+        run: |
+          python scripts/reporting.py public "$RUNNER_TEMP/monitor-state.json" site/data/events.json
+          test ! -e site/changes && test ! -e site/sources
       - name: Save verified public data
         run: |
           git config user.name 'github-actions[bot]'

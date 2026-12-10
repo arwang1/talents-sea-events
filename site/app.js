@@ -180,20 +180,6 @@ function fill(id) {
   byId(id).append(...values.map(value => new Option(value, value)));
 }
 
-function showChanges(changes) {
-  const list = byId("change-list");
-  if (!changes.length) list.append(element("p", "لا توجد تغييرات مسجلة.", "empty"));
-  for (const change of [...changes].sort((a, b) => b.at.localeCompare(a.at))) {
-    const item = element("article", null, "log");
-    const title = element("strong", (change.type === "new" ? "فعالية جديدة · " : "تحديث · ") + change.name);
-    item.append(title, element("time", timeFormat.format(new Date(change.at))));
-    for (const field of change.fields) {
-      item.append(element("p", field.field + " · " + (field.before || missing) + " ← " + (field.after || missing)));
-    }
-    list.append(item);
-  }
-}
-
 function eventLink(label, parameters) {
   const anchor = element("a", label);
   anchor.href = root + "events/?" + new URLSearchParams(parameters).toString();
@@ -325,96 +311,7 @@ function showRegions(regions, upcoming) {
   if (unspecified) byId("region-list").after(element("p", "تعذّر التحقق من المنطقة لـ " + number.format(unspecified) + " فعالية.", "scan-note"));
 }
 
-function showSources(data) {
-  const sources = data.sources;
-  const labels = { checked: "فحص مكتمل", partial: "فحص جزئي", unavailable: "تعذّر الفحص" };
-  const coverage = [
-    ["إجمالي المصادر", sources.length],
-    ["مصادر فُحصت بنجاح", sources.filter(source => source.status === "checked").length],
-    ["مصادر بفحص جزئي", sources.filter(source => source.status === "partial").length],
-    ["مصادر تعذّر فحصها", sources.filter(source => source.status === "unavailable").length]
-  ];
-  for (const [label, count] of coverage) {
-    const box = element("article");
-    const text = element("div");
-    text.append(element("p", label), element("strong", number.format(count)));
-    box.append(text);
-    byId("coverage").append(box);
-  }
-  byId("scan-audit").hidden = false;
-  const audit = data.search?.audit || data.search?.previous?.audit;
-  for (const [field, label] of Object.entries({
-    eligible:"روابط من جهات قابلة للتحقق", unapproved:"نطاقات تحتاج إلى اعتماد",
-    directory:"روابط أدلة أو حسابات وسيطة", deferred:"مرشحات مؤجلة لهذه الجولة",
-    failedAccess:"صفحات تعذّر الوصول إليها", robotsBlocked:"صفحات قيّد الموقع فحصها آلياً", directoryChecked:"صفحات وسيطة فُحصت بحثاً عن المنظّم", directoryFailed:"أدلة تعذّر الوصول إليها", directoryBlocked:"أدلة قيّدت الفحص", directoryDeferred:"أدلة مؤجلة لهذه الجولة", linkedOfficial:"روابط رسمية عُثر عليها في الأدلة", linkedOrganizers:"منظمون تشير إليهم جهات رسمية", noEvidence:"صفحات بلا دليل كافٍ",
-    noUpcoming:"محتوى لا يضم فعالية قادمة مطابقة", matched:"روابط أثمرت سجلات موثقة"
-  })) {
-    if (Number.isInteger(audit?.[field])) {
-      byId("audit-list").append(element("p", label + " · " + number.format(audit[field])));
-    }
-  }
-  const search = data.search;
-  const lastSearch = search?.previous;
-  byId("scan-note").textContent = search?.status === "disabled" || !search
-    ? "يجري الاكتشاف عبر روابط وتقويمات المصادر. البحث عبر فهرس الويب يحتاج إلى مفتاح Brave Search API."
-    : search.status === "quota-reserved" ? "حُجزت حصة Brave لتشغيل اليوم. تستمر مراجعة المصادر المباشرة." + (lastSearch ? " آخر بحث · " + number.format(lastSearch.queries) + " استعلاماً · " + number.format(lastSearch.results) + " رابطاً مرشحاً." : "")
-    : "استعلامات فهرس الويب " + number.format(search.queries) + " · روابط مرشحة " + number.format(search.results)
-      + (search.failedQueries ? " · استعلامات متعذرة " + number.format(search.failedQueries) : "")
-      + (search.matchedAccountResults ? " · منشورات مرتبطة " + number.format(search.matchedAccountResults) : "")
-      + (search.plannedQueries > search.queries ? " · المخطط " + number.format(search.plannedQueries) : "")
-      + (search.completedAt ? " · " + timeFormat.format(new Date(search.completedAt)) : "")
-      + (search.errors ? Object.keys(search.errors).filter(key => key.startsWith("HTTP")).map(key => " · " + key).join("") : "");
-  byId("source-list").append(...sources.map(source => {
-    const item = element("article");
-    const summary = element("div", null, "source-summary");
-    summary.append(link(source.name, source.url),
-      pill(labels[source.status], source.status === "checked" ? "good" : "warn"));
-    const detail = element("small",
-      (source.connected ? "تم الاتصال" : "الاتصال غير مؤكد") + " · " +
-      (source.inspectedEventContent ? "فُحص محتوى الفعاليات" : "تعذّر فحص محتوى الفعاليات") + " · " +
-      (source.extracted ? number.format(source.found) + " نتيجة مستخرجة" : "لم تُستخرج فعاليات مؤكدة"));
-    item.append(summary, detail);
-    if (source.checkedAt) {
-      const time = element("time", "آخر فحص · " + timeFormat.format(new Date(source.checkedAt)));
-      time.dateTime = source.checkedAt;
-      item.append(time);
-    }
-    if (source.lastContentVerifiedAt && source.lastContentVerifiedAt !== source.checkedAt) {
-      const time = element("time", "آخر قراءة موثقة · " + timeFormat.format(new Date(source.lastContentVerifiedAt)));
-      time.dateTime = source.lastContentVerifiedAt;
-      item.append(time);
-    }
-    if (source.alternatives?.length) {
-      const alternatives = element("details");
-      alternatives.append(element("summary", "المسارات البديلة المستخدمة"));
-      for (const url of source.alternatives) alternatives.append(link(url, url));
-      item.append(alternatives);
-    }
-    if (source.errors?.length) {
-      const details = element("details");
-      details.append(element("summary", "تفاصيل التعذر"));
-      for (const error of source.errors) {
-        const entry = element("p");
-        entry.append(link(error.reason, error.url));
-        details.append(entry);
-      }
-      item.append(details);
-    }
-    if (source.officialAccounts?.length) {
-      const accounts = element("details");
-      accounts.append(element("summary", "حسابات مرتبطة من المصدر"));
-      for (const url of source.officialAccounts) {
-        const handle = url.replace(/^https:\/\//, "");
-        accounts.append(link(handle, url));
-      }
-      item.append(accounts);
-    }
-    return item;
-  }));
-}
-
-const legacy = { "#events":"events", "#changes":"changes", "#sources":"sources" };
-if (page === "overview" && legacy[location.hash]) location.replace(root + legacy[location.hash] + "/");
+if (page === "overview" && location.hash === "#events") location.replace(root + "events/");
 
 (async function init() {
   try {
@@ -429,8 +326,6 @@ if (page === "overview" && legacy[location.hash]) location.replace(root + legacy
       showOverview(upcoming, data, today);
       showRegions(data.regions, upcoming);
     }
-    if (page === "changes") showChanges(data.changes);
-    if (page === "sources") showSources(data);
     if (page === "events") {
       byId("region").append(...data.regions.map(region => new Option(region, region)));
       ["city", "category", "priority", "registration"].forEach(fill);

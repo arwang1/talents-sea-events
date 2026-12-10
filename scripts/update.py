@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -29,7 +30,7 @@ from manual_events import load_manual
 from quality import DETAIL_ROUTES, REVIEWS, finalize_quality
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "site/data/events.json"
+DATA = Path(os.environ.get("TALENTS_MONITOR_STATE", ROOT / ".monitor-state.json"))
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("Asia/Riyadh")).date()
 STAMP = NOW.isoformat(timespec="seconds")
@@ -74,7 +75,7 @@ def geography(city, area="", venue=""):
             return "الرياض", "ملهم"
     if explicit:
         return explicit
-    return region, str(city).strip() or None
+    return region, str(city or "").strip() or None
 
 
 CHANGES = {"start":"تاريخ البداية", "end":"تاريخ النهاية", "region":"المنطقة", "city":"المدينة", "venue":"المقر",
@@ -649,12 +650,14 @@ def scan(source, known, trusted_hosts):
             recovery = source.get("alternatives", [])
             if mode == "official":
                 recovery = [*recovery, *(urljoin(url, path) for path in source.get("calendars", []))]
+            attempted = set()
             for endpoint in dict.fromkeys([url, *recovery]):
+                attempted.add(page_key(endpoint))
                 try:
                     page = load_page(endpoint)
                     connected = True
                     if endpoint != url:
-                        alternatives.append(page.url)
+                        alternatives.append(endpoint)
                     break
                 except (OSError, ValueError) as error:
                     note(endpoint, error)
@@ -744,14 +747,14 @@ def scan(source, known, trusted_hosts):
             except (OSError, ValueError, subprocess.SubprocessError) as error:
                 note(original.url, error)
     content_pages = len({page_key(page.url) for page in pages if relevant_page(page, has_event_schema(page)) or structured_calendar(page)})
-    if mode == "official" and not content_pages and not records:
+    if mode == "official" and (not content_pages or problems):
         for endpoint in source.get("alternatives", []):
-            if page_key(endpoint) in {page_key(page.url) for page in pages}:
+            if page_key(endpoint) in attempted or page_key(endpoint) in {page_key(page.url) for page in pages}:
                 continue
             try:
                 alternative = load_page(endpoint)
                 pages.append(alternative)
-                alternatives.append(alternative.url)
+                alternatives.append(endpoint)
                 records.extend(extract(alternative, source, known))
                 if relevant_page(alternative, has_event_schema(alternative)) or structured_calendar(alternative):
                     content_pages += 1
@@ -919,7 +922,10 @@ def equivalent(left, right):
 def main():
     sources = json.loads((ROOT / "scripts/sources.json").read_text())
     manual = load_manual(ROOT / "scripts/manual-events.json", TODAY, REGIONS, TOPICS)
-    old = json.loads(DATA.read_text()) if DATA.exists() else {}
+    history_file = Path(os.environ["TALENTS_HISTORY"]) if os.environ.get("TALENTS_HISTORY") else DATA
+    if not history_file.exists():
+        history_file = ROOT / "site/data/events.json"
+    old = json.loads(history_file.read_text()) if history_file.exists() else {}
     known = {event["id"]:event for event in old.get("events", [])}
     for event in known.values():
         event["registrationStatus"] = normalized_status(event.get("registrationStatus"))

@@ -1,71 +1,6 @@
 {
-  "updatedAt": "2026-12-10T17:19:05+00:00",
+  "updatedAt": "2026-12-10T17:37:10+00:00",
   "events": [
-    {
-      "id": "5e9750bbb33977e9",
-      "name": "انطلاق برنامج الإرشاد المهني الشامل ",
-      "start": "2026-09-06",
-      "end": "2026-12-31",
-      "region": null,
-      "city": null,
-      "venue": null,
-      "sourceUrl": "https://www.kau.edu.sa/ar/announcement/launch-of-the-comprehensive-career-guidance-program",
-      "source": "جامعة الملك عبدالعزيز",
-      "category": "التوظيف والمسار المهني",
-      "priority": "متوسطة",
-      "eventStatus": "غير معلنة",
-      "registrationStatus": "لم يُعلن عنه",
-      "registrationUrl": null,
-      "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
-      "summary": "برنامج الإرشاد المهني الشامل من جامعة الملك عبدالعزيز بالتعاون مع صندوق تنمية الموارد البشرية. يقدم للطلاب والخريجين مسارات وورش عمل لاستكشاف المهن والاستعداد للتدريب والتوظيف.",
-      "summarySource": "https://www.kau.edu.sa/ar/announcement/launch-of-the-comprehensive-career-guidance-program",
-      "fieldSources": {},
-      "fieldStatus": {
-        "region": "unverified",
-        "city": "unverified",
-        "venue": "unverified",
-        "end": "confirmed",
-        "registrationUrl": "unverified",
-        "registrationStatus": "unverified"
-      },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
-      "stale": false
-    },
-    {
-      "id": "cb40d5fdaebe9f49",
-      "name": "طوّر مهاراتك في الذكاء الاصطناعي وكن مستعدًا لمستقبل سوق العمل",
-      "start": "2026-12-14",
-      "end": "2026-12-17",
-      "region": null,
-      "city": null,
-      "venue": "عن بُعد",
-      "sourceUrl": "https://www.kau.edu.sa/ar/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
-      "source": "جامعة الملك عبدالعزيز",
-      "category": "الذكاء الاصطناعي",
-      "priority": "متوسطة",
-      "eventStatus": "غير معلنة",
-      "registrationStatus": "مفتوح",
-      "registrationUrl": "https://kau.edu.sa/u/IGsE7",
-      "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
-      "summary": "برنامج تدريبي عن بُعد لطلاب وطالبات الجامعات السعودية من غير المتخصصين، لتطوير مهارات الذكاء الاصطناعي والأتمتة وتحليل البيانات بالتعاون مع وزارة الاتصالات وتقنية المعلومات ومايكروسوفت.",
-      "summarySource": "https://www.kau.edu.sa/ar/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
-      "fieldStatus": {
-        "region": "notApplicable",
-        "city": "notApplicable",
-        "venue": "confirmed",
-        "end": "confirmed",
-        "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
-      },
-      "fieldSources": {
-        "venue": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
-        "registrationUrl": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
-        "registrationStatus": "https://docs.google.com/forms/d/e/1FAIpQLSfBSmXG-PvFehzkBvty-sahX0d-VJdqNHJjX_bUS7iZR3dPZA/viewform?usp=header"
-      },
-      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
-      "stale": false
-    },
     {
       "id": "bfcc9b95b5ba0ab7",
       "name": "ملتقى لقاءات القصيم 2026",
@@ -93,7 +28,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unannounced"
       },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -111,6 +46,8 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "لم يبدأ",
       "registrationUrl": null,
+      "attendanceMode": "inPerson",
+      "companyAccess": false,
       "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
       "summary": "أسبوع مهني يربط طلاب وخريجي الجامعات بجهات التوظيف والتدريب، ويعرّفهم بفرص سوق العمل ومتطلباته.",
       "summarySource": "https://upm.edu.sa/ar/careerfair2026",
@@ -122,7 +59,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -152,7 +89,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -185,7 +122,7 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:37:10+00:00",
       "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": true
     },
@@ -204,6 +141,8 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
+      "attendanceMode": "inPerson",
+      "companyAccess": false,
       "summary": "مؤتمر ومعرض للتقنية يجمع الشركات التقنية والناشئة والمستثمرين ومطوّري الحلول، ويعرض تطبيقات التقنيات الناشئة عبر الجلسات والمعرض.",
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
@@ -219,8 +158,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:37:10+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -250,7 +189,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -268,6 +207,8 @@
       "eventStatus": "أُعيدت جدولتها",
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
+      "attendanceMode": "inPerson",
+      "companyAccess": false,
       "summary": "الدورة العاشرة من مبادرة مستقبل الاستثمار. تجمع مستثمرين وصنّاع قرار وروّاد أعمال لمناقشة الاستثمار والابتكار وفرص التعاون.",
       "summarySource": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
       "value": "استكشاف شراكات مع شركات النمو ومحافظ المستثمرين التي قد تحتاج إلى استقطاب المواهب أو خدمات التوظيف.",
@@ -280,7 +221,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -298,9 +239,11 @@
       "eventStatus": "غير معلنة",
       "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": null,
+      "attendanceMode": "inPerson",
+      "companyAccess": false,
       "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
-      "summary": "أعلنت جامعة القصيم استضافة مؤتمر IEEE MECOM في تقويمها الرسمي، وتتولى وكالة الجامعة للدراسات العليا والبحث العلمي تنسيق الاستضافة وفق صفحة الحدث.",
-      "summarySource": "https://www.qu.edu.sa/events/%D8%A7%D8%B3%D8%AA%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D8%A4%D8%AA%D9%85%D8%B1-ieee-mecom-2027/",
+      "summary": "مؤتمر تقني أعلنت جامعة القصيم استضافته. يرتبط عمل تالنت سي بالوصول المحتمل للباحثين والمواهب التقنية، وتظل تفاصيل الحضور والمقر بانتظار التحقق.",
+      "summarySource": "https://www.qu.edu.sa/en/events/hosting-ieee-mecom-2027-conference/",
       "fieldSources": {},
       "fieldStatus": {
         "region": "unverified",
@@ -310,7 +253,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     },
     {
@@ -328,6 +271,8 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://secure.terrapinn.com/V5/step1.aspx?E=11230",
+      "attendanceMode": "inPerson",
+      "companyAccess": false,
       "summary": "معرض ومؤتمر للتجارة الرقمية يجمع شركات التجارة الإلكترونية والتجزئة ومزوّدي الحلول التقنية لمناقشة مستقبل التجارة وعرض التقنيات المرتبطة بها.",
       "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
@@ -345,8 +290,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:19:05+00:00",
-      "verifiedAt": "2026-12-10T17:19:05+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:37:10+00:00",
+      "verifiedAt": "2026-12-10T17:37:10+00:00",
       "stale": false
     }
   ],

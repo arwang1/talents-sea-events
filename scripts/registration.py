@@ -4,18 +4,21 @@ OPEN = "مفتوح"
 CLOSED = "مغلق"
 PENDING = "لم يبدأ"
 UNKNOWN = "لم يُعلن عنه"
+NOT_REQUIRED = "لا يتطلب التسجيل"
+STATUSES = {OPEN, CLOSED, PENDING, UNKNOWN, NOT_REQUIRED}
 
 # Match explicit notices before promotional buttons and independently of event status.
 NOTICES = (
+    (NOT_REQUIRED, r"no registration (?:is )?(?:required|needed)|registration (?:is )?not (?:required|needed)|لا يتطلب (?:الحضور )?التسجيل|بدون تسجيل(?: مسبق)?|لا يلزم التسجيل"),
     (CLOSED, r"(?:registration|ticket sales|booking)\s+(?:(?:is|has)\s+)?(?:closed|ended|sold out)\b|(?:انته[ىي]|اغلق|أغلق|أُغلق)\s+التسجيل|التسجيل\s+(?:مغلق|منته[يٍ])|نفدت التذاكر"),
-    (PENDING, r"(?:registration|ticket sales)\s+(?:opens?\s+(?:on|soon)|(?:will\s+)?open\s+soon|not yet open)|التسجيل\s+(?:قريبا|قريباً|لم يبدأ)|سيفتح التسجيل|يبدأ التسجيل (?:في|يوم)"),
+    (PENDING, r"(?:registration|ticket sales)\s+(?:opens?\s+(?:on|soon)|(?:will\s+)?open\s+soon|not yet open)|(?:يتاح|يفتح)\s+التسجيل\s+قريب[اً]*|التسجيل\s+(?:قريبا|قريباً|لم يبدأ)|سيفتح التسجيل|يبدأ التسجيل (?:في|يوم)"),
     (OPEN, r"(?:registration|booking)\s+(?:(?:is\s+)?(?:now\s+)?open)\b|التسجيل\s+(?:متاح|مفتوح)(?:\s+الآن)?"),
 )
 CTA = re.compile(r"^\s*(?:register now|register for|book your|buy tickets|get your (?:free|vip|priority) pass|سج[ّ]?ل الآن|احجز الآن)", re.I)
 
 
 def normalized_status(value):
-    return value if value in {OPEN, CLOSED, PENDING, UNKNOWN} else UNKNOWN
+    return value if value in STATUSES else UNKNOWN
 
 
 def read_status(page, offers, today, day, safe_url, ticket=None):

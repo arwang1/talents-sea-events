@@ -37,6 +37,8 @@ jobs:
         continue-on-error: true
       - name: Run monitoring tests
         run: python -m unittest discover -s scripts -p 'test_*.py'
+      - name: Validate approved public invitation metadata
+        run: python scripts/update.py --validate-manual
       - name: Reserve Brave Search quota
         id: brave
         env:

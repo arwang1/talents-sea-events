@@ -4,11 +4,12 @@ import io
 import json
 import re
 import subprocess
+import sys
 import time
 import unicodedata
 from urllib.error import HTTPError, URLError
 from concurrent.futures import ThreadPoolExecutor
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -19,10 +20,11 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
-from discovery import discover, host, page_key, rank_indexed, relevant_page, render, search_web, official_accounts
+from discovery import EVENT_PATH, discover, host, page_key, rank_indexed, relevant_page, render, search_web, official_accounts
 from editorial import enrich
-from documents import announcement, calendar_events, pdf_text
+from documents import announcement, calendar_events, dates, ocr_image, pdf_text
 from registration import UNKNOWN, normalized_status, read_status
+from manual_events import load_manual
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "site/data/events.json"
@@ -32,7 +34,7 @@ STAMP = NOW.isoformat(timespec="seconds")
 TOPICS = {
     "تقنيات الموارد البشرية": r"hr[ -]?tech|human resources technolog|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
     "استقطاب المواهب": r"استقطاب المواهب|ادارة المواهب|talent acquisition|talent management|talent summit",
-    "التوظيف والمسار المهني": r"لقاءات القصيم|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum|hiring event|graduate recruitment|ملتقى المهن|الايام المهنية|الأيام المهنية",
+    "التوظيف والمسار المهني": r"لقاءات القصيم|اسبوع المهنة|اسبوع المهن|career week|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum|hiring event|graduate recruitment|ملتقى المهن|الايام المهنية|الأيام المهنية",
     "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
     "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
     "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|hackathon|expo)\b",
@@ -200,7 +202,7 @@ def failure_reason(error):
         return "انتهت مهلة عرض الصفحة الديناميكية"
     if isinstance(error, subprocess.SubprocessError):
         return "تعذر تشغيل قارئ المستند أو عارض الصفحة"
-    if isinstance(error, ValueError) and str(error) in {"ملف PDF المصوّر يحتاج إلى OCR", "تعذّر استخراج نص من ملف PDF المصوّر", "ملف PDF يتجاوز حد الفحص"}:
+    if isinstance(error, ValueError) and str(error) in {"ملف PDF المصوّر يحتاج إلى OCR", "تعذّر استخراج نص من ملف PDF المصوّر", "ملف PDF يتجاوز حد الفحص", "الصورة تتجاوز حد الفحص", "تعذّر استخراج نص الإعلان المصوّر"}:
         return str(error)
     if isinstance(error, (ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError)):
         return "تغير تنسيق بيانات المصدر أو تعذر قراءتها"
@@ -228,8 +230,9 @@ def locate_description(place):
 
 def load_page(url):
     raw, final = read_bytes(url)
-    if raw.startswith(b"%PDF-"):
-        content = pdf_text(raw)
+    image = raw.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")) or raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"
+    if raw.startswith(b"%PDF-") or image:
+        content = ocr_image(raw) if image else pdf_text(raw)
         page = Page("", final)
         page.visible_text = [line.strip() for line in content.splitlines() if line.strip()]
         page.body = content
@@ -301,12 +304,35 @@ def qassim_event(page):
             "location":{"address":{"addressCountry":"SA"}}}
 
 
+def upm_career_week(page):
+    if host(page.url) != "upm.edu.sa" or not re.fullmatch(r"/ar/careerfair20\d{2}/?", urlsplit(page.url).path):
+        return None
+    title = re.match(r"أسبوع المهنة\s+(20\d{2})", page.title.strip())
+    if title is None:
+        return None
+    timing = {dates(line) for line in page.visible_text if len(line) < 80 and title[1] in line}
+    timing.discard((None, None))
+    venues = [line.rstrip(".") for line in page.visible_text
+              if len(line) < 170 and "مقر شطر البنين" in line and "المدينة المنورة" in line and line.startswith("جامعة الأمير مقرن")]
+    if len(timing) != 1 or not venues:
+        return None
+    start, end = timing.pop()
+    if end is None or end < start or end.year != int(title[1]):
+        return None
+    description = next((line for line in page.visible_text if line.startswith("يأتي أسبوع المهنة") and len(line) > 40), None)
+    return {"@type":"Event", "name":title[0] + " – جامعة الأمير مقرن", "startDate":start.isoformat(),
+            "endDate":end.isoformat(), "description":description, "eventStatus":"EventScheduled",
+            "location":{"name":venues[0].rsplit(" – ", 1)[0], "address":{
+                "addressLocality":"المدينة المنورة", "addressRegion":"المدينة المنورة", "addressCountry":"SA"}}}
+
+
 def extract(page, source, known):
     records = []
     items = [obj for doc in page.documents for obj in objects(doc)]
-    qassim = qassim_event(page)
-    if qassim:
-        items.append(qassim)
+    for specialized in (qassim_event, upm_career_week):
+        item = specialized(page)
+        if item:
+            items.append(item)
     if not has_event_schema(page) and page.heading and host(page.url) != "ksaevent.com":
         item = announcement(page.visible_text, " ".join(page.heading.split()), locate_description)
         if item:
@@ -517,7 +543,7 @@ def scan_hrdf(page, source, known):
                 cells[column] = strings[int(value)] if cell.get("t") == "s" else value
         title, path = cells.get("A", "").strip(), cells.get("I", "")
         topic = category(title + " " + cells.get("H", ""))
-        if not title or not path.startswith("/media-center/events/") or not topic or cells.get("M") != "فعالية":
+        if not title or not path.startswith(("/media-center/events/", "/en/media-center/events/")) or not topic or str(cells.get("M", "")).lower() not in {"فعالية", "event", "activity"}:
             continue
         try:
             start = epoch + timedelta(days=int(float(cells["B"])))
@@ -562,6 +588,17 @@ def scan_hrdf(page, source, known):
 def is_official_domain(url):
     domain = host(url)
     return domain.endswith((".gov.sa", ".edu.sa"))
+
+
+ORGANIZER_LINK = re.compile(r"الموقع الرسمي (?:للفعالية|للمؤتمر|للمعرض|للملتقى)|official (?:event|conference|forum|exhibition) (?:site|website)", re.I)
+
+
+def organizer_reference(page, link, label):
+    domain = host(link)
+    return (is_official_domain(page.url) and bool(ORGANIZER_LINK.search(label))
+            and bool(re.fullmatch(r"(?:[a-z0-9-]+\.)+(?:com|org|net|sa)", domain))
+            and domain not in {"x.com", "linkedin.com", "twitter.com", "youtube.com", "facebook.com",
+                               "instagram.com", "google.com", "microsoft.com", "forms.cloud.microsoft"})
 
 
 def scan(source, known, trusted_hosts):
@@ -680,7 +717,9 @@ def scan(source, known, trusted_hosts):
     if mode == "official":
         for page in pages:
             for link, label in page.links:
-                if is_official_domain(link) and host(link) not in trusted_hosts and category(unquote(link).replace("-", " ") + " " + label):
+                if host(link) in trusted_hosts:
+                    continue
+                if organizer_reference(page, link, label) or (is_official_domain(link) and category(unquote(link).replace("-", " ") + " " + label)):
                     peers.add(link)
     records = []
     for page in pages:
@@ -734,13 +773,14 @@ def equivalent(left, right):
     right_name = normalized(re.sub(r"20\d{2}", "", right["name"]))
     if left_name != right_name:
         return False
-    if page_key(left["sourceUrl"]) == page_key(right["sourceUrl"]):
+    if left.get("sourceUrl") and right.get("sourceUrl") and page_key(left["sourceUrl"]) == page_key(right["sourceUrl"]):
         return True
     return left["start"] == right["start"] and bool(left.get("city")) and left["city"] == right.get("city")
 
 
 def main():
     sources = json.loads((ROOT / "scripts/sources.json").read_text())
+    manual = load_manual(ROOT / "scripts/manual-events.json", TODAY, REGIONS, TOPICS)
     old = json.loads(DATA.read_text()) if DATA.exists() else {}
     known = {event["id"]:event for event in old.get("events", [])}
     for event in known.values():
@@ -763,6 +803,10 @@ def main():
             return host(url) in hosts or is_official_domain(url)
 
         selected, audit = rank_indexed(indexed, category, trusted, directory_hosts)
+        linked_organizers = sorted(url for url in peers if not is_official_domain(url) and host(url) not in hosts)
+        verification_keys = {page_key(url) for url in selected}
+        selected.extend(url for url in linked_organizers if page_key(url) not in verification_keys)
+        audit["linkedOrganizers"] = len(linked_organizers)
         audit.update(failedAccess=0, noEvidence=0, noUpcoming=0, matched=0, robotsBlocked=0, directoryChecked=0)
         leads = [item["url"] for item in indexed.values() if host(item["url"]) == "ksaevent.com"
                  and "/events/" in urlsplit(item["url"]).path]
@@ -830,6 +874,22 @@ def main():
             if is_official_domain(url) and host(url) not in hosts and host(url) not in verified:
                 verified[host(url)] = {"name":host(url), "url":f"https://{urlsplit(url).netloc}/", "format":"official", "calendars":[url]}
 
+        rendered_hosts, render_lock = set(), Lock()
+
+        def try_dynamic(page):
+            # Avoid opening arbitrary home pages and never render a refused response.
+            path = unquote(urlsplit(page.url).path)
+            if not EVENT_PATH.search(path) or not re.search(
+                r"<(?:div|main)[^>]+id=[\"'](?:__next|__nuxt|app|root)[\"']|<script[^>]+type=[\"']module", page.body, re.I
+            ):
+                return page
+            domain = host(page.url)
+            with render_lock:
+                if domain in rendered_hosts or len(rendered_hosts) >= 12:
+                    return page
+                rendered_hosts.add(domain)
+            return render(page, Page)
+
         def verify_indexed(url):
             domain = host(url)
             parent = root_by_host.get(domain, {})
@@ -847,9 +907,17 @@ def main():
             try:
                 records = extract(page, source, known)
                 inspected = relevant_page(page, has_event_schema(page)) or structured_calendar(page)
+                if not records and not inspected:
+                    rendered = try_dynamic(page)
+                    if rendered is not page:
+                        records = extract(rendered, source, known)
+                        inspected = relevant_page(rendered, has_event_schema(rendered)) or structured_calendar(rendered)
+                        page = rendered
+            except (OSError, subprocess.SubprocessError):
+                return "failedAccess", None, None
             except (ValueError, TypeError, OverflowError, AttributeError):
                 return "noEvidence", None, None
-            if not records and not inspected:
+            if not records and (not inspected or not trusted(url)):
                 return "noEvidence", None, None
             _, report, _ = scan_report_for_verified(page, records, source)
             return ("matched" if records else "noUpcoming"), (records, report, set()), domain
@@ -883,13 +951,14 @@ def main():
     if not any(report["inspectedEventContent"] for report in reports):
         raise SystemExit("تعذرت معالجة جميع المصادر")
     latest, history = {}, old.get("changes", [])
-    for records, _, _ in results:
+    for records, _, _ in [(manual, {}, set()), *results]:
         for event in records:
             if any(equivalent(event, saved) for saved in latest.values()):
                 continue
             previous = known.get(event["id"]) or next((item for item in known.values() if equivalent(event, item)), None)
             if previous:
-                event["id"] = previous["id"]
+                if not event.get("manual") and not previous.get("manual"):
+                    event["id"] = previous["id"]
                 if not event.get("summary") and previous.get("summary"):
                     event.update(summary=previous["summary"], summarySource=previous.get("summarySource"))
             latest[event["id"]] = event
@@ -901,11 +970,13 @@ def main():
             history.insert(0, {"id":identifier, "name":event["name"], "at":STAMP, "type":"updated" if previous else "new", "fields":updates})
         event["verifiedAt"] = STAMP
     for identifier, event in known.items():
-        if identifier not in latest and ((event.get("end") or event["start"]) >= TODAY.isoformat()
+        if not event.get("manual") and identifier not in latest and not any(equivalent(event, saved) for saved in manual) and ((event.get("end") or event["start"]) >= TODAY.isoformat()
                                       or event["eventStatus"] in {"ملغاة", "مؤجلة"} and event["verifiedAt"][:10] >= (TODAY - timedelta(days=30)).isoformat()):
             latest[identifier] = event
     profiles = {hashlib.sha256(source["key"].encode()).hexdigest()[:16]:source["key"] for source in sources if source.get("key")}
     for event in latest.values():
+        if not event.get("value"):
+            event.pop("value", None)
         enrich(event, profiles.get(event["id"]))
         event.pop("participationType", None)
         event.pop("participation", None)
@@ -922,4 +993,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--validate-manual"]:
+        load_manual(ROOT / "scripts/manual-events.json", TODAY, REGIONS, TOPICS)
+    else:
+        main()

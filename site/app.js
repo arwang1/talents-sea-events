@@ -58,11 +58,11 @@ function row(event) {
   const governorate = element("td", event.governorate || missing);
   const venue = element("td", event.venue || missing);
   const registration = element("td");
-  registration.append(pill(event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
+  registration.append(pill(event.registrationStatus === "لم يبدأ" ? "التسجيل قريباً" : event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
   const registerLink = element("td");
   registerLink.append(event.registrationUrl ? link("صفحة التسجيل ↗", event.registrationUrl) : element("span", missing));
   const source = element("td");
-  source.append(link(event.source + " ↗", event.sourceUrl));
+  source.append(event.sourceUrl ? link(event.source + " ↗", event.sourceUrl) : element("span", event.source));
   const priority = element("td");
   priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
   const value = element("td", event.value || "لم تُقيّم بعد", "event-value");
@@ -101,7 +101,13 @@ function render() {
 }
 
 function fill(id) {
-  const values = [...new Set(events.map(event => event[id === "registration" ? "registrationStatus" : id]).filter(Boolean))];
+
+  if (id === "registration") {
+    const states = ["مفتوح", "مغلق", "لم يبدأ", "لم يُعلن عنه", "لا يتطلب التسجيل"];
+    byId(id).append(...states.map(state => new Option(state === "لم يبدأ" ? "التسجيل قريباً" : state, state)));
+    return;
+  }
+  const values = [...new Set(events.map(event => event[id]).filter(Boolean))];
   values.sort(id === "priority" ? (a, b) => priorities.indexOf(a) - priorities.indexOf(b) : collator.compare);
   byId(id).append(...values.map(value => new Option(value, value)));
 }
@@ -233,7 +239,7 @@ function showOverview(records, data, today) {
     const item = element("article", null, "upcoming-item");
     const text = element("div");
     text.append(eventLink(event.name, {query:event.name}), element("small", [event.category, event.city || event.region].filter(Boolean).join(" · ")));
-    item.append(element("time", dateLabel(event.start)), text, pill(event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
+    item.append(element("time", dateLabel(event.start)), text, pill(event.registrationStatus === "لم يبدأ" ? "التسجيل قريباً" : event.registrationStatus, event.registrationStatus === "مفتوح" ? "good" : ""));
     byId("upcoming-list").append(item);
   }
   if (!records.length) byId("upcoming-list").append(element("p", "لا توجد فعاليات قادمة مؤكدة.", "empty"));
@@ -277,7 +283,7 @@ function showSources(data) {
   for (const [field, label] of Object.entries({
     eligible:"روابط من جهات قابلة للتحقق", unapproved:"نطاقات تحتاج إلى اعتماد",
     directory:"روابط أدلة أو حسابات وسيطة", deferred:"مرشحات مؤجلة لهذه الجولة",
-    failedAccess:"صفحات تعذّر الوصول إليها", robotsBlocked:"صفحات قيّد الموقع فحصها آلياً", directoryChecked:"صفحات وسيطة فُحصت بحثاً عن المنظّم", directoryFailed:"أدلة تعذّر الوصول إليها", directoryBlocked:"أدلة قيّدت الفحص", directoryDeferred:"أدلة مؤجلة لهذه الجولة", linkedOfficial:"روابط رسمية عُثر عليها في الأدلة", noEvidence:"صفحات بلا دليل كافٍ",
+    failedAccess:"صفحات تعذّر الوصول إليها", robotsBlocked:"صفحات قيّد الموقع فحصها آلياً", directoryChecked:"صفحات وسيطة فُحصت بحثاً عن المنظّم", directoryFailed:"أدلة تعذّر الوصول إليها", directoryBlocked:"أدلة قيّدت الفحص", directoryDeferred:"أدلة مؤجلة لهذه الجولة", linkedOfficial:"روابط رسمية عُثر عليها في الأدلة", linkedOrganizers:"منظمون تشير إليهم جهات رسمية", noEvidence:"صفحات بلا دليل كافٍ",
     noUpcoming:"محتوى لا يضم فعالية قادمة مطابقة", matched:"روابط أثمرت سجلات موثقة"
   })) {
     if (Number.isInteger(audit?.[field])) {

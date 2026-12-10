@@ -97,11 +97,11 @@ def discover(source, first, read_bytes, load_page, classify):
         key = page_key(url)
         if not allowed(url) or key == page_key(first.url):
             return
-        if re.search(r"\.(?:png|jpe?g|webp|svg|css|js|zip|xlsx?)$", urlsplit(url).path, re.I):
+        if re.search(r"\.(?:svg|css|js|zip|xlsx?)$", urlsplit(url).path, re.I):
             return
         text = unquote(url).replace("-", " ") + " " + label
         topical = classify(text)
-        if re.search(r"\.pdf$", urlsplit(url).path, re.I) and not topical:
+        if re.search(r"\.(?:pdf|png|jpe?g|webp)$", urlsplit(url).path, re.I) and not topical:
             return
         if topical:
             score += 10
@@ -209,7 +209,7 @@ def render(page, parse):
 
 
 QUERY_TOPICS = [
-    ('("معرض توظيف" OR "يوم المهنة" OR "ملتقى الخريجين" OR "لقاءات التوظيف" OR "ملتقى التوظيف" OR "اليوم المهني")', '("career fair" OR "career day" OR "graduate recruitment" OR "university career" OR "employment forum")'),
+    ('("معرض توظيف" OR "يوم المهنة" OR "ملتقى الخريجين" OR "أسبوع المهنة" OR "لقاءات التوظيف" OR "ملتقى التوظيف" OR "اليوم المهني")', '("career fair" OR "career day" OR "graduate recruitment" OR "university career" OR "career week" OR "employment forum")'),
     ('("الموارد البشرية" OR "استقطاب المواهب" OR "تقنيات التوظيف")', '("human resources" OR "talent acquisition" OR "HR tech")'),
     ('("الذكاء الاصطناعي" OR "التحول الرقمي" OR "تقنيات التوظيف" OR "معرض التقنية")', '("AI summit" OR "digital transformation" OR "recruitment technology" OR "technology expo" OR "technology conference")'),
     ('("ريادة الأعمال" OR "فرص الشراكات" OR "ملتقى الاستثمار")', '("entrepreneurship forum" OR "startup expo" OR "investment summit")'),
@@ -228,14 +228,29 @@ def daily_queries(regions, today, towns=None):
                 local_term = aliases[0] if language == "en" and aliases else local
                 place = f'("{place}" OR "{local_term}")'
             career = '("يوم المهنة" OR "ملتقى التوظيف" OR "معرض التوظيف")' if language == "ar" else '("career fair" OR "hiring event" OR "university career day")'
-            yield region, language, f"{place} ({career} OR {topic}) {extra} ({today.year} OR {today.year + 1})"
+            later = today.year + 2 + (today.toordinal() + offset) % 3
+            years = f"({today.year} OR {today.year + 1} OR {later})"
+            yield region, language, f"{place} ({career} OR {topic}) {extra} {years}"
 
 
 def account_match(url, account):
+    candidate_host, account_host = host(url), host(account)
+    if candidate_host in {"x.com", "twitter.com"} and account_host in {"x.com", "twitter.com"}:
+        handle = urlsplit(account).path.strip("/").lower()
+        return bool(re.fullmatch(r"/" + re.escape(handle) + r"/status/\d+/?", urlsplit(url).path.lower()))
     candidate = page_key(url).split("?", 1)[0].lower()
     profile = page_key(account).split("?", 1)[0].lower()
+    if candidate_host == account_host == "linkedin.com" and any(path in profile for path in ("/company/", "/school/", "/showcase/")):
+        handle = profile.rsplit("/", 1)[-1]
+        if candidate.startswith("linkedin.com/posts/" + handle + "_"):
+            return True
     return candidate.startswith(profile + "/")
 
+
+def social_query(account, today):
+    handle = urlsplit(account).path.rstrip("/").rsplit("/", 1)[-1]
+    scope = f'site:linkedin.com/posts "{handle}"' if host(account) == "linkedin.com" else f"site:{page_key(account)}/status"
+    return f"{scope} (event OR career OR فعاليات OR توظيف) ({today.year} OR {today.year + 1})"
 
 def search_web(regions, api_read, today=None, accounts=(), towns=None):
     token = os.environ.get("BRAVE_SEARCH_API_KEY")
@@ -249,7 +264,7 @@ def search_web(regions, api_read, today=None, accounts=(), towns=None):
         offset = (today.toordinal() * 4) % len(accounts)
         rotation = (list(accounts)[offset:] + list(accounts)[:offset])[:4]
         for account in rotation:
-            query = f"site:{page_key(account)} (event OR summit OR فعاليات OR مؤتمر) ({today.year} OR {today.year + 1})"
+            query = social_query(account, today)
             queries.append((None, None, query, account))
     candidates, failures, attempted, posts = {}, {}, 0, set()
     queries = queries[:BATCH_LIMIT]

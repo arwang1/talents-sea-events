@@ -9,10 +9,11 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import update
-from discovery import daily_queries, discover, rank_indexed, relevant_page, search_web
+from discovery import account_match, daily_queries, discover, rank_indexed, relevant_page, search_web
 from editorial import enrich
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
+from manual_events import load_manual
 
 
 def fixture(city="Riyadh", venue="RECC Malham", state="EventScheduled"):
@@ -239,6 +240,56 @@ class MonitoringTests(unittest.TestCase):
         self.assertFalse(relevant_page(shell, False))
         listing = update.Page('<title>Events calendar</title><a href="/events/example">Career Fair</a>', shell.url)
         self.assertTrue(relevant_page(listing, False))
+
+    def test_upm_cross_month_date_and_interest_form(self):
+        page = update.Page("""<title>أسبوع المهنة 2099 | UPM</title>
+            <p>31 يناير – 02 فبراير 2099م</p>
+            <p>جامعة الأمير مقرن بن عبدالعزيز – مقر شطر البنين – المدينة المنورة</p>
+            <p>يتاح التسجيل قريباً</p>
+            <a href="https://example.org/form">تسجيل اهتمام جهة</a>""", "https://upm.edu.sa/ar/careerfair2026")
+        record, = update.extract(page, {"name":"UPM", "key":"upm"}, {})
+        self.assertEqual((record["start"], record["end"]), ("2099-01-31", "2099-02-02"))
+        self.assertEqual(record["registrationStatus"], "لم يبدأ")
+        self.assertIsNone(record["registrationUrl"])
+        self.assertEqual(record["city"], "المدينة المنورة")
+
+    def test_explicit_no_registration(self):
+        page = fixture()
+        page.registration_text = ["لا يتطلب الحضور التسجيل"]
+        self.assertEqual(update.registration(page, [])[1], "لا يتطلب التسجيل")
+
+    def test_authored_public_social_posts(self):
+        self.assertTrue(account_match("https://www.linkedin.com/posts/example-university_careerfair-activity-1", "https://www.linkedin.com/company/example-university"))
+        self.assertFalse(account_match("https://www.linkedin.com/posts/unrelated_example-university-activity-1", "https://www.linkedin.com/company/example-university"))
+        self.assertTrue(account_match("https://twitter.com/example/status/42", "https://x.com/example"))
+        self.assertFalse(account_match("https://x.com/example-other/status/42", "https://x.com/example"))
+
+    def test_manual_approval_survives_updates_and_is_removable(self):
+        entry = {"id":"test-career-fair", "publish":True, "name":"ملتقى التوظيف التجريبي", "organizer":"المنظم",
+                 "start":"2099-12-20", "end":"2099-12-22", "region":"القصيم", "city":"بريدة",
+                 "category":"التوظيف والمسار المهني", "summary":"ورش عمل للتوظيف والإرشاد المهني.",
+                 "evidence":"official-invitation"}
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "scripts").mkdir()
+            (folder / "scripts/sources.json").write_text('[{"name":"test","url":"https://example.gov.sa/"}]')
+            manual = folder / "scripts/manual-events.json"
+            manual.write_text(json.dumps([entry]))
+            output = folder / "events.json"
+            fake_scan = ([], {"url":"https://example.gov.sa/", "status":"checked","inspectedEventContent":True}, set())
+            with patch.multiple(update, ROOT=folder, DATA=output), patch.object(update, "scan", return_value=fake_scan), patch.object(update, "search_web", return_value=({}, {})):
+                update.main()
+                first, = json.loads(output.read_text())["events"]
+                self.assertIsNone(first["sourceUrl"])
+                self.assertTrue(first["manual"])
+                update.main()
+                self.assertEqual(json.loads(output.read_text())["events"][0]["id"], first["id"])
+                manual.write_text('[]')
+                update.main()
+                self.assertFalse(json.loads(output.read_text())["events"])
+            manual.write_text(json.dumps([{**entry, "summary":"https://example.org/private"}]))
+            with self.assertRaisesRegex(ValueError, "رقم 1"):
+                load_manual(manual, date(2026, 12, 10), update.REGIONS, update.TOPICS)
 
 
 if __name__ == "__main__":

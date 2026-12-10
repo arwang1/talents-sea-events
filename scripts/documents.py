@@ -23,6 +23,11 @@ def dates(text):
     iso_range = re.search(r"(20\d{2}-\d{2}-\d{2})(?:" + SEPARATOR + r"(20\d{2}-\d{2}-\d{2}))?", text)
     if iso_range:
         return date.fromisoformat(iso_range[1]), date.fromisoformat(iso_range[2]) if iso_range[2] else None
+    cross_month = re.search(r"(\d{1,2})\s+" + MONTH + SEPARATOR + r"(\d{1,2})\s+" + MONTH + r"\s*[,]?\s*(20\d{2})", text)
+    if cross_month:
+        first, earlier, last, later, year = cross_month.groups()
+        start_year = int(year) - (MONTHS[earlier] > MONTHS[later])
+        return date(start_year, MONTHS[earlier], int(first)), date(int(year), MONTHS[later], int(last))
     by_day = re.search(r"(\d{1,2})(?:" + SEPARATOR + r"(\d{1,2}))?\s+" + MONTH + r"\s*[,]?\s*(20\d{2})", text)
     if by_day:
         first, last, month, year = by_day.groups()
@@ -34,6 +39,20 @@ def dates(text):
     start = date(int(year), MONTHS[month], int(first))
     end = date(int(year), MONTHS[month], int(last)) if last else None
     return start, end
+
+
+def ocr_image(content):
+    if len(content) > 4_000_000:
+        raise ValueError("الصورة تتجاوز حد الفحص")
+    try:
+        result = subprocess.run(["tesseract", "stdin", "stdout", "-l", "ara+eng"], input=content,
+                                capture_output=True, timeout=12, check=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("تعذّر استخراج نص الإعلان المصوّر") from error
+    text = result.stdout.decode("utf-8", "replace").strip()
+    if not text:
+        raise ValueError("تعذّر استخراج نص الإعلان المصوّر")
+    return text
 
 
 def pdf_text(content):

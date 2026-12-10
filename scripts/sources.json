@@ -97,7 +97,10 @@
   {
     "name": "غرفة جدة",
     "url": "https://www.jcci.org.sa/",
-    "format": "official"
+    "format": "official",
+    "calendars": [
+      "/المعارض-والفعاليات"
+    ]
   },
   {
     "name": "غرفة الشرقية",
@@ -467,6 +470,16 @@
     "scopeRegion": "حائل",
     "calendars": [
       "/Conference/ITCSS"
+    ]
+  },
+  {
+    "name": "جامعة الأمير مقرن – أسبوع المهنة",
+    "url": "https://upm.edu.sa/ar/careerfair2026",
+    "key": "upm-career-week-2027",
+    "scopeRegion": "المدينة المنورة",
+    "searchAccounts": [
+      "https://www.linkedin.com/school/university-of-prince-mugrin/",
+      "https://x.com/upmmadinah"
     ]
   }
 ]

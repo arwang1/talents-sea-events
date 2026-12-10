@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T11:57:37+00:00",
+  "updatedAt": "2026-12-10T16:50:21+00:00",
   "events": [
     {
       "id": "5e9750bbb33977e9",
@@ -19,7 +19,7 @@
       "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
       "summary": "King Abdulaziz University launches the Comprehensive Career Guidance Program to enhance students’ and graduates’ career readiness through specialized pathways, workshops, career planning, training, employment, and professional skills development.",
       "summarySource": "https://www.kau.edu.sa/en/announcement/launch-of-the-comprehensive-career-guidance-program",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -40,7 +40,29 @@
       "value": "التعرّف إلى احتياجات فرق الموارد البشرية وتقييم الفرص المهنية والتجارية.",
       "summary": "King Abdulaziz University, in collaboration with the Ministry of Communications and Information Technology and Microsoft, announces the launch of a program to equip Saudi university students with the AI skills needed in the job market, designed for non-specialists.",
       "summarySource": "https://www.kau.edu.sa/en/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
+      "stale": false
+    },
+    {
+      "id": "ceef22c2ba8e56e6",
+      "name": "أسبوع المهنة 2027 – جامعة الأمير مقرن",
+      "start": "2027-01-31",
+      "end": "2027-02-02",
+      "region": "المدينة المنورة",
+      "city": "المدينة المنورة",
+      "governorate": null,
+      "venue": "جامعة الأمير مقرن بن عبدالعزيز – مقر شطر البنين",
+      "sourceUrl": "https://upm.edu.sa/ar/careerfair2026",
+      "source": "جامعة الأمير مقرن – أسبوع المهنة",
+      "category": "التوظيف والمسار المهني",
+      "priority": "عالية",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "لم يبدأ",
+      "registrationUrl": null,
+      "value": "عرض خدمات التوظيف وبناء علاقات مع الباحثين عن عمل وأصحاب العمل.",
+      "summary": "يأتي أسبوع المهنة في نسخته الثانية بجامعة الأمير مقرن بن عبدالعزيز كإحدى المبادرات الهادفة إلى تعزيز الربط بين مخرجات التعليم واحتياجات سوق العمل، من خلال منصة مهنية تجمع الطلبة والخريجين بالجهات الحكومية والخاصة وجهات التوظيف والتدريب. ويسعى الحدث إلى دعم جاهزية الطلبة…",
+      "summarySource": "https://upm.edu.sa/ar/careerfair2026",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -61,7 +83,7 @@
       "value": "تقييم تطبيقات الذكاء الاصطناعي ذات الصلة بالتوظيف وتحليل المهارات.",
       "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة AI & Data؛ الجمهور المستهدف بحسب التقويم Manager+",
       "summarySource": "https://www.idc.com/mea/events/",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -83,8 +105,8 @@
       "summary": "ملتقى للذكاء الاصطناعي يُقام بالتزامن مع LEAP ويجمع الباحثين وعلماء البيانات والشركات الناشئة ومزوّدي التقنية لعرض تطبيقات الذكاء الاصطناعي.",
       "summarySource": "https://deepfest.com/",
       "value": "تقييم حلول فرز المرشحين وتحليل المهارات، ولقاء مزوّدي الذكاء الاصطناعي لبحث إمكانات التكامل.",
-      "verifiedAt": "2026-12-10T11:55:09+00:00",
-      "stale": true
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
+      "stale": false
     },
     {
       "id": "a76f47a688f22080",
@@ -105,7 +127,7 @@
       "summary": "مؤتمر ومعرض للتقنية يجمع الشركات التقنية والناشئة والمستثمرين ومطوّري الحلول، ويعرض تطبيقات التقنيات الناشئة عبر الجلسات والمعرض.",
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -126,7 +148,7 @@
       "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
       "summary": "ضمن تقويم IDC الرسمي، المحاور المنشورة CIO Leadership, DX, AI, Cybersecurity, Cloud؛ الجمهور المستهدف بحسب التقويم C, C-1, C-2",
       "summarySource": "https://www.idc.com/mea/events/",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -148,7 +170,7 @@
       "summary": "الدورة العاشرة من مبادرة مستقبل الاستثمار. تجمع مستثمرين وصنّاع قرار وروّاد أعمال لمناقشة الاستثمار والابتكار وفرص التعاون.",
       "summarySource": "https://fii-institute.org/press/fii-institute-announces-new-dates-for-fii10-october-25-28-2027/",
       "value": "استكشاف شراكات مع شركات النمو ومحافظ المستثمرين التي قد تحتاج إلى استقطاب المواهب أو خدمات التوظيف.",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -170,7 +192,7 @@
       "value": "استكشاف حلول رقمنة إجراءات التوظيف وفرص التكامل.",
       "summary": "أعلنت جامعة القصيم استضافة مؤتمر IEEE MECOM في تقويمها الرسمي، وتتولى وكالة الجامعة للدراسات العليا والبحث العلمي تنسيق الاستضافة وفق صفحة الحدث.",
       "summarySource": "https://www.qu.edu.sa/events/%D8%A7%D8%B3%D8%AA%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D8%A4%D8%AA%D9%85%D8%B1-ieee-mecom-2027/",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     },
     {
@@ -192,7 +214,7 @@
       "summary": "معرض ومؤتمر للتجارة الرقمية يجمع شركات التجارة الإلكترونية والتجزئة ومزوّدي الحلول التقنية لمناقشة مستقبل التجارة وعرض التقنيات المرتبطة بها.",
       "summarySource": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
       "value": "التعرّف إلى شركات التجارة الرقمية المتوسعة واستكشاف احتياجاتها في توظيف الكفاءات التقنية والتجارية.",
-      "verifiedAt": "2026-12-10T11:57:37+00:00",
+      "verifiedAt": "2026-12-10T16:50:21+00:00",
       "stale": false
     }
   ],

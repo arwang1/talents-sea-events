@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T17:40:30+00:00",
+  "updatedAt": "2026-12-10T17:43:26+00:00",
   "events": [
     {
       "id": "bfcc9b95b5ba0ab7",
@@ -28,7 +28,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unannounced"
       },
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
     {
@@ -59,7 +59,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
     {
@@ -89,7 +89,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
     {
@@ -122,7 +122,7 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:40:30+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:43:26+00:00",
       "verifiedAt": "2026-12-10T17:13:34+00:00",
       "stale": true
     },
@@ -158,9 +158,9 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:40:30+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:43:26+00:00",
       "verifiedAt": "2026-12-10T17:40:30+00:00",
-      "stale": false
+      "stale": true
     },
     {
       "id": "8a71a81b5b06a6f9",
@@ -189,7 +189,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
     {
@@ -221,7 +221,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
     {
@@ -253,7 +253,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unverified"
       },
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     },
     {
@@ -290,8 +290,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "registrationVerifiedAt": "2026-12-10T17:40:30+00:00",
-      "verifiedAt": "2026-12-10T17:40:30+00:00",
+      "registrationVerifiedAt": "2026-12-10T17:43:26+00:00",
+      "verifiedAt": "2026-12-10T17:43:26+00:00",
       "stale": false
     }
   ],

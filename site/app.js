@@ -66,11 +66,12 @@ function matchesIndicator(event, view, day) {
 function verificationLabel(event, field) {
   const status = event.fieldStatus?.[field];
   if (status === "notApplicable") return "لا ينطبق (عن بُعد)";
-  return status === "unannounced" ? "لم يُعلن عنه" : "تعذّر التحقق";
+  if (status === "unannounced") return "لم يُعلن عنه";
+  return status === "unreachable" ? "تعذّر الوصول للمصدر" : "لم يُوثّق بعد";
 }
 
 function registrationLabel(event) {
-  if (event.registrationStale || event.fieldStatus?.registrationStatus === "unverified") return "تعذّر التحقق";
+  if (event.registrationStale || ["unverified", "unreachable"].includes(event.fieldStatus?.registrationStatus)) return "تعذّر التحقق";
   return event.registrationStatus === "لم يبدأ" ? "التسجيل قريباً" : event.registrationStatus;
 }
 
@@ -81,34 +82,61 @@ function eventLifecycle(event) {
   return event.eventStatus === "أُعيدت جدولتها" ? event.eventStatus : "قادمة";
 }
 
+function eventCell(label, value, className = "") {
+  const cell = element("td", value, className);
+  cell.setAttribute("role", "cell");
+  cell.dataset.label = label;
+  return cell;
+}
+
 function row(event) {
   const tr = element("tr");
-  const title = element("td");
-  title.append(element("strong", event.name));
+  tr.setAttribute("role", "row");
+  const title = eventCell("الفعالية", "", "event-name");
+  title.append(element("strong", event.name), element("small", event.category));
   if (event.stale) title.append(element("small", "آخر تحقق " + timeFormat.format(new Date(event.verifiedAt))));
-  const summary = element("td", event.summary || "نبذة موثقة غير متاحة", "event-summary");
-  if (event.summary && event.summarySource) summary.append(link("مصدر النبذة ↗", event.summarySource));
-  const category = element("td", event.category);
-  const start = element("td", dateLabel(event.start), "date");
-  const end = element("td", event.end ? dateLabel(event.end) : verificationLabel(event, "end"), "date");
-  const region = element("td", event.region || verificationLabel(event, "region"));
-  const city = element("td", event.city || verificationLabel(event, "city"));
-  const venue = element("td", event.venue || verificationLabel(event, "venue"));
-  const registration = element("td");
-  registration.append(pill(registrationLabel(event), registrationLabel(event) === "مفتوح" ? "good" : ""));
-  const registerLink = element("td");
-  registerLink.append(event.registrationUrl ? link("صفحة التسجيل ↗", event.registrationUrl) : element("span", verificationLabel(event, "registrationUrl")));
-  const source = element("td");
-  source.append(event.sourceUrl ? link(event.source + " ↗", event.sourceUrl) : element("span", event.source));
-  for (const url of [...new Set(Object.values(event.fieldSources || {}))]) {
-    if (url !== event.sourceUrl) source.append(link("مرجع إضافي ↗", url));
+
+  const summary = eventCell("نبذة عن الفعالية", "", "brief-cell");
+  const details = element("details", "", "event-brief");
+  const toggle = element("summary");
+  toggle.append(element("span", event.summary || "نبذة موثقة غير متاحة", "brief-preview"),
+    element("span", "التفاصيل", "brief-toggle"));
+  details.append(toggle, element("p", event.summary));
+  if (event.value) {
+    const value = element("p", "", "brief-value");
+    value.append(element("strong", "أهميتها لتالنت سي"), " — " + event.value);
+    details.append(value);
   }
-  const priority = element("td");
-  priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
-  const value = element("td", event.value || "لم تُقيّم بعد", "event-value");
-  const eventStatus = element("td");
+  if (event.summarySource && event.summarySource !== event.sourceUrl) details.append(link("مصدر النبذة ↗", event.summarySource));
+  summary.append(details);
+
+  const dates = eventCell("التاريخ", dateLabel(event.start), "event-dates");
+  if (event.end !== event.start) dates.append(element("small",
+    event.end ? "إلى " + dateLabel(event.end) : "النهاية: " + verificationLabel(event, "end")));
+  const location = eventCell("المنطقة والمدينة", event.region || event.city || verificationLabel(event, "region"));
+  if (event.region && event.city && event.region !== event.city) location.append(element("small", event.city));
+  if (event.region && !event.city) location.append(element("small", "المدينة: " + verificationLabel(event, "city")));
+  if (event.city && !event.region) location.append(element("small", "المنطقة: " + verificationLabel(event, "region")));
+  const venue = eventCell("المقر", event.venue || verificationLabel(event, "venue"));
+  const registration = eventCell("التسجيل");
+  const reg = registrationLabel(event);
+  const regDisplay = reg === "تعذّر التحقق" ? verificationLabel(event, "registrationStatus") : reg;
+  registration.append(pill(regDisplay, reg === "مفتوح" ? "good" : ""));
+  const eventStatus = eventCell("حالة الفعالية");
   eventStatus.append(pill(eventLifecycle(event), ["ملغاة", "مؤجلة"].includes(event.eventStatus) ? "warn" : ""));
-  tr.append(title, summary, category, start, end, region, city, venue, registration, eventStatus, registerLink, source, priority, value);
+  const links = eventCell("الروابط", "", "event-links");
+  if (event.registrationUrl) links.append(link("التسجيل ↗", event.registrationUrl));
+  links.append(event.sourceUrl ? link("المصدر الرسمي ↗", event.sourceUrl) : element("span", event.source));
+  const references = [...new Set(Object.values(event.fieldSources || {}))]
+    .filter(url => url && url !== event.sourceUrl && url !== event.registrationUrl && url !== event.summarySource);
+  if (references.length) {
+    const more = element("details", "", "event-references");
+    more.append(element("summary", "مراجع إضافية"), ...references.map((url, index) => link("مرجع " + number.format(index + 1) + " ↗", url)));
+    links.append(more);
+  }
+  const priority = eventCell("الأولوية");
+  priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
+  tr.append(title, summary, dates, location, venue, registration, eventStatus, links, priority);
   return tr;
 }
 

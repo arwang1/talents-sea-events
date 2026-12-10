@@ -55,7 +55,7 @@ def finalize_quality(event, previous, geography):
             status.setdefault(field, "unverified")
     if event.get("registrationStatus") == UNKNOWN:
         status.setdefault("registrationStatus", "unannounced" if event.get("manual") else "unverified")
-    else:
+    elif not event.get("registrationStale"):
         status["registrationStatus"] = "confirmed"
     event.pop("governorate", None)
     return event

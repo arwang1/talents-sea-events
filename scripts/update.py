@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 from discovery import EVENT_PATH, discover, host, page_key, rank_indexed, relevant_page, render, search_web, official_accounts
 from editorial import enrich
+from eligibility import COMPANY_ACCESS, exclusion, participation_mode
 from documents import announcement, calendar_events, dates, ocr_image, pdf_text
 from registration import UNKNOWN, normalized_status, read_status
 from manual_events import load_manual
@@ -385,7 +386,8 @@ def extract(page, source, known):
             continue
         region, city = geography(city_value, address.get("addressRegion"), str(venue or "") + " " + page.meta.get("description", ""))
         if not source.get("key") and not country and not region:
-            continue
+            if not re.search(r"\bSaudi Arabia\b|المملكة العربية السعودية", str(item.get("description", "")), re.I):
+                continue
         start, end = day(item.get("startDate")), day(item.get("endDate"))
         if source.get("format") == "visible-title":
             visible = re.search(r"(\d{1,2})\s*[-–—]\s*(\d{1,2})\s+(" + "|".join(MONTHS) + r")\s+(20\d{2})", page.title, re.I)
@@ -408,13 +410,16 @@ def extract(page, source, known):
         if source.get("format") == "visible-title":
             ticket = next((link for link, label in page.links if re.search(r"explore tickets", label, re.I)), None)
         reg_url, reg_status = registration(page, [x for x in offers if isinstance(x, dict)], ticket)
+        description = item.get("description") if not source.get("format") == "fii-announcement" else None
         records.append(enrich({"id":identifier, "name":title, "start":start, "end":end,
                         "region":region, "city":city, "governorate":governorate if isinstance(governorate, str) else None, "venue":venue,
                         "sourceUrl":page.url, "source":source["name"], "category":topic,
                         "priority":source.get("priority", "عالية" if topic in list(TOPICS)[:5] else "متوسطة"),
                         "participation":source.get("participation", "حضور ولقاءات مهنية"),
-                        "eventStatus":status, "registrationStatus":reg_status, "registrationUrl":reg_url},
-                              source.get("key"), item.get("description") if not source.get("format") == "fii-announcement" else None))
+                        "eventStatus":status, "registrationStatus":reg_status, "registrationUrl":reg_url,
+                        "attendanceMode":participation_mode(item, location, title, description),
+                        "companyAccess":bool(COMPANY_ACCESS.search(str(description or "")))},
+                              source.get("key"), description))
     return records
 
 
@@ -748,9 +753,24 @@ def scan(source, known, trusted_hosts):
                 pages.append(alternative)
                 alternatives.append(alternative.url)
                 records.extend(extract(alternative, source, known))
-                if relevant_page(alternative, has_event_schema(alternative)):
+                if relevant_page(alternative, has_event_schema(alternative)) or structured_calendar(alternative):
                     content_pages += 1
-            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                if not content_pages and not records:
+                    fallback = {**source, "url":alternative.url, "calendars":[]}
+                    extra_pages, errors, count = discover(fallback, alternative, read_bytes, load_page, category)
+                    discovered += count
+                    for link, error in errors:
+                        note(link, error)
+                    for detail in extra_pages:
+                        if page_key(detail.url) in {page_key(seen.url) for seen in pages}:
+                            continue
+                        pages.append(detail)
+                        records.extend(extract(detail, source, known))
+                        if relevant_page(detail, has_event_schema(detail)) or structured_calendar(detail):
+                            content_pages += 1
+                if content_pages or records:
+                    break
+            except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as error:
                 note(endpoint, error)
     processed = processed or bool(content_pages or records)
     if connected and not processed:
@@ -776,24 +796,7 @@ def review_event_details(event, previous):
     identifier, primary_url = event["id"], event["sourceUrl"]
     supplementary = DETAIL_ROUTES.get(identifier, ())
     audit = REVIEWS.get(identifier, {})
-    if audit.get("poster") and audit.get("start") == event["start"]:
-        event["venue"] = "عن بُعد"
-        event.setdefault("fieldStatus", {}).update(region="notApplicable", city="notApplicable")
-        event.setdefault("fieldSources", {}).update(venue=audit["poster"], registrationUrl=audit["poster"])
-        event["registrationUrl"] = audit["registration"]
-        try:
-            form = load_page(audit["registration"])
-            if host(form.url) == "docs.google.com" and "تمكين طلاب وطالبات الجامعات السعودية" in form.title:
-                _, status = read_status(form, [], TODAY.isoformat(), day, safe_url)
-                if status == UNKNOWN and re.search(r'<form[^>]*action="[^"]+/formResponse"[^>]*method="POST"', form.body, re.I):
-                    status = "مفتوح"
-                if status != UNKNOWN:
-                    event["registrationStatus"] = status
-                    event["registrationVerifiedAt"] = STAMP
-                    event.pop("registrationStale", None)
-                    event["fieldSources"]["registrationStatus"] = form.url
-        except (OSError, ValueError, subprocess.SubprocessError):
-            event["registrationStale"] = True
+    if exclusion(event, audit):
         return event
     if not supplementary and all(event.get(field) for field in ("end", "region", "city", "venue")) and event["registrationStatus"] != UNKNOWN:
         return event
@@ -802,20 +805,21 @@ def review_event_details(event, previous):
     routes = [*supplementary]
     if event.get("registrationUrl"):
         routes.append(event["registrationUrl"])
-    if not supplementary and not event.get("registrationUrl"):
+    if not supplementary:
         try:
             primary = load_page(primary_url)
             routes.extend(link for link, label in primary.links
-                          if host(link) == host(primary.url) and RELATED_LABEL.fullmatch(label)
+                          if host(link) == host(primary.url) and (RELATED_LABEL.fullmatch(label) or category(label))
                           and page_key(primary.url) != page_key(link))
         except (OSError, ValueError, subprocess.SubprocessError):
             pass
-    for route in list(dict.fromkeys(routes))[:3]:
+    for route in list(dict.fromkeys(routes))[:5]:
         try:
             page = load_page(route)
         except (OSError, ValueError, subprocess.SubprocessError):
             if route == event.get("registrationUrl") and event["registrationStatus"] == UNKNOWN:
                 event["registrationStale"] = True
+                field_status["registrationStatus"] = "unreachable"
             continue
         if host(page.url) != host(route):
             continue
@@ -873,15 +877,26 @@ def review_event_details(event, previous):
                 field_sources["venue"] = page.url
         if page_key(route) == page_key(event.get("registrationUrl") or ""):
             _, status = read_status(page, [], TODAY.isoformat(), day, safe_url, page.url)
+            if field_status.get("registrationStatus") == "unreachable":
+                field_status["registrationStatus"] = "unverified"
+                event.pop("registrationStale", None)
             if status != UNKNOWN:
                 event["registrationStatus"] = status
                 event.pop("registrationStale", None)
                 field_sources["registrationStatus"] = page.url
                 event["registrationVerifiedAt"] = STAMP
-        if event.get("venue") is None and any(re.search(r"^(?:venue|المقر)\s*[:：]\s*(?:TBA|to be announced|يُعلن لاحقاً)$", text, re.I) for text in page.visible_text):
-            field_status["venue"] = "unannounced"
-            field_sources["venue"] = page.url
-    if previous and previous["start"] == event["start"] and previous.get("sourceUrl") == event.get("sourceUrl"):
+        announcements = {
+            "venue": r"venue|المقر",
+            "city": r"city|المدينة",
+            "end": r"end date|تاريخ النهاية",
+            "registrationUrl": r"registration link|رابط التسجيل",
+        }
+        for field, label in announcements.items():
+            pattern = rf"^(?:{label})\s*[:：]\s*(?:TBA|to be announced|يُعلن لاحقاً|سيُعلن لاحقًا)[.!]?$"
+            if not event.get(field) and any(re.search(pattern, text, re.I) for text in page.visible_text):
+                field_status[field] = "unannounced"
+                field_sources[field] = page.url
+    if previous and previous["start"] == event["start"] and host(previous.get("sourceUrl") or "") == host(primary_url):
         for field in ("region", "city", "venue", "end", "registrationUrl"):
             if not event.get(field) and previous.get(field) and previous.get("fieldSources", {}).get(field):
                 event[field] = previous[field]
@@ -1096,6 +1111,12 @@ def main():
             latest[event["id"]] = event
     with ThreadPoolExecutor(max_workers=6) as reviewers:
         list(reviewers.map(lambda event: review_event_details(event, known.get(event["id"])), latest.values()))
+    excluded = {}
+    for identifier, event in list(latest.items()):
+        reason = exclusion(event, REVIEWS.get(identifier))
+        if reason:
+            excluded[identifier] = (event, reason)
+            del latest[identifier]
     for identifier, event in latest.items():
         finalize_quality(event, known.get(identifier), geography)
         previous = known.get(identifier)
@@ -1105,9 +1126,15 @@ def main():
             history.insert(0, {"id":identifier, "name":event["name"], "at":STAMP, "type":"updated" if previous else "new", "fields":updates})
         event["verifiedAt"] = STAMP
     for identifier, event in known.items():
-        if not event.get("manual") and identifier not in latest and not any(equivalent(event, saved) for saved in manual) and ((event.get("end") or event["start"]) >= TODAY.isoformat()
+        if (not event.get("manual") and identifier not in latest and identifier not in excluded
+                and not exclusion(event, REVIEWS.get(identifier))
+                and not any(equivalent(event, saved) for saved in manual)) and ((event.get("end") or event["start"]) >= TODAY.isoformat()
                                       or event["eventStatus"] in {"ملغاة", "مؤجلة"} and event["verifiedAt"][:10] >= (TODAY - timedelta(days=30)).isoformat()):
             latest[identifier] = event
+    for identifier, (event, reason) in excluded.items():
+        if identifier in known:
+            history.insert(0, {"id":identifier, "name":event["name"], "at":STAMP, "type":"updated",
+                               "fields":[{"field":"أهلية الإدراج", "before":"مدرجة", "after":reason}]})
     carried = [event for event in latest.values() if event.get("verifiedAt") != STAMP]
     with ThreadPoolExecutor(max_workers=4) as reviewers:
         list(reviewers.map(lambda event: review_event_details(event, None), carried))
@@ -1121,6 +1148,12 @@ def main():
         event["stale"] = event["verifiedAt"] != STAMP
         if event["stale"] and event.get("registrationVerifiedAt") != STAMP:
             event["registrationStale"] = True
+            source_host = host(event.get("sourceUrl") or "")
+            if source_host and any(host(report["url"]) == source_host and not report["connected"] for report in reports):
+                for field in ("city", "region", "venue", "end", "registrationUrl"):
+                    if not event.get(field) and event.setdefault("fieldStatus", {}).get(field) != "unannounced":
+                        event["fieldStatus"][field] = "unreachable"
+                event["fieldStatus"]["registrationStatus"] = "unreachable"
         finalize_quality(event, known.get(event["id"]), geography)
     result = {"updatedAt":STAMP, "events":sorted(latest.values(), key=lambda x: (x["start"], x["name"])),
               "changes":history[:120], "sources":reports, "discoveredSources":active,

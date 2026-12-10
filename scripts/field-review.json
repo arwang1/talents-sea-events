@@ -2,14 +2,16 @@
   "5e9750bbb33977e9": {
     "source": "https://www.kau.edu.sa/ar/announcement/launch-of-the-comprehensive-career-guidance-program",
     "start": "2026-09-06",
-    "summary": "برنامج الإرشاد المهني الشامل من جامعة الملك عبدالعزيز بالتعاون مع صندوق تنمية الموارد البشرية. يقدم للطلاب والخريجين مسارات وورش عمل لاستكشاف المهن والاستعداد للتدريب والتوظيف."
+    "summary": "برنامج الإرشاد المهني الشامل من جامعة الملك عبدالعزيز بالتعاون مع صندوق تنمية الموارد البشرية. يقدم للطلاب والخريجين مسارات وورش عمل لاستكشاف المهن والاستعداد للتدريب والتوظيف.",
+    "exclude": "إرشاد مهني للطلاب والخريجين دون مشاركة مؤسسية موثقة"
   },
   "cb40d5fdaebe9f49": {
     "source": "https://www.kau.edu.sa/ar/announcement/develop-your-ai-skills-and-get-ready-for-the-future-of-work",
     "start": "2026-12-14",
     "summary": "برنامج تدريبي عن بُعد لطلاب وطالبات الجامعات السعودية من غير المتخصصين، لتطوير مهارات الذكاء الاصطناعي والأتمتة وتحليل البيانات بالتعاون مع وزارة الاتصالات وتقنية المعلومات ومايكروسوفت.",
     "poster": "https://www.kau.edu.sa/web/static?path=uploads/2026/11/mediacenter/announcements/169805f16e7440a8830227cf0487769e.png",
-    "registration": "https://kau.edu.sa/u/IGsE7"
+    "registration": "https://kau.edu.sa/u/IGsE7",
+    "exclude": "برنامج تدريبي عن بُعد للطلاب"
   },
   "323a50caed979ba4": {
     "source": "https://www.idc.com/mea/events/",
@@ -25,5 +27,10 @@
     "source": "https://upm.edu.sa/ar/careerfair2026",
     "start": "2027-01-31",
     "summary": "أسبوع مهني يربط طلاب وخريجي الجامعات بجهات التوظيف والتدريب، ويعرّفهم بفرص سوق العمل ومتطلباته."
+  },
+  "134bd5a506d01dcc": {
+    "start": "2027-11-01",
+    "source": "https://www.qu.edu.sa/en/events/hosting-ieee-mecom-2027-conference/",
+    "summary": "مؤتمر تقني أعلنت جامعة القصيم استضافته. يرتبط عمل تالنت سي بالوصول المحتمل للباحثين والمواهب التقنية، وتظل تفاصيل الحضور والمقر بانتظار التحقق."
   }
 }

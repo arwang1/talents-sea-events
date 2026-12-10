@@ -166,7 +166,8 @@
     "searchRegion": "Asir Abha",
     "alternatives": [
       "https://events.kku.edu.sa/ar",
-      "https://www.kku.edu.sa/en"
+      "https://www.kku.edu.sa/en",
+      "https://events.kku.edu.sa/ar/all-events"
     ],
     "calendars": [
       "/ar/events",
@@ -223,7 +224,8 @@
       "/media-center/advertisements"
     ],
     "alternatives": [
-      "https://jazancci.org.sa/media-center/events"
+      "https://jazancci.org.sa/media-center/events",
+      "https://events.jazancci.org.sa/ar/events"
     ]
   },
   {

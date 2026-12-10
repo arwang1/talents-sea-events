@@ -42,10 +42,10 @@
           <button type="reset">مسح الفلاتر</button>
         </form>
         <div id="active-view" class="active-view" hidden><span id="active-view-label"></span><button type="button" id="clear-view">إلغاء الفلتر</button></div>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="جدول الفعاليات، قابل للتمرير أفقياً">
-          <table>
-            <thead><tr><th scope="col">الفعالية</th><th scope="col" class="event-summary">نبذة عن الفعالية</th><th scope="col">التصنيف</th><th scope="col">البداية</th><th scope="col">النهاية</th><th scope="col">المنطقة</th><th scope="col">المدينة</th><th scope="col">المقر</th><th scope="col">حالة التسجيل</th><th scope="col">حالة إقامة الفعالية</th><th scope="col">رابط التسجيل</th><th scope="col">المصدر الرسمي</th><th scope="col">الأولوية</th><th scope="col" class="event-value">أهمية الفعالية لتالنت سي</th></tr></thead>
-            <tbody id="rows"></tbody>
+        <div class="table-wrap">
+          <table class="events-table" aria-label="دليل الفعاليات" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col">الفعالية</th><th scope="col">نبذة عن الفعالية</th><th scope="col">التاريخ</th><th scope="col">المنطقة والمدينة</th><th scope="col">المقر</th><th scope="col">التسجيل</th><th scope="col">حالة الفعالية</th><th scope="col">الروابط</th><th scope="col">الأولوية</th></tr></thead>
+            <tbody id="rows" role="rowgroup"></tbody>
           </table>
         </div>
         <p id="empty" class="empty" aria-live="polite">جارٍ تحميل الفعاليات…</p>

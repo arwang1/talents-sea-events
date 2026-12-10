@@ -221,8 +221,8 @@ def daily_queries(regions, today, towns=None):
         topics = QUERY_TOPICS[(today.toordinal() + offset) % len(QUERY_TOPICS)]
         places = [town for town in (towns or {}).get(region, {}) if town != region]
         local = places[(today.toordinal() + offset) % len(places)] if places else None
-        for language, place, topic, extra in (("ar", region, topics[0], "السعودية فعالية"),
-                                              ("en", english, topics[1], "Saudi Arabia upcoming event")):
+        for language, place, topic, extra in (("ar", region, topics[0], "السعودية (ملتقى OR معرض OR مؤتمر OR يوم مهني)"),
+                                              ("en", english, topics[1], "Saudi Arabia (forum OR exhibition OR conference OR career fair)")):
             if local:
                 aliases = towns[region][local]
                 local_term = aliases[0] if language == "en" and aliases else local

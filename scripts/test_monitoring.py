@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 import update
 from discovery import account_match, daily_queries, discover, rank_indexed, relevant_page, search_web
 from editorial import enrich
+from eligibility import exclusion, participation_mode
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
 from manual_events import load_manual
@@ -43,6 +44,24 @@ class MonitoringTests(unittest.TestCase):
         cancelled = update.extract(fixture(state="EventCancelled"), source, {event["id"]:event})[0]
         self.assertEqual(cancelled["eventStatus"], "ملغاة")
         self.assertFalse(update.extract(update.Page("<h1>Future AI Summit</h1>", fixture().url), source, {}))
+
+    def test_eligibility_preserves_employer_events_and_hybrid_attendance(self):
+        event = {"name":"أسبوع المهنة", "start":"2027-01-01", "registrationStatus":"مغلق"}
+        self.assertIsNone(exclusion(event))
+        self.assertTrue(exclusion({**event, "attendanceMode":"online"}))
+        self.assertTrue(exclusion({**event, "eventStatus":"نُقلت إلى الإنترنت"}))
+        self.assertIsNone(exclusion({**event, "attendanceMode":"hybrid"}))
+        self.assertTrue(exclusion({**event, "name":"برنامج تدريبي للطلاب"}))
+        employer_event = {**event, "name":"برنامج التوظيف", "summary":"يتيح تسجيل الشركات وعرض الفرص."}
+        self.assertIsNone(exclusion(employer_event))
+
+        venue = {"@type":"Place", "name":"Hall", "address":{"addressLocality":"Riyadh"}}
+        virtual = {"@type":"VirtualLocation", "url":"https://example.gov.sa"}
+        self.assertEqual(participation_mode({"location":[venue, virtual]}, venue, "Summit", ""), "hybrid")
+        self.assertEqual(participation_mode({"location":virtual}, virtual, "Summit", ""), "online")
+        self.assertEqual(participation_mode({"eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode"},
+                                           venue, "Summit", ""), "online")
+        self.assertIsNone(participation_mode({}, {}, "Career Fair", ""))
 
     def test_duplicates(self):
         event = update.extract(fixture(), {"name":"test"}, {})[0]

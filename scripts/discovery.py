@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from urllib.error import HTTPError
@@ -66,11 +67,11 @@ def relevant_page(page, event_schema):
     heading = page.heading + " " + page.title
     if not EVENT_HEADING.search(heading) or not EVENT_PATH.search(path):
         return False
-    detail = re.compile(r"/(?:events?|calendar|exhibitions?)/[^/?#]+|eventdetails\.aspx|(?:/|[?&])eventId=", re.I)
+    detail = re.compile(r"/(?:events?|activities|calendar|exhibitions?|announcements?)/[^/?#]+|eventdetails\.aspx|(?:/|[?&])eventId=", re.I)
     has_details = any(host(link) == host(page.url) and page_key(link) != page_key(page.url) and detail.search(unquote(link))
-                      for link, _ in page.links)
-    has_calendar = bool(re.search(r'(?:class|id)=["\'][^"\']*(?:event-card|event-list|events-list|calendar-events|fullcalendar)', page.body, re.I))
-    return has_details or has_calendar
+                      and len(label.split()) >= 2 and not NAVIGATION.fullmatch(label)
+                      for link, label in page.links)
+    return has_details
 
 
 def discover(source, first, read_bytes, load_page, classify):
@@ -170,7 +171,7 @@ def discover(source, first, read_bytes, load_page, classify):
     visited = {page_key(first.url)}
     for depth in range(2):
         chosen = [(key, url) for key, (_, url) in sorted(found.items(), key=lambda item: item[1], reverse=True)
-                  if key not in visited][: (5 if depth == 0 else 3)]
+                  if key not in visited][: (7 if depth == 0 else 6)]
         if not chosen:
             break
         with ThreadPoolExecutor(max_workers=3) as workers:
@@ -226,7 +227,8 @@ def daily_queries(regions, today, towns=None):
                 aliases = towns[region][local]
                 local_term = aliases[0] if language == "en" and aliases else local
                 place = f'("{place}" OR "{local_term}")'
-            yield region, language, f"{place} {topic} {extra} ({today.year} OR {today.year + 1})"
+            career = '("يوم المهنة" OR "ملتقى التوظيف" OR "معرض التوظيف")' if language == "ar" else '("career fair" OR "hiring event" OR "university career day")'
+            yield region, language, f"{place} ({career} OR {topic}) {extra} ({today.year} OR {today.year + 1})"
 
 
 def account_match(url, account):
@@ -291,8 +293,8 @@ def search_web(regions, api_read, today=None, accounts=(), towns=None):
                         "failedQueries":failed, "matchedAccountResults":len(posts), "errors":failures}
 
 
-def rank_indexed(candidates, classify, approved, directory_hosts, limit=48):
-    """Classify transient links, then rotate across the regions before filling the verification budget."""
+def rank_indexed(candidates, classify, approved, directory_hosts, limit=None):
+    """Order the complete eligible set by region and evidence hints."""
     audit = {"eligible":0, "unapproved":0, "directory":0, "deferred":0}
     groups = {}
     for entry in candidates.values():
@@ -308,20 +310,13 @@ def rank_indexed(candidates, classify, approved, directory_hosts, limit=48):
         text = unquote(urlsplit(url).path).replace("-", " ")
         rank = 4 * bool(classify(text)) + 3 * bool(EVENT_PATH.search(text)) + bool(urlsplit(url).path.strip("/"))
         groups.setdefault(entry.get("region"), []).append((rank, url))
-    for group in groups.values():
-        group.sort(key=lambda item: (-item[0], item[1]))
-    selection, per_host = [], {}
-    while any(groups.values()) and len(selection) < limit:
-        for group in groups.values():
-            while group:
-                _, url = group.pop(0)
-                domain = host(url)
-                if per_host.get(domain, 0) >= 5:
-                    continue
-                per_host[domain] = per_host.get(domain, 0) + 1
-                selection.append(url)
-                break
-            if len(selection) >= limit:
-                break
+    queues = [deque(sorted(group, key=lambda item: (-item[0], item[1]))) for group in groups.values()]
+    selection = []
+    while any(queues):
+        for queue in queues:
+            if queue:
+                selection.append(queue.popleft()[1])
+    if limit is not None:
+        selection = selection[:limit]
     audit["deferred"] = audit["eligible"] - len(selection)
     return selection, audit

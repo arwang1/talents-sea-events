@@ -1,5 +1,7 @@
 import re
 import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from datetime import date, timedelta
 
 MONTH_NAMES = (
@@ -40,8 +42,23 @@ def pdf_text(content):
     result = subprocess.run(["pdftotext", "-f", "1", "-l", "12", "-layout", "-", "-"],
                             input=content, capture_output=True, timeout=15, check=True)
     text = result.stdout.decode("utf-8", "replace").strip()
+    if text:
+        return text
+    try:
+        with TemporaryDirectory() as folder:
+            prefix = str(Path(folder) / "page")
+            subprocess.run(["pdftoppm", "-f", "1", "-l", "2", "-r", "150", "-png", "-", prefix],
+                           input=content, capture_output=True, timeout=15, check=True)
+            pages = []
+            for image in sorted(Path(folder).glob("page-*.png")):
+                ocr = subprocess.run(["tesseract", str(image), "stdout", "-l", "ara+eng"],
+                                     capture_output=True, timeout=12, check=True)
+                pages.append(ocr.stdout.decode("utf-8", "replace"))
+            text = "\n".join(pages).strip()
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("تعذّر استخراج نص من ملف PDF المصوّر") from error
     if not text:
-        raise ValueError("ملف PDF المصوّر يحتاج إلى OCR")
+        raise ValueError("تعذّر استخراج نص من ملف PDF المصوّر")
     return text
 
 

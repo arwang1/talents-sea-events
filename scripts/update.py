@@ -8,11 +8,13 @@ import time
 import unicodedata
 from urllib.error import HTTPError, URLError
 from concurrent.futures import ThreadPoolExecutor
+from threading import BoundedSemaphore
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
+from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
@@ -30,7 +32,7 @@ STAMP = NOW.isoformat(timespec="seconds")
 TOPICS = {
     "تقنيات الموارد البشرية": r"hr[ -]?tech|human resources technolog|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
     "استقطاب المواهب": r"استقطاب المواهب|ادارة المواهب|talent acquisition|talent management|talent summit",
-    "التوظيف والمسار المهني": r"لقاءات القصيم|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum",
+    "التوظيف والمسار المهني": r"لقاءات القصيم|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum|hiring event|graduate recruitment|ملتقى المهن|الايام المهنية|الأيام المهنية",
     "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
     "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
     "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|hackathon|expo)\b",
@@ -198,7 +200,7 @@ def failure_reason(error):
         return "انتهت مهلة عرض الصفحة الديناميكية"
     if isinstance(error, subprocess.SubprocessError):
         return "تعذر تشغيل قارئ المستند أو عارض الصفحة"
-    if isinstance(error, ValueError) and str(error) in {"ملف PDF المصوّر يحتاج إلى OCR", "ملف PDF يتجاوز حد الفحص"}:
+    if isinstance(error, ValueError) and str(error) in {"ملف PDF المصوّر يحتاج إلى OCR", "تعذّر استخراج نص من ملف PDF المصوّر", "ملف PDF يتجاوز حد الفحص"}:
         return str(error)
     if isinstance(error, (ValueError, BadZipFile, ElementTree.ParseError, KeyError, IndexError)):
         return "تغير تنسيق بيانات المصدر أو تعذر قراءتها"
@@ -601,7 +603,10 @@ def scan(source, known, trusted_hosts):
             processed = True
         else:
             page = None
-            for endpoint in [url, *source.get("alternatives", [])]:
+            recovery = source.get("alternatives", [])
+            if mode == "official":
+                recovery = [*recovery, *(urljoin(url, path) for path in source.get("calendars", []))]
+            for endpoint in dict.fromkeys([url, *recovery]):
                 try:
                     page = load_page(endpoint)
                     connected = True
@@ -754,8 +759,73 @@ def main():
         verified = {host(source["url"]):source for source in retained if host(source["url"]) not in hosts}
         root_by_host = {host(source["url"]):source for source in sources}
         directory_hosts = {host(source["url"]) for source in sources if source.get("format") in {"directory", "utd"}}
-        selected, audit = rank_indexed(indexed, category, lambda url: host(url) in hosts or is_official_domain(url), directory_hosts)
-        audit.update(failedAccess=0, noEvidence=0, noUpcoming=0, matched=0)
+        def trusted(url):
+            return host(url) in hosts or is_official_domain(url)
+
+        selected, audit = rank_indexed(indexed, category, trusted, directory_hosts)
+        audit.update(failedAccess=0, noEvidence=0, noUpcoming=0, matched=0, robotsBlocked=0, directoryChecked=0)
+        leads = [item["url"] for item in indexed.values() if host(item["url"]) == "ksaevent.com"
+                 and "/events/" in urlsplit(item["url"]).path]
+        to_check = [*selected, *leads]
+        endpoints = {}
+        for url in to_check:
+            endpoints.setdefault(host(url), f"https://{urlsplit(url).netloc}")
+
+        def rules_for(item):
+            domain, origin = item
+            parser = RobotFileParser()
+            try:
+                data, _ = read(origin + "/robots.txt")
+                parser.parse(data.splitlines())
+            except HTTPError as error:
+                if error.code in {401, 403}:
+                    parser.disallow_all = True
+                else:
+                    parser.parse([])
+            except (OSError, ValueError):
+                parser.parse([])
+            return domain, parser
+
+        rules = dict(workers.map(rules_for, endpoints.items()))
+        gates = {domain:BoundedSemaphore(2) for domain in endpoints}
+        indexed_deadline = time.monotonic() + 8 * 60
+
+        class VerificationWindowEnded(Exception):
+            pass
+
+        def access(url):
+            domain = host(url)
+            with gates[domain]:
+                if time.monotonic() >= indexed_deadline:
+                    raise VerificationWindowEnded
+                return load_page(url)
+
+        def directory_official_urls(url):
+            if not rules[host(url)].can_fetch("TalentsSeaEvents", url):
+                return "directoryBlocked", []
+            try:
+                page = access(url)
+            except VerificationWindowEnded:
+                return "directoryDeferred", []
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return "directoryFailed", []
+            if host(page.url) != host(url):
+                return "directoryFailed", []
+            return "directoryChecked", [link for link, label in page.links if trusted(link) and host(link) != host(url)
+                                       and re.search(r"رسمي|المنظم|organizer|official website|موقع الفعالية", label, re.I)]
+
+        selected_keys = {page_key(link) for link in selected}
+        for disposition, found in workers.map(directory_official_urls, leads):
+            audit[disposition] = audit.get(disposition, 0) + 1
+            for link in found:
+                domain = host(link)
+                if domain not in rules:
+                    _, rules[domain] = rules_for((domain, f"https://{urlsplit(link).netloc}"))
+                    gates[domain] = BoundedSemaphore(2)
+                if page_key(link) not in selected_keys:
+                    selected.append(link)
+                    selected_keys.add(page_key(link))
+                    audit["linkedOfficial"] = audit.get("linkedOfficial", 0) + 1
         for url in sorted(peers):
             if is_official_domain(url) and host(url) not in hosts and host(url) not in verified:
                 verified[host(url)] = {"name":host(url), "url":f"https://{urlsplit(url).netloc}/", "format":"official", "calendars":[url]}
@@ -763,8 +833,12 @@ def main():
         def verify_indexed(url):
             domain = host(url)
             parent = root_by_host.get(domain, {})
+            if not rules[domain].can_fetch("TalentsSeaEvents", url):
+                return "robotsBlocked", None, None
             try:
-                page = load_page(url)
+                page = access(url)
+            except VerificationWindowEnded:
+                return "deferred", None, None
             except (OSError, ValueError, subprocess.SubprocessError):
                 return "failedAccess", None, None
             if host(page.url) != domain:

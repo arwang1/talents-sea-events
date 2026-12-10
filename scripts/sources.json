@@ -67,12 +67,19 @@
     "format": "official",
     "calendars": [
       "/newsroom"
+    ],
+    "alternatives": [
+      "https://www.kaust.edu.sa/en/newsroom"
     ]
   },
   {
     "name": "جامعة الملك فهد للبترول والمعادن",
     "url": "https://www.kfupm.edu.sa/",
-    "format": "official"
+    "format": "official",
+    "alternatives": [
+      "https://events.kfupm.edu.sa/",
+      "https://news.kfupm.edu.sa/news?category=Events"
+    ]
   },
   {
     "name": "جامعة الملك عبدالعزيز",
@@ -152,6 +159,7 @@
     "scopeRegion": "عسير",
     "searchRegion": "Asir Abha",
     "alternatives": [
+      "https://events.kku.edu.sa/ar",
       "https://www.kku.edu.sa/en"
     ],
     "calendars": [
@@ -177,6 +185,7 @@
     "scopeRegion": "حائل",
     "searchRegion": "Hail",
     "alternatives": [
+      "https://conferences.uoh.edu.sa/",
       "https://www.uoh.edu.sa/En/Pages/Home.aspx"
     ],
     "calendars": [
@@ -192,6 +201,9 @@
     "calendars": [
       "/media-center/university-events",
       "/media-center/announcements"
+    ],
+    "alternatives": [
+      "https://www.nbu.edu.sa/media-center/university-events"
     ]
   },
   {
@@ -203,6 +215,9 @@
     "calendars": [
       "/media-center/events",
       "/media-center/advertisements"
+    ],
+    "alternatives": [
+      "https://jazancci.org.sa/media-center/events"
     ]
   },
   {
@@ -221,6 +236,9 @@
     "calendars": [
       "/?cat=68",
       "/?cat=73"
+    ],
+    "alternatives": [
+      "https://bcci.org.sa/?cat=68"
     ]
   },
   {
@@ -268,7 +286,10 @@
   {
     "name": "وزارة الاتصالات وتقنية المعلومات",
     "url": "https://mcit.gov.sa/en",
-    "format": "official"
+    "format": "official",
+    "alternatives": [
+      "https://mcit.gov.sa/code"
+    ]
   },
   {
     "name": "الهيئة العامة للمعارض والمؤتمرات",
@@ -299,6 +320,9 @@
     "scopeRegion": "عسير",
     "calendars": [
       "/Announcement"
+    ],
+    "alternatives": [
+      "https://www.abhacci.org.sa/Announcement"
     ]
   },
   {
@@ -308,6 +332,9 @@
     "scopeRegion": "تبوك",
     "calendars": [
       "/activities"
+    ],
+    "alternatives": [
+      "https://tabukchamber.sa/activities"
     ]
   },
   {
@@ -356,6 +383,7 @@
     "format": "official",
     "scopeRegion": "جازان",
     "alternatives": [
+      "https://www.jazanu.edu.sa/ar/media-center/news",
       "https://jazanu.edu.sa/ar"
     ]
   },

@@ -135,6 +135,89 @@ function groupCounts(records, key, labels = []) {
   return [...counts];
 }
 
+function showCategoryChart(records) {
+  const categories = groupCounts(records, "category").sort((a, b) => b[1] - a[1]);
+  const chart = byId("category-chart");
+  const donut = element(categories.length ? "button" : "div", null, "donut");
+  const total = element("strong", number.format(records.length));
+  donut.append(total);
+  const legend = element("ul", null, "legend");
+  if (!categories.length) {
+    legend.append(element("li", "لا توجد فعاليات مؤكدة حالياً."));
+    chart.append(donut, legend);
+    return;
+  }
+  donut.type = "button";
+  donut.setAttribute("aria-label", "مخطط التصنيفات. استخدم مفاتيح الأسهم أو اضغط على أحد قطاعات الدائرة.");
+  donut.setAttribute("aria-describedby", "category-detail");
+  const percent = new Intl.NumberFormat("ar-SA", {style:"percent", maximumFractionDigits:1});
+  const palette = ["#007e72","#357da1","#8dbda4","#1d485c","#b18a45","#585d99","#5b956b","#728b9a","#accfd3"];
+  let fraction = 0;
+  const sectors = categories.map(([label, count], index) => {
+    const start = fraction;
+    fraction += count / records.length;
+    return {label, count, start, end:fraction, color:palette[index % palette.length]};
+  });
+  const detail = element("div", null, "category-detail");
+  detail.id = "category-detail";
+  detail.setAttribute("role", "status");
+  const name = element("strong");
+  const figures = element("span");
+  detail.append(name, figures);
+  let selected = 0;
+  function show(index) {
+    const sector = sectors[index];
+    name.textContent = sector.label;
+    figures.textContent = number.format(sector.count) + " فعالية · " + percent.format(sector.count / records.length);
+    donut.style.background = "conic-gradient(" + sectors.map((part, position) =>
+      (position === index ? part.color : part.color + "85") + " " + part.start * 100 + "% " + part.end * 100 + "%"
+    ).join(", ") + ")";
+  }
+  function atPointer(event) {
+    const box = donut.getBoundingClientRect();
+    const x = event.clientX - (box.left + box.width / 2);
+    const y = event.clientY - (box.top + box.height / 2);
+    const radius = Math.hypot(x, y) / box.width;
+    if (radius > .5 || radius < .30) return -1;
+    const fraction = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
+    return sectors.findIndex(sector => fraction >= sector.start && fraction < sector.end);
+  }
+  donut.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") return;
+    const index = atPointer(event);
+    show(index < 0 ? selected : index);
+  });
+  donut.addEventListener("pointerleave", () => show(selected));
+  donut.addEventListener("click", event => {
+    const index = event.detail ? atPointer(event) : (selected + 1) % sectors.length;
+    if (index >= 0) selected = index;
+    show(selected);
+  });
+  donut.addEventListener("keydown", event => {
+    const step = {ArrowLeft:1, ArrowDown:1, ArrowRight:-1, ArrowUp:-1}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    selected = (selected + step + sectors.length) % sectors.length;
+    show(selected);
+  });
+  sectors.forEach(({label, count, color}, index) => {
+    const item = element("li");
+    const swatch = element("i");
+    swatch.style.backgroundColor = color;
+    const category = eventLink(label, {category:label});
+    category.addEventListener("focus", () => show(index));
+    category.addEventListener("mouseenter", () => show(index));
+    category.addEventListener("mouseleave", () => show(selected));
+    category.addEventListener("blur", () => show(selected));
+    item.append(swatch, category, element("b", number.format(count)));
+    legend.append(item);
+  });
+  show(selected);
+  const controls = element("div", null, "category-controls");
+  controls.append(legend, detail);
+  chart.append(donut, controls);
+}
+
 function showOverview(records, data, today) {
   const monthEnd = new Date(today + "T12:00:00Z");
   monthEnd.setUTCDate(monthEnd.getUTCDate() + 30);
@@ -145,38 +228,7 @@ function showOverview(records, data, today) {
   };
   for (const [id, count] of Object.entries(counts)) byId("count-" + id).textContent = number.format(count);
   byId("updated").textContent = "آخر تحديث · " + timeFormat.format(new Date(data.updatedAt)) + " بتوقيت الرياض";
-  const categories = groupCounts(records, "category").sort((a, b) => b[1] - a[1]);
-  const donut = element("div", null, "donut");
-  donut.setAttribute("aria-hidden", "true");
-  const palette = ["#007e72","#357da1","#8dbda4","#1d485c","#b18a45","#585d99","#5b956b","#728b9a","#accfd3"];
-  let fraction = 0;
-  const stops = categories.map(([, count], index) => {
-    const start = fraction;
-    fraction += count / records.length * 100;
-    return palette[index % palette.length] + " " + start + "% " + fraction + "%";
-  });
-  if (stops.length) donut.style.background = "conic-gradient(" + stops.join(", ") + ")";
-  donut.append(element("strong", number.format(records.length)));
-  const legend = element("ul", null, "legend");
-  categories.forEach(([label, count], index) => {
-    const item = element("li");
-    const swatch = element("i");
-    swatch.style.backgroundColor = palette[index % palette.length];
-    item.append(swatch, eventLink(label, {category:label}), element("b", number.format(count)));
-    legend.append(item);
-  });
-  if (!categories.length) legend.append(element("li", "لا توجد فعاليات مؤكدة حالياً."));
-  byId("category-chart").append(donut, legend);
-  for (const [label, count] of groupCounts(records, "region", data.regions)) {
-    const item = element("div", null, "bar-row");
-    const track = element("span", null, "bar-track");
-    track.setAttribute("aria-hidden", "true");
-    const bar = element("i");
-    bar.style.width = (records.length ? count / records.length * 100 : 0) + "%";
-    track.append(bar);
-    item.append(label === missing ? element("span", label) : eventLink(label, {region:label}), track, element("b", number.format(count)));
-    byId("region-chart").append(item);
-  }
+  showCategoryChart(records);
   for (const event of [...records].sort((a,b) => a.start.localeCompare(b.start)).slice(0, 3)) {
     const item = element("article", null, "upcoming-item");
     const text = element("div");
@@ -195,7 +247,8 @@ function showRegions(regions, upcoming) {
     const icon = element("span", "location_on", "icon metric-icon");
     icon.setAttribute("aria-hidden", "true");
     const text = element("span");
-    text.append(element("strong", region), element("small", "فعاليات موثقة"));
+    text.append(element("strong", region));
+    tile.setAttribute("aria-label", region + " · " + number.format(count) + " فعالية قادمة");
     tile.append(icon, text, element("b", number.format(count)));
     byId("region-list").append(tile);
   }
@@ -224,7 +277,7 @@ function showSources(data) {
   for (const [field, label] of Object.entries({
     eligible:"روابط من جهات قابلة للتحقق", unapproved:"نطاقات تحتاج إلى اعتماد",
     directory:"روابط أدلة أو حسابات وسيطة", deferred:"مرشحات مؤجلة لهذه الجولة",
-    failedAccess:"صفحات تعذّر الوصول إليها", noEvidence:"صفحات بلا دليل كافٍ",
+    failedAccess:"صفحات تعذّر الوصول إليها", robotsBlocked:"صفحات قيّد الموقع فحصها آلياً", directoryChecked:"صفحات وسيطة فُحصت بحثاً عن المنظّم", directoryFailed:"أدلة تعذّر الوصول إليها", directoryBlocked:"أدلة قيّدت الفحص", directoryDeferred:"أدلة مؤجلة لهذه الجولة", linkedOfficial:"روابط رسمية عُثر عليها في الأدلة", noEvidence:"صفحات بلا دليل كافٍ",
     noUpcoming:"محتوى لا يضم فعالية قادمة مطابقة", matched:"روابط أثمرت سجلات موثقة"
   })) {
     if (Number.isInteger(audit?.[field])) {
@@ -286,7 +339,7 @@ function showSources(data) {
   }));
 }
 
-const legacy = { "#events":"events", "#regions":"regions", "#changes":"changes", "#sources":"sources" };
+const legacy = { "#events":"events", "#changes":"changes", "#sources":"sources" };
 if (page === "overview" && legacy[location.hash]) location.replace(root + legacy[location.hash] + "/");
 
 (async function init() {
@@ -297,8 +350,11 @@ if (page === "overview" && legacy[location.hash]) location.replace(root + legacy
     const today = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Riyadh" }).format(new Date());
     events = data.events.filter(event => (event.end || event.start) >= today);
     const active = events.filter(event => !["ملغاة", "مؤجلة"].includes(event.eventStatus));
-    if (page === "overview") showOverview(active.filter(event => event.start >= today), data, today);
-    if (page === "regions") showRegions(data.regions, active);
+    if (page === "overview") {
+      const upcoming = active.filter(event => event.start >= today);
+      showOverview(upcoming, data, today);
+      showRegions(data.regions, upcoming);
+    }
     if (page === "changes") showChanges(data.changes);
     if (page === "sources") showSources(data);
     if (page === "events") {

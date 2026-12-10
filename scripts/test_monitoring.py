@@ -9,7 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import update
-from discovery import daily_queries, discover, rank_indexed, search_web
+from discovery import daily_queries, discover, rank_indexed, relevant_page, search_web
 from editorial import enrich
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
@@ -225,6 +225,20 @@ class MonitoringTests(unittest.TestCase):
         queries = list(daily_queries(regions, date(2026, 12, 10), towns))
         self.assertIn("عنيزة", queries[0][2])
         self.assertIn("Unaizah", queries[1][2])
+
+    def test_indexed_verification_does_not_drop_many_links_from_one_host(self):
+        links = [f"https://qu.edu.sa/events/career-fair-{i}" for i in range(55)]
+        selected, audit = rank_indexed({url:{"url":url,"region":"القصيم"} for url in links},
+                                       update.category, lambda url: True, set())
+        self.assertCountEqual(selected, links)
+        self.assertEqual(audit["eligible"], 55)
+        self.assertEqual(audit["deferred"], 0)
+
+    def test_empty_calendar_shell_is_not_verified_content(self):
+        shell = update.Page('<title>Events calendar</title><div class="fullcalendar"></div>', "https://example.gov.sa/events/")
+        self.assertFalse(relevant_page(shell, False))
+        listing = update.Page('<title>Events calendar</title><a href="/events/example">Career Fair</a>', shell.url)
+        self.assertTrue(relevant_page(listing, False))
 
 
 if __name__ == "__main__":

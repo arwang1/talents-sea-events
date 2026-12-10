@@ -18,7 +18,6 @@
     <nav aria-label="التنقل الرئيسي">
       <a href="./" aria-current="page"><span class="icon" aria-hidden="true">dashboard</span><span>النظرة العامة</span></a>
       <a href="./events/"><span class="icon" aria-hidden="true">calendar_month</span><span>الفعاليات</span></a>
-      <a href="./regions/"><span class="icon" aria-hidden="true">location_on</span><span>المناطق</span></a>
       <a href="./changes/"><span class="icon" aria-hidden="true">history</span><span>سجل التغييرات</span></a>
       <a href="./sources/"><span class="icon" aria-hidden="true">hub</span><span>مصادر الرصد</span></a>
     </nav>
@@ -36,7 +35,10 @@
 </section>
 <div class="chart-grid">
   <section class="panel chart-card"><h2>الفعاليات حسب التصنيف</h2><div id="category-chart" class="category-chart"></div></section>
-  <section class="panel chart-card"><h2>الفعاليات حسب المنطقة</h2><div id="region-chart" class="region-chart"></div></section>
+  <section class="panel chart-card" id="regions" aria-labelledby="regions-heading">
+    <h2 id="regions-heading">المناطق الإدارية</h2>
+    <div class="region-grid" id="region-list"></div>
+  </section>
 </div>
 <section class="panel upcoming-card">
   <div class="section-heading"><h2>أقرب الفعاليات القادمة</h2><a class="action-link" href="./events/">عرض جميع الفعاليات <span class="icon" aria-hidden="true">west</span></a></div>

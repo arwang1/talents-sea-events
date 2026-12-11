@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T04:47:56+00:00",
+  "updatedAt": "2026-12-11T08:29:47+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -42,7 +42,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unannounced"
       },
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -71,7 +71,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -101,7 +101,37 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "stale": false
+    },
+    {
+      "id": "780f36ac1fa3d47c",
+      "name": "KAUST Research Neuroscience and AI Symposium",
+      "start": "2027-04-05",
+      "end": "2027-04-07",
+      "region": "مكة المكرمة",
+      "city": "ثول",
+      "venue": "المبنى 19 – جامعة الملك عبدالله للعلوم والتقنية",
+      "sourceUrl": "https://www.kaust.edu.sa/events/NeuroAI27/",
+      "source": "جامعة الملك عبدالله · ندوة علوم الأعصاب والذكاء الاصطناعي",
+      "category": "الذكاء الاصطناعي",
+      "priority": "متوسطة",
+      "summary": "ندوة حضورية تجمع باحثين ومختصين من الجامعات والقطاع الصحي والجهات الحكومية والصناعة لمناقشة تطبيقات الذكاء الاصطناعي في علوم الأعصاب والصحة.",
+      "summarySource": "https://www.kaust.edu.sa/events/NeuroAI27/",
+      "value": "استكشاف التعاون مع الجهات البحثية والتقنية والتعرّف إلى المواهب المتخصصة في الذكاء الاصطناعي.",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "لم يُعلن عنه",
+      "registrationUrl": "https://reg.eventnook.com/event/KAUSTNeuroscienceandAISymposium",
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "unverified"
+      },
+      "fieldSources": {},
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -153,21 +183,48 @@
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
       "eventStatus": "مجدولة",
-      "registrationStatus": "مفتوح",
+      "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
+      "registrationStale": true,
+      "fieldStatus": {
+        "registrationStatus": "unreachable",
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed"
+      },
+      "fieldSources": {},
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "stale": false
+    },
+    {
+      "id": "d9d36fabb24fbcca",
+      "name": "KAUST Rising Stars in AI Symposium 2027",
+      "start": "2027-05-10",
+      "end": "2027-05-12",
+      "region": "مكة المكرمة",
+      "city": "ثول",
+      "venue": "المبنى 19 – جامعة الملك عبدالله للعلوم والتقنية",
+      "sourceUrl": "https://www.kaust.edu.sa/events/rsais27/",
+      "source": "جامعة الملك عبدالله · ندوة المواهب الصاعدة في الذكاء الاصطناعي",
+      "category": "استقطاب المواهب",
+      "priority": "عالية",
+      "summary": "ندوة حضورية تستضيف باحثين صاعدين في الذكاء الاصطناعي لعرض أعمالهم في جلسات ومحاور بحثية، وتتيح تقديم الملصقات العلمية من باحثين وطلاب ومتخصصين.",
+      "summarySource": "https://www.kaust.edu.sa/events/rsais27/",
+      "value": "التعرّف إلى باحثين ومواهب في الذكاء الاصطناعي وبحث التعاون مع فرق الأبحاث الجامعية.",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "لم يبدأ",
+      "registrationUrl": null,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
-        "registrationUrl": "confirmed",
+        "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "fieldSources": {
-        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
-        "venue": "https://onegiantleap.com/attend/2027-tickets"
-      },
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -197,7 +254,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -227,7 +284,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -257,7 +314,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     },
     {
@@ -292,7 +349,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-11T04:47:56+00:00",
+      "verifiedAt": "2026-12-11T08:29:47+00:00",
       "stale": false
     }
   ]

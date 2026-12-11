@@ -907,16 +907,50 @@ def review_event_details(event, previous):
     return event
 
 
+def event_titles(event):
+    titles = [event["name"], *event.get("alternateNames", [])]
+    return {normalized(re.sub(r"\b20\d{2}\b", "", title)) for title in titles if normalized(title)}
+
+
 def equivalent(left, right):
     if left["id"] == right["id"]:
         return True
-    left_name = normalized(re.sub(r"20\d{2}", "", left["name"]))
-    right_name = normalized(re.sub(r"20\d{2}", "", right["name"]))
-    if left_name != right_name:
+    same_title = bool(event_titles(left) & event_titles(right))
+    left_url, right_url = left.get("sourceUrl"), right.get("sourceUrl")
+    same_source = bool(left_url and right_url and page_key(left_url) == page_key(right_url))
+    same_date = left["start"] == right["start"]
+    left_city = geography(left.get("city"), left.get("region"))[1]
+    right_city = geography(right.get("city"), right.get("region"))[1]
+    same_city = bool(left_city and right_city and normalized(left_city) == normalized(right_city))
+    if same_title and same_source:
+        return same_date or left.get("eventStatus") == "أُعيدت جدولتها" or right.get("eventStatus") == "أُعيدت جدولتها"
+    if not same_date or not same_city:
         return False
-    if left.get("sourceUrl") and right.get("sourceUrl") and page_key(left["sourceUrl"]) == page_key(right["sourceUrl"]):
-        return True
-    return left["start"] == right["start"] and bool(left.get("city")) and left["city"] == right.get("city")
+    if same_title:
+        left_organizer = normalized(left.get("organizer"))
+        right_organizer = normalized(right.get("organizer"))
+        return not (left_organizer and right_organizer and left_organizer != right_organizer)
+    # A shared ticket or a general organizer landing page can describe several simultaneous events.
+    if not same_source or not re.search(r"/(?:event|events|announcement|announcements|conference|conferences)/[^/]+",
+                                       urlsplit(left_url).path, re.I):
+        return False
+    # An edition-specific official detail page can corroborate titles in different scripts.
+    return bool(re.search(r"[\u0621-\u064a]", left["name"])) != bool(re.search(r"[\u0621-\u064a]", right["name"]))
+
+
+def retain_manual_evidence(automatic, manual):
+    automatic_sources = automatic.setdefault("fieldSources", {})
+    manual_sources = manual.get("fieldSources", {})
+    for field in ("end", "region", "city", "venue", "registrationUrl"):
+        if automatic.get(field) or not manual.get(field):
+            continue
+        automatic[field] = manual[field]
+        if manual_sources.get(field):
+            automatic_sources[field] = manual_sources[field]
+    if not automatic.get("summary") and manual.get("summary"):
+        automatic["summary"] = manual["summary"]
+        automatic["summarySource"] = manual.get("summarySource")
+    return automatic
 
 
 def main():
@@ -1104,9 +1138,13 @@ def main():
     if not any(report["inspectedEventContent"] for report in reports):
         raise SystemExit("تعذرت معالجة جميع المصادر")
     latest, history = {}, old.get("changes", [])
-    for records, _, _ in [(manual, {}, set()), *results]:
+    for records, _, _ in [*results, (manual, {}, set())]:
         for event in records:
-            if any(equivalent(event, saved) for saved in latest.values()):
+            match = next((saved for saved in latest.values()
+                          if not exclusion(saved, REVIEWS.get(saved["id"])) and equivalent(event, saved)), None)
+            if match:
+                if event.get("manual") and not match.get("manual"):
+                    retain_manual_evidence(match, event)
                 continue
             previous = known.get(event["id"]) or next((item for item in known.values() if equivalent(event, item)), None)
             if previous:

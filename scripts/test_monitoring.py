@@ -77,6 +77,27 @@ class MonitoringTests(unittest.TestCase):
                                            venue, "Summit", ""), "online")
         self.assertIsNone(participation_mode({}, {}, "Career Fair", ""))
 
+    def test_bilingual_duplicate_requires_specific_official_evidence(self):
+        first = {"id":"one", "name":"Career Week 2027", "city":"Madinah",
+                 "start":"2027-01-31", "sourceUrl":"https://example.edu.sa/events/career-week"}
+        second = {**first, "id":"two", "name":"أسبوع المهنة 2027", "city":"المدينة المنورة"}
+        self.assertTrue(update.equivalent(first, second))
+        self.assertFalse(update.equivalent(first, {**second, "start":"2028-01-31"}))
+        homepage = "https://example.edu.sa/"
+        self.assertFalse(update.equivalent({**first, "sourceUrl":homepage}, {**second, "sourceUrl":homepage}))
+        self.assertFalse(update.equivalent(first, {**second, "sourceUrl":"https://example.edu.sa/events/ai-careers"}))
+        aliases = {**second, "alternateNames":["Career Week"], "sourceUrl":None}
+        self.assertTrue(update.equivalent(first, aliases))
+
+    def test_automatic_duplicate_keeps_documented_manual_gaps(self):
+        automatic = {"name":"Official", "venue":"Verified Hall", "city":None}
+        manual = {"venue":"Old Hall", "city":"الرياض", "summary":"نبذة موثقة",
+                  "fieldSources":{"city":"https://example.edu.sa/events/career-week"}}
+        self.assertEqual(update.retain_manual_evidence(automatic, manual), {
+            "name":"Official", "venue":"Verified Hall", "city":"الرياض", "summary":"نبذة موثقة", "summarySource":None,
+            "fieldSources":{"city":"https://example.edu.sa/events/career-week"},
+        })
+
     def test_duplicates(self):
         event = update.extract(fixture(), {"name":"test"}, {})[0]
         replica = {**event, "sourceUrl":"https://organizer.example/event", "id":"elsewhere"}
@@ -318,6 +339,15 @@ class MonitoringTests(unittest.TestCase):
                 self.assertTrue(first["manual"])
                 update.main()
                 self.assertEqual(json.loads(output.read_text())["events"][0]["id"], first["id"])
+                automatic = {**first, "id":"official-edition", "manual":False, "end":None,
+                             "sourceUrl":"https://example.gov.sa/events/career-fair"}
+                with patch.object(update, "scan", return_value=([automatic], fake_scan[1], set())), patch.object(update, "review_event_details"):
+                    update.main()
+                promoted, = json.loads(output.read_text())["events"]
+                self.assertEqual(promoted["id"], "official-edition")
+                self.assertEqual(promoted["end"], "2099-12-22")
+                self.assertFalse(promoted["manual"])
+                output.write_text(json.dumps({"events":[first]}))
                 manual.write_text('[]')
                 update.main()
                 self.assertFalse(json.loads(output.read_text())["events"])

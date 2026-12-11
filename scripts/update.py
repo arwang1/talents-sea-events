@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+from http.client import IncompleteRead
 from urllib.error import HTTPError, URLError
 from concurrent.futures import ThreadPoolExecutor
 from threading import BoundedSemaphore, Lock
@@ -173,7 +174,11 @@ def request_bytes(url, headers=None, attempts=2):
             if retry and (not retry.isdigit() or int(retry) > 5):
                 raise
             time.sleep(int(retry) if retry else 1)
-        except (URLError, TimeoutError):
+        except IncompleteRead as error:
+            if attempt + 1 == attempts:
+                raise URLError(error) from error
+            time.sleep(1)
+        except (URLError, TimeoutError, ConnectionError):
             if attempt + 1 == attempts:
                 raise
             time.sleep(1)
@@ -194,6 +199,8 @@ def failure_reason(error):
                     429:"حد الطلبات", 503:"الخادم غير متاح مؤقتاً"}
         return f"HTTP {error.code} · " + messages.get(error.code, "استجابة غير ناجحة من الخادم")
     reason = getattr(error, "reason", error)
+    if isinstance(reason, IncompleteRead):
+        return "انقطع تنزيل محتوى المصدر قبل اكتماله"
     if isinstance(reason, TimeoutError):
         return "انتهت مهلة الاتصال"
     message = str(reason).lower()
@@ -329,10 +336,33 @@ def upm_career_week(page):
                 "addressLocality":"المدينة المنورة", "addressRegion":"المدينة المنورة", "addressCountry":"SA"}}}
 
 
+def kaust_symposium(page):
+    if host(page.url) != "kaust.edu.sa":
+        return None
+    path = urlsplit(page.url).path.rstrip("/").lower()
+    if path not in {"/events/neuroai27", "/events/rsais27"} or not any(re.fullmatch(r"KAUST\s*[-–]\s*Thuwal", line, re.I)
+                                     for line in page.visible_text):
+        return None
+    date_heading = next((line for line in page.visible_text if re.fullmatch(
+        r"(?:April|May)\s+\d{1,2}\s*[-–]\s*\d{1,2},\s*2027", line, re.I)), None)
+    if not date_heading:
+        return None
+    start, end = dates(date_heading)
+    name = page.heading.strip() or page.title.strip()
+    if "symposium" not in name.casefold():
+        return None
+    venue = "جامعة الملك عبدالله للعلوم والتقنية"
+    if "Building 19" in page.visible_text:
+        venue = "المبنى 19 – " + venue
+    return {"@type":"Event", "name":name, "startDate":start.isoformat(), "endDate":end.isoformat(),
+            "eventAttendanceMode":"OfflineEventAttendanceMode",
+            "location":{"name":venue, "address":{"addressLocality":"Thuwal", "addressCountry":"SA"}}}
+
+
 def extract(page, source, known):
     records = []
     items = [obj for doc in page.documents for obj in objects(doc)]
-    for specialized in (qassim_event, upm_career_week):
+    for specialized in (qassim_event, upm_career_week, kaust_symposium):
         item = specialized(page)
         if item:
             items.append(item)
@@ -411,6 +441,12 @@ def extract(page, source, known):
         if source.get("format") == "visible-title":
             ticket = next((link for link, label in page.links if re.search(r"explore tickets", label, re.I)), None)
         reg_url, reg_status = registration(page, [x for x in offers if isinstance(x, dict)], ticket)
+        if source.get("format") == "kaust-symposium":
+            if any(line.casefold() == "registration details coming soon" for line in page.visible_text):
+                reg_status = "لم يبدأ"
+            if not reg_url:
+                reg_url = next((url for url, label in page.links if host(url) == "reg.eventnook.com"
+                                and label.casefold() in {"register", "register here"}), None)
         description = item.get("description") if not source.get("format") == "fii-announcement" else None
         records.append(enrich({"id":identifier, "name":title, "start":start, "end":end,
                         "region":region, "city":city, "governorate":governorate if isinstance(governorate, str) else None, "venue":venue,

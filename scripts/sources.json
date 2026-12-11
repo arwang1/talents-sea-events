@@ -47,6 +47,7 @@
   {
     "name": "بيبان",
     "url": "https://bibanglobal.sa/ar/",
+    "alternatives": ["https://bibanglobal.sa/en/"],
     "category": "الشراكات"
   },
   {
@@ -77,6 +78,22 @@
     "alternatives": [
       "https://www.kaust.edu.sa/en/newsroom"
     ]
+  },
+  {
+    "name": "جامعة الملك عبدالله · ندوة علوم الأعصاب والذكاء الاصطناعي",
+    "url": "https://www.kaust.edu.sa/events/NeuroAI27/",
+    "format": "kaust-symposium",
+    "key": "kaust-neuroai27",
+    "category": "الذكاء الاصطناعي",
+    "scopeRegion": "مكة المكرمة"
+  },
+  {
+    "name": "جامعة الملك عبدالله · ندوة المواهب الصاعدة في الذكاء الاصطناعي",
+    "url": "https://www.kaust.edu.sa/events/rsais27/",
+    "format": "kaust-symposium",
+    "key": "kaust-rsais27",
+    "category": "استقطاب المواهب",
+    "scopeRegion": "مكة المكرمة"
   },
   {
     "name": "جامعة الملك فهد للبترول والمعادن",

@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import date
+from http.client import IncompleteRead
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
@@ -40,6 +41,24 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(set(feed), {"updatedAt", "regions", "events"})
         self.assertEqual(feed["events"], [{"name": "Event", "start": "2026-12-30",
                                            "fieldSources": {"venue": "https://example.gov.sa/"}}])
+
+    def test_incomplete_web_response_retries_without_reusing_partial_content(self):
+        with patch.object(update, "urlopen", side_effect=IncompleteRead(b"part")) as opener, patch.object(update.time, "sleep"):
+            with self.assertRaises(update.URLError) as failure:
+                update.read_bytes("https://example.gov.sa/")
+        self.assertEqual(opener.call_count, 2)
+        self.assertEqual(update.failure_reason(failure.exception), "انقطع تنزيل محتوى المصدر قبل اكتماله")
+
+    def test_kaust_symposium_uses_venue_and_explicit_registration_notice(self):
+        page = update.Page("""<title>KAUST Rising Stars in AI Symposium 2027</title>
+            <p>May 10 - 12, 2027</p><p>KAUST - Thuwal</p><p>Building 19</p>
+            <p>Registration details coming soon</p>""", "https://www.kaust.edu.sa/events/rsais27/")
+        source = {"name":"KAUST", "key":"kaust-rsais27", "category":"استقطاب المواهب", "format":"kaust-symposium"}
+        event, = update.extract(page, source, {})
+        self.assertEqual((event["start"], event["end"]), ("2027-05-10", "2027-05-12"))
+        self.assertEqual((event["region"], event["city"]), ("مكة المكرمة", "ثول"))
+        self.assertEqual(event["registrationStatus"], "لم يبدأ")
+        self.assertEqual(event["attendanceMode"], "inPerson")
 
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)

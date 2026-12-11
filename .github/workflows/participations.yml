@@ -1,0 +1,50 @@
+name: تحديث سجل المشاركات الخاص
+on:
+  schedule:
+    - cron: '13 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/participations.yml'
+      - '.github/participation/render.py'
+
+concurrency:
+  group: talents-sea-pages
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify private repository
+        env:
+          GH_TOKEN: ${{ secrets.TALENTS_ADMIN_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN"
+          test "$(gh api repos/arwang1/talents-sea-events-admin --jq '.private' 2>/dev/null)" = true
+      - uses: actions/checkout@v4
+        with:
+          repository: arwang1/talents-sea-events-admin
+          token: ${{ secrets.TALENTS_ADMIN_TOKEN }}
+          path: admin-state
+      - name: Save private participation register
+        run: |
+          python .github/participation/render.py admin-state
+          git -C admin-state config user.name 'github-actions[bot]'
+          git -C admin-state config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C admin-state add participations.json participations.md
+          if ! git -C admin-state diff --cached --quiet; then
+            git -C admin-state commit --quiet -m "Refresh private participation register"
+            git -C admin-state push --quiet
+          fi
+          git -C admin-state ls-remote --exit-code origin HEAD >/dev/null

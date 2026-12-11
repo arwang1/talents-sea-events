@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '13 5 * * *'
   workflow_dispatch:
+    inputs:
+      sealed_registration:
+        description: "Encrypted registration. Use prepare to generate a one-time public key."
+        type: string
+        required: false
   push:
     branches: [main]
     paths:
@@ -37,14 +42,41 @@ jobs:
           repository: arwang1/talents-sea-events-admin
           token: ${{ secrets.TALENTS_ADMIN_TOKEN }}
           path: admin-state
+      - name: Apply sealed registration
+        if: github.event_name == 'workflow_dispatch' && inputs.sealed_registration != ''
+        env:
+          SEALED: ${{ inputs.sealed_registration }}
+        run: |
+          set +x
+          if [ "$SEALED" = prepare ]; then
+            umask 077
+            openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out admin-state/.participation-key.pem 2>/dev/null
+          else
+            test -f admin-state/.participation-key.pem
+            printf '%s' "$SEALED" | base64 -d | openssl pkeyutl -decrypt -inkey admin-state/.participation-key.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 > "$RUNNER_TEMP/participation-id" 2>/dev/null
+            python .github/participation/add.py admin-state "$RUNNER_TEMP/participation-id"
+            rm -f admin-state/.participation-key.pem "$RUNNER_TEMP/participation-id"
+          fi
       - name: Save private participation register
+        env:
+          SEALED: ${{ inputs.sealed_registration }}
         run: |
           python .github/participation/render.py admin-state
           git -C admin-state config user.name 'github-actions[bot]'
           git -C admin-state config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C admin-state add participations.json participations.md
+          if [ -n "$SEALED" ]; then
+            if [ -f admin-state/.participation-key.pem ] || git -C admin-state ls-files --error-unmatch .participation-key.pem >/dev/null 2>&1; then
+              git -C admin-state add -A -- .participation-key.pem
+            fi
+          fi
           if ! git -C admin-state diff --cached --quiet; then
             git -C admin-state commit --quiet -m "Refresh private participation register"
             git -C admin-state push --quiet
           fi
           git -C admin-state ls-remote --exit-code origin HEAD >/dev/null
+          if [ "$SEALED" = prepare ]; then
+            printf 'Registration public key: '
+            openssl pkey -in admin-state/.participation-key.pem -pubout -outform DER | base64 -w0
+            printf '\n'
+          fi

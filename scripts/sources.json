@@ -308,14 +308,11 @@
   },
   {
     "name": "هيئة الحكومة الرقمية",
-    "url": "https://dga.gov.sa/ar",
+    "url": "https://dga.gov.sa/ar/events",
     "format": "official",
     "dynamic": true,
-    "calendars": [
-      "/ar/events"
-    ],
     "alternatives": [
-      "https://dga.gov.sa/ar/events"
+      "https://dga.gov.sa/ar"
     ]
   },
   {

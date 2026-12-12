@@ -65,13 +65,16 @@ def relevant_page(page, event_schema):
     if not path or path in {"ar", "en"}:
         return False
     heading = page.heading + " " + page.title
-    if not EVENT_HEADING.search(heading) or not EVENT_PATH.search(path):
+    titled_calendar = EVENT_HEADING.search(heading) and EVENT_PATH.search(path)
+    news_with_events = re.search(r"(?:^|/)news(?:room)?(?:/|$)", path, re.I) and any(
+        NAVIGATION.fullmatch(line.strip()) for line in page.visible_text)
+    if not (titled_calendar or news_with_events):
         return False
     detail = re.compile(r"/(?:events?|activities|calendar|exhibitions?|announcements?)/[^/?#]+|eventdetails\.aspx|(?:/|[?&])eventId=", re.I)
-    has_details = any(host(link) == host(page.url) and page_key(link) != page_key(page.url) and detail.search(unquote(link))
-                      and len(label.split()) >= 2 and not NAVIGATION.fullmatch(label)
-                      for link, label in page.links)
-    return has_details
+    details = {page_key(link) for link, label in page.links
+               if host(link) == host(page.url) and page_key(link) != page_key(page.url)
+               and detail.search(unquote(link)) and len(label.split()) >= 2 and not NAVIGATION.fullmatch(label)}
+    return len(details) >= (1 if titled_calendar else 2)
 
 
 def discover(source, first, read_bytes, load_page, classify):

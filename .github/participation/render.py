@@ -16,6 +16,9 @@ def render(registrations, events, today):
     for identifier, saved in registrations.items():
         live = events.get(identifier, {})
         snapshot = {field: live.get(field) or saved.get(field) for field in ("name", "start", "end", "city")}
+        if live.get("start") and live["start"] != saved.get("start"):
+            snapshot["end"] = live.get("end")
+        snapshot["eventStatus"] = live.get("eventStatus") or saved.get("eventStatus")
         if not snapshot["name"]:
             raise ValueError("Registration needs a known event ID or a saved name")
         registrations[identifier] = snapshot
@@ -24,13 +27,13 @@ def render(registrations, events, today):
         if start:
             days = (date.fromisoformat(start) - today).days
             if days > 0:
-                remaining = f"{days} يوم"
+                remaining = f"{days} أيام" if 3 <= days <= 10 else f"{days} يوم"
             elif days == 0:
                 remaining = "اليوم"
             else:
                 remaining = "جارية" if end and date.fromisoformat(end) >= today else "انتهت"
-        if live.get("eventStatus") in {"ملغاة", "مؤجلة"}:
-            remaining = live["eventStatus"]
+        if snapshot["eventStatus"] in {"ملغاة", "مؤجلة"}:
+            remaining = snapshot["eventStatus"]
         dates = f"{start} – {end}" if start and end and start != end else start
         rows.append((start or "9999", snapshot["name"], dates, snapshot["city"], remaining))
 

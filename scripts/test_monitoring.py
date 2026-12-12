@@ -72,6 +72,14 @@ class MonitoringTests(unittest.TestCase):
         feed = public_feed({"updatedAt":"test", "regions":[], "events":[refreshed]})
         self.assertEqual(feed["events"][0]["previousSchedule"], event["previousSchedule"])
 
+    def test_newsroom_requires_multiple_official_event_details(self):
+        url = "https://example.edu.sa/en/newsroom"
+        header = "<title>Newsroom</title><h2>Events</h2>"
+        single = '<a href="/events/career-week">University Career Week</a>'
+        double = single + '<a href="/events/ai-symposium">AI Research Symposium</a>'
+        self.assertFalse(relevant_page(update.Page(header + single, url), False))
+        self.assertTrue(relevant_page(update.Page(header + double, url), False))
+
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)
         for region, cities in update.REGIONS.items():

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T04:39:59+00:00",
+  "updatedAt": "2026-12-12T09:18:59+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -19,30 +19,37 @@
     {
       "id": "bfcc9b95b5ba0ab7",
       "name": "ملتقى لقاءات القصيم 2026",
-      "start": "2026-12-20",
-      "end": "2026-12-22",
+      "start": "2026-12-21",
+      "end": "2026-12-23",
       "region": "القصيم",
       "city": "بريدة",
       "venue": "مركز الملك خالد الحضاري",
-      "sourceUrl": null,
+      "sourceUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
       "source": "صندوق تنمية الموارد البشرية (هدف) · دعوة رسمية اعتمدها مالك الموقع",
       "category": "التوظيف والمسار المهني",
-      "priority": "عالية",
-      "summary": "ملتقى للتوظيف والإرشاد المهني يجمع منشآت القطاع الخاص بالباحثين عن عمل والطلاب والموظفين ورواد الأعمال. يتضمن معرض توظيف وورش عمل وندوات تخصصية وجلسات مفتوحة.",
-      "summarySource": null,
+      "priority": "عالية جداً",
+      "summary": "ملتقى لتمكين الكفاءات الوطنية والتعريف بفرص التدريب والتوظيف، ويشمل ورش عمل ومحاضرات توعوية وإرشادية. يجمع الباحثين عن عمل والجهات المشاركة ويتيح فرصاً لتعزيز الشراكات.",
+      "summarySource": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
       "value": "فرصة للتواصل مع أصحاب العمل والباحثين عن عمل، والتعرّف إلى احتياجات التوظيف في القصيم.",
-      "eventStatus": "مجدولة",
-      "registrationStatus": "لم يُعلن عنه",
-      "registrationUrl": null,
+      "eventStatus": "أُعيدت جدولتها",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
-        "registrationUrl": "unverified",
-        "registrationStatus": "unannounced"
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "fieldSources": {
+        "start": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
+        "end": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
+        "venue": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
+        "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
+        "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
+      },
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -71,7 +78,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -101,7 +108,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -131,7 +138,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -152,14 +159,13 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
         "registrationUrl": "confirmed",
-        "registrationStatus": "unreachable"
+        "registrationStatus": "confirmed"
       },
       "fieldSources": {
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
@@ -198,7 +204,7 @@
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
         "venue": "https://onegiantleap.com/attend/2027-tickets"
       },
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -227,7 +233,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -257,7 +263,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -287,7 +293,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -317,7 +323,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     },
     {
@@ -352,7 +358,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-12T04:39:59+00:00",
+      "verifiedAt": "2026-12-12T09:18:59+00:00",
       "stale": false
     }
   ]

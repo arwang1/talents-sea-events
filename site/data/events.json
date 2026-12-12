@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T08:29:47+00:00",
+  "updatedAt": "2026-12-12T04:39:59+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -42,7 +42,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "unannounced"
       },
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -71,7 +71,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -101,7 +101,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -131,7 +131,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -152,13 +152,14 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
+      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
         "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
+        "registrationStatus": "unreachable"
       },
       "fieldSources": {
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
@@ -183,19 +184,21 @@
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
       "eventStatus": "مجدولة",
-      "registrationStatus": "لم يُعلن عنه",
+      "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "registrationStale": true,
       "fieldStatus": {
-        "registrationStatus": "unreachable",
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
-        "registrationUrl": "confirmed"
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
       },
-      "fieldSources": {},
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "fieldSources": {
+        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
+        "venue": "https://onegiantleap.com/attend/2027-tickets"
+      },
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -224,7 +227,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -254,7 +257,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -284,7 +287,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -314,7 +317,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     },
     {
@@ -349,7 +352,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-11T08:29:47+00:00",
+      "verifiedAt": "2026-12-12T04:39:59+00:00",
       "stale": false
     }
   ]

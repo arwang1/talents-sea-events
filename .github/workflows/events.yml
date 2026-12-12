@@ -93,9 +93,6 @@ jobs:
         run: |
           if [ -f admin-state/monitor-state.json ]; then
             cp admin-state/monitor-state.json "$RUNNER_TEMP/monitor-state.json"
-          elif [ "${{ steps.private_checkout.outcome }}" = success ]; then
-            git show 049cec245222847539b9fc23fad1a5ee771db714:site/data/events.json > "$RUNNER_TEMP/legacy-monitor-state.json"
-            python scripts/reporting.py seed "$RUNNER_TEMP/legacy-monitor-state.json" "$RUNNER_TEMP/monitor-state.json"
           else
             cp site/data/events.json "$RUNNER_TEMP/monitor-state.json"
           fi
@@ -116,12 +113,9 @@ jobs:
         run: |
           python scripts/reporting.py admin "$RUNNER_TEMP/monitor-state.json" admin-state/README.md
           cp "$RUNNER_TEMP/monitor-state.json" admin-state/monitor-state.json
-          if [ ! -e admin-state/monitoring-review.md ]; then
-            git show 049cec245222847539b9fc23fad1a5ee771db714:docs/monitoring-check.md > admin-state/monitoring-review.md
-          fi
           git -C admin-state config user.name 'github-actions[bot]'
           git -C admin-state config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C admin-state add README.md monitor-state.json monitoring-review.md
+          git -C admin-state add README.md monitor-state.json
           if ! git -C admin-state diff --cached --quiet; then
             git -C admin-state commit --quiet -m "Update private monitoring dashboard"
             git -C admin-state push --quiet

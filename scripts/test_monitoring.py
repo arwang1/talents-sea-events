@@ -60,6 +60,18 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(event["registrationStatus"], "لم يبدأ")
         self.assertEqual(event["attendanceMode"], "inPerson")
 
+    def test_public_schedule_history_survives_refresh(self):
+        old = {"id":"schedule", "name":"Event", "start":"2099-01-01", "end":"2099-01-03",
+               "verifiedAt":"2098-01-01T10:00:00+00:00"}
+        event = {**old, "start":"2099-01-03", "end":"2099-01-05"}
+        update.finalize_quality(event, old, update.geography)
+        self.assertEqual(event["previousSchedule"], {"start":"2099-01-01", "end":"2099-01-03"})
+        refreshed = {"id":"schedule", "name":"Event", "start":event["start"], "end":event["end"]}
+        update.finalize_quality(refreshed, event, update.geography)
+        self.assertEqual(refreshed["previousSchedule"], event["previousSchedule"])
+        feed = public_feed({"updatedAt":"test", "regions":[], "events":[refreshed]})
+        self.assertEqual(feed["events"][0]["previousSchedule"], event["previousSchedule"])
+
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)
         for region, cities in update.REGIONS.items():

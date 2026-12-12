@@ -32,5 +32,19 @@
     "start": "2027-11-01",
     "source": "https://www.qu.edu.sa/en/events/hosting-ieee-mecom-2027-conference/",
     "summary": "مؤتمر تقني أعلنت جامعة القصيم استضافته. يرتبط عمل تالنت سي بالوصول المحتمل للباحثين والمواهب التقنية، وتظل تفاصيل الحضور والمقر بانتظار التحقق."
+  },
+  "bfcc9b95b5ba0ab7": {
+    "scheduleStart": "2026-12-21",
+    "previousSchedule": {
+      "start": "2026-12-20",
+      "end": "2026-12-22"
+    }
+  },
+  "126f070dc87007f7": {
+    "scheduleStart": "2027-10-25",
+    "previousSchedule": {
+      "start": "2026-10-26",
+      "end": "2026-10-29"
+    }
   }
 }

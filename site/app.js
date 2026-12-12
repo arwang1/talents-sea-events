@@ -6,11 +6,11 @@ const collator = new Intl.Collator("ar", { numeric: true });
 const page = document.body.dataset.page;
 const root = document.body.dataset.root;
 const filters = byId("filters");
-const missing = "تعذّر التحقق";
+const missing = "غير محدد";
+const uncertainRegistration = "حالة التسجيل غير مؤكدة";
 const priorities = ["عالية جداً", "عالية", "متوسطة", "منخفضة"];
 let events = [];
 let loaded = false;
-let registered = new Set();
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -53,7 +53,7 @@ let today = "";
 
 function matchesIndicator(event, view, day) {
   if (!view) return true;
-  if (event.start < day || ["ملغاة", "مؤجلة"].includes(event.eventStatus)) return false;
+  if (event.start < day || ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return false;
   if (view === "open") return event.registrationStatus === "مفتوح" && !event.registrationStale;
   if (view === "high") return priorities.slice(0, 2).includes(event.priority);
   if (view === "month") {
@@ -67,20 +67,23 @@ function matchesIndicator(event, view, day) {
 function verificationLabel(event, field) {
   const status = event.fieldStatus?.[field];
   if (status === "notApplicable") return "لا ينطبق (عن بُعد)";
-  if (status === "unannounced") return "لم يُعلن عنه";
-  return status === "unreachable" ? "تعذّر الوصول للمصدر" : "لم يُوثّق بعد";
+  const names = {venue:"المقر", region:"المنطقة", city:"المدينة", end:"تاريخ النهاية"};
+  if (status === "unannounced") return (field === "region" || field === "city" ? "لم تُعلن " : "لم يُعلن ") + names[field];
+  return names[field] + (field === "region" || field === "city" ? " غير مؤكدة" : " غير مؤكد");
 }
 
 function registrationLabel(event) {
-  if (event.registrationStale || ["unverified", "unreachable"].includes(event.fieldStatus?.registrationStatus)) return "تعذّر التحقق";
-  return event.registrationStatus === "لم يبدأ" ? "التسجيل قريباً" : event.registrationStatus;
+  if (event.registrationStale || ["unverified", "unreachable"].includes(event.fieldStatus?.registrationStatus)) return uncertainRegistration;
+  if (event.registrationStatus === "لم يبدأ") return "التسجيل قريباً";
+  if (event.fieldStatus?.registrationStatus === "unannounced") return "لم يُعلن موعد التسجيل";
+  return !event.registrationStatus || event.registrationStatus === "لم يُعلن عنه" ? uncertainRegistration : event.registrationStatus;
 }
 
 function eventLifecycle(event) {
   if (["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return event.eventStatus;
   if ((event.end || event.start) < today) return "منتهية";
   if (event.start <= today) return "جارية بحسب الموعد";
-  return event.eventStatus === "أُعيدت جدولتها" ? event.eventStatus : "قادمة";
+  return "قادمة";
 }
 
 function eventCell(label, value, className = "") {
@@ -105,11 +108,6 @@ function row(event) {
   tr.setAttribute("role", "row");
   const title = eventCell("الفعالية", "", "event-name");
   title.append(element("strong", event.name), element("small", event.category));
-  if (registered.has(event.id)) {
-    const badge = pill("🟢 تم التسجيل", "good team-registration");
-    badge.setAttribute("aria-label", "تالنت سي: تم التسجيل");
-    title.append(badge);
-  }
   if (event.stale) title.append(element("small", "آخر تحقق " + timeFormat.format(new Date(event.verifiedAt))));
 
   const summary = eventCell("نبذة عن الفعالية", "", "brief-cell");
@@ -126,9 +124,19 @@ function row(event) {
   if (event.summarySource && event.summarySource !== event.sourceUrl) details.append(link("مصدر النبذة ↗", event.summarySource));
   summary.append(details);
 
-  const dates = eventCell("التاريخ", dateLabel(event.start), "event-dates");
+  const dates = eventCell("التاريخ", "", "event-dates");
+  const previous = event.previousSchedule;
+  if (previous?.start) {
+    const former = [dateLabel(previous.start)];
+    if (previous.end && previous.end !== previous.start) former.push(dateLabel(previous.end));
+    const oldDate = element("del", former.join(" – "), "previous-date");
+    oldDate.setAttribute("aria-label", "التاريخ السابق: " + former.join(" – "));
+    dates.append(oldDate, element("small", "تم تحديث الموعد", "date-update"));
+  }
+  const currentDate = element("span", dateLabel(event.start), previous ? "current-date" : "");
+  dates.append(currentDate);
   if (event.end !== event.start) dates.append(element("small",
-    event.end ? "إلى " + dateLabel(event.end) : "النهاية: " + verificationLabel(event, "end")));
+    event.end ? "إلى " + dateLabel(event.end) : verificationLabel(event, "end"), previous && event.end ? "current-date" : ""));
   const countdown = remainingDays(event);
   if (countdown) dates.append(element("small", countdown, "countdown"));
   const location = eventCell("المنطقة والمدينة", event.region || event.city || verificationLabel(event, "region"));
@@ -138,10 +146,9 @@ function row(event) {
   const venue = eventCell("المقر", event.venue || verificationLabel(event, "venue"));
   const registration = eventCell("التسجيل");
   const reg = registrationLabel(event);
-  const regDisplay = reg === "تعذّر التحقق" ? verificationLabel(event, "registrationStatus") : reg;
-  registration.append(pill(regDisplay, reg === "مفتوح" ? "good" : ""));
+  registration.append(pill(reg, reg === "مفتوح" ? "good" : ""));
   const eventStatus = eventCell("حالة الفعالية");
-  eventStatus.append(pill(eventLifecycle(event), ["ملغاة", "مؤجلة"].includes(event.eventStatus) ? "warn" : ""));
+  eventStatus.append(pill(eventLifecycle(event), ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus) ? "warn" : ""));
   const links = eventCell("الروابط", "", "event-links");
   if (event.registrationUrl) links.append(link(event.registrationUrl === event.sourceUrl ? "التسجيل والجهات المشاركة ↗" : "التسجيل ↗", event.registrationUrl));
   if (!event.registrationUrl || event.sourceUrl !== event.registrationUrl) {
@@ -178,21 +185,21 @@ function render() {
     matchesIndicator(event, eventView, today) && normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.registrationStatus, event.eventStatus].join(" ")).includes(term) &&
     (!from || (event.end || event.start) >= from) && (!to || event.start <= to) &&
     (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
-    (!priority || event.priority === priority) && (!registration || registrationLabel(event) === (registration === "لم يبدأ" ? "التسجيل قريباً" : registration))
+    (!priority || event.priority === priority) && (!registration || registrationLabel(event) === registration)
   ).sort(order[sort]);
   byId("rows").replaceChildren(...shown.map(row));
   byId("result-count").textContent = number.format(shown.length) + " نتيجة";
   byId("empty").hidden = shown.length > 0;
   byId("empty").textContent = region
-    ? "لا توجد نتائج موثقة مطابقة في هذه المنطقة ضمن التغطية الحالية."
+    ? "لا توجد نتائج مطابقة ضمن ما رصده الموقع لهذه المنطقة."
     : events.length ? "لا توجد نتائج مطابقة للفلاتر الحالية." : "لا توجد فعاليات قادمة أمكن التحقق منها حالياً.";
 }
 
 function fill(id) {
 
   if (id === "registration") {
-    const states = ["مفتوح", "مغلق", "لم يبدأ", "لم يُعلن عنه", "لا يتطلب التسجيل", "تعذّر التحقق"];
-    byId(id).append(...states.map(state => new Option(state === "لم يبدأ" ? "التسجيل قريباً" : state, state)));
+    const states = ["مفتوح", "مغلق", "التسجيل قريباً", "لم يُعلن موعد التسجيل", "لا يتطلب التسجيل", uncertainRegistration];
+    byId(id).append(...states.map(state => new Option(state, state)));
     return;
   }
   const values = [...new Set(events.map(event => event[id]).filter(Boolean))];
@@ -231,7 +238,7 @@ function showCategoryChart(records) {
   donut.setAttribute("aria-label", "مخطط التصنيفات. استخدم مفاتيح الأسهم أو اضغط على أحد قطاعات الدائرة.");
   donut.setAttribute("aria-describedby", "category-detail");
   const percent = new Intl.NumberFormat("ar-SA", {style:"percent", maximumFractionDigits:1});
-  const palette = ["#007e72","#357da1","#8dbda4","#1d485c","#b18a45","#585d99","#5b956b","#728b9a","#accfd3"];
+  const palette = ["#08796e", "#285a93", "#ac5e21", "#7b416d", "#388356", "#4d4598", "#a43d3d", "#036d92", "#74621d"];
   let fraction = 0;
   const sectors = categories.map(([label, count], index) => {
     const start = fraction;
@@ -241,16 +248,30 @@ function showCategoryChart(records) {
   const detail = element("div", null, "category-detail");
   detail.id = "category-detail";
   detail.setAttribute("role", "status");
+  detail.hidden = true;
   const name = element("strong");
   const figures = element("span");
   detail.append(name, figures);
-  let selected = 0;
+  let selected = -1;
   function show(index) {
     const sector = sectors[index];
-    name.textContent = sector.label;
-    figures.textContent = number.format(sector.count) + " فعالية · " + percent.format(sector.count / records.length);
+    detail.hidden = !sector;
+    if (sector) {
+      name.textContent = sector.label;
+      figures.textContent = number.format(sector.count) + " فعالية · " + percent.format(sector.count / records.length);
+      const angle = (sector.start + sector.end) * Math.PI;
+      const box = donut.getBoundingClientRect();
+      const x = box.width / 2 + Math.sin(angle) * box.width * .47;
+      const y = box.height / 2 - Math.cos(angle) * box.height * .47;
+      const left = Math.min(window.innerWidth - detail.offsetWidth - 8,
+        Math.max(8, box.left + x - detail.offsetWidth / 2));
+      const above = box.top + y >= detail.offsetHeight + 14;
+      detail.style.left = (left - box.left) + "px";
+      detail.style.top = (above ? y - detail.offsetHeight - 7 : y + 7) + "px";
+    }
     donut.style.background = "conic-gradient(" + sectors.map((part, position) =>
-      (position === index ? part.color : part.color + "85") + " " + part.start * 100 + "% " + part.end * 100 + "%"
+      (index < 0 || position === index ? part.color : part.color + "a8")
+      + " " + part.start * 100 + "% " + part.end * 100 + "%"
     ).join(", ") + ")";
   }
   function atPointer(event) {
@@ -270,14 +291,23 @@ function showCategoryChart(records) {
   donut.addEventListener("pointerleave", () => show(selected));
   donut.addEventListener("click", event => {
     const index = event.detail ? atPointer(event) : (selected + 1) % sectors.length;
-    if (index >= 0) selected = index;
+    if (index >= 0) selected = index === selected && event.detail ? -1 : index;
+    show(selected);
+  });
+  donut.addEventListener("blur", () => {
+    selected = -1;
     show(selected);
   });
   donut.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      selected = -1;
+      show(selected);
+      return;
+    }
     const step = {ArrowLeft:1, ArrowDown:1, ArrowRight:-1, ArrowUp:-1}[event.key];
     if (!step) return;
     event.preventDefault();
-    selected = (selected + step + sectors.length) % sectors.length;
+    selected = selected < 0 ? (step > 0 ? 0 : sectors.length - 1) : (selected + step + sectors.length) % sectors.length;
     show(selected);
   });
   sectors.forEach(({label, count, color}, index) => {
@@ -292,10 +322,12 @@ function showCategoryChart(records) {
     item.append(swatch, category, element("b", number.format(count)));
     legend.append(item);
   });
-  show(selected);
+  const ring = element("div", null, "category-ring");
+  ring.append(donut, detail);
   const controls = element("div", null, "category-controls");
-  controls.append(legend, detail);
-  chart.append(donut, controls);
+  controls.append(legend);
+  chart.append(ring, controls);
+  show(selected);
 }
 
 function showOverview(records, data, today) {
@@ -328,7 +360,7 @@ function showRegions(regions, upcoming) {
     byId("region-list").append(tile);
   }
   const unspecified = upcoming.filter(event => !event.region).length;
-  if (unspecified) byId("region-list").after(element("p", "تعذّر التحقق من المنطقة لـ " + number.format(unspecified) + " فعالية.", "scan-note"));
+  if (unspecified) byId("region-list").after(element("p", "المنطقة غير مؤكدة لـ " + number.format(unspecified) + " فعالية.", "scan-note"));
 }
 
 if (page === "overview" && location.hash === "#events") location.replace(root + "events/");
@@ -340,19 +372,13 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
     const data = await response.json();
     today = riyadhDate.format(new Date());
     events = data.events.filter(event => (event.end || event.start) >= today);
-    const active = events.filter(event => !["ملغاة", "مؤجلة"].includes(event.eventStatus));
+    const active = events.filter(event => !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus));
     if (page === "overview") {
       const upcoming = active.filter(event => event.start >= today);
       showOverview(upcoming, data, today);
       showRegions(data.regions, upcoming);
     }
     if (page === "events") {
-      try {
-        const status = await fetch(root + "data/participation.json", { cache: "no-cache" });
-        if (status.ok) registered = new Set((await status.json()).registered);
-      } catch (error) {
-        console.error("تعذّر تحميل حالة مشاركة تالنت سي", error);
-      }
       window.setInterval(() => {
         const day = riyadhDate.format(new Date());
         if (day === today) return;

@@ -34,7 +34,7 @@ def finalize_quality(event, previous, geography):
     if venue:
         event["venue"] = VENUES.get(venue.casefold(), venue)
     review = REVIEWS.get(event["id"], {})
-    if review.get("start") == event["start"]:
+    if review.get("summary") and review.get("start") == event["start"]:
         event["summary"], event["summarySource"] = review["summary"], review["source"]
     original = event.get("summary")
     if original and not mostly_arabic(original):
@@ -54,8 +54,16 @@ def finalize_quality(event, previous, geography):
         else:
             status.setdefault(field, "unverified")
     if event.get("registrationStatus") == UNKNOWN:
-        status.setdefault("registrationStatus", "unannounced" if event.get("manual") else "unverified")
+        status.setdefault("registrationStatus", "unverified")
     elif not event.get("registrationStale"):
         status["registrationStatus"] = "confirmed"
+    old = previous or {}
+    if review.get("scheduleStart") == event["start"]:
+        event["previousSchedule"] = review["previousSchedule"]
+    elif old.get("verifiedAt") and old.get("start") and (old["start"] != event["start"] or (
+            old.get("end") and event.get("end") and old["end"] != event["end"])):
+        event["previousSchedule"] = {"start":old["start"], "end":old.get("end")}
+    elif old.get("previousSchedule"):
+        event["previousSchedule"] = old["previousSchedule"]
     event.pop("governorate", None)
     return event

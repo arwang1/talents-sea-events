@@ -11,7 +11,7 @@ PUBLIC_FIELDS = (
     "id", "name", "start", "end", "region", "city", "venue", "sourceUrl", "source",
     "category", "priority", "summary", "summarySource", "value", "eventStatus",
     "registrationStatus", "registrationUrl", "registrationStale", "fieldStatus",
-    "fieldSources", "verifiedAt", "stale",
+    "fieldSources", "verifiedAt", "stale", "previousSchedule",
 )
 FIELD_KEYS = {"start", "end", "region", "city", "venue", "registrationUrl", "registrationStatus"}
 SOURCE_STATES = {"checked": "مكتمل", "partial": "جزئي", "unavailable": "متعذّر"}
@@ -24,6 +24,12 @@ def public_feed(data):
         for key in ("fieldStatus", "fieldSources"):
             if key in event:
                 event[key] = {field: value for field, value in event[key].items() if field in FIELD_KEYS}
+        if "fieldStatus" in event:
+            event["fieldStatus"] = {field: ("unverified" if status == "unreachable" else status)
+                                    for field, status in event["fieldStatus"].items()}
+        if "previousSchedule" in event:
+            event["previousSchedule"] = {field: event["previousSchedule"][field]
+                                         for field in ("start", "end") if field in event["previousSchedule"]}
         events.append(event)
     return {"updatedAt": data["updatedAt"], "regions": data["regions"], "events": events}
 

@@ -7,9 +7,10 @@ const page = document.body.dataset.page;
 const root = document.body.dataset.root;
 const filters = byId("filters");
 const missing = "تعذّر التحقق";
-const priorities = ["عالية", "متوسطة", "منخفضة"];
+const priorities = ["عالية جداً", "عالية", "متوسطة", "منخفضة"];
 let events = [];
 let loaded = false;
+let registered = new Set();
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -54,7 +55,7 @@ function matchesIndicator(event, view, day) {
   if (!view) return true;
   if (event.start < day || ["ملغاة", "مؤجلة"].includes(event.eventStatus)) return false;
   if (view === "open") return event.registrationStatus === "مفتوح" && !event.registrationStale;
-  if (view === "high") return event.priority === "عالية";
+  if (view === "high") return priorities.slice(0, 2).includes(event.priority);
   if (view === "month") {
     const boundary = new Date(day + "T12:00:00Z");
     boundary.setUTCDate(boundary.getUTCDate() + 30);
@@ -89,11 +90,26 @@ function eventCell(label, value, className = "") {
   return cell;
 }
 
+const riyadhDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Riyadh" });
+
+function remainingDays(event) {
+  if (["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return "";
+  const days = (Date.parse(event.start) - Date.parse(today)) / 86400000;
+  if (days > 0) return "متبقٍ " + number.format(days) + (days >= 3 && days <= 10 ? " أيام" : " يوم");
+  if (days === 0) return "اليوم";
+  return (event.end || event.start) >= today ? "جارية" : "";
+}
+
 function row(event) {
   const tr = element("tr");
   tr.setAttribute("role", "row");
   const title = eventCell("الفعالية", "", "event-name");
   title.append(element("strong", event.name), element("small", event.category));
+  if (registered.has(event.id)) {
+    const badge = pill("🟢 تم التسجيل", "good team-registration");
+    badge.setAttribute("aria-label", "تالنت سي: تم التسجيل");
+    title.append(badge);
+  }
   if (event.stale) title.append(element("small", "آخر تحقق " + timeFormat.format(new Date(event.verifiedAt))));
 
   const summary = eventCell("نبذة عن الفعالية", "", "brief-cell");
@@ -113,6 +129,8 @@ function row(event) {
   const dates = eventCell("التاريخ", dateLabel(event.start), "event-dates");
   if (event.end !== event.start) dates.append(element("small",
     event.end ? "إلى " + dateLabel(event.end) : "النهاية: " + verificationLabel(event, "end")));
+  const countdown = remainingDays(event);
+  if (countdown) dates.append(element("small", countdown, "countdown"));
   const location = eventCell("المنطقة والمدينة", event.region || event.city || verificationLabel(event, "region"));
   if (event.region && event.city && event.region !== event.city) location.append(element("small", event.city));
   if (event.region && !event.city) location.append(element("small", "المدينة: " + verificationLabel(event, "city")));
@@ -125,8 +143,10 @@ function row(event) {
   const eventStatus = eventCell("حالة الفعالية");
   eventStatus.append(pill(eventLifecycle(event), ["ملغاة", "مؤجلة"].includes(event.eventStatus) ? "warn" : ""));
   const links = eventCell("الروابط", "", "event-links");
-  if (event.registrationUrl) links.append(link("التسجيل ↗", event.registrationUrl));
-  links.append(event.sourceUrl ? link("المصدر الرسمي ↗", event.sourceUrl) : element("span", event.source));
+  if (event.registrationUrl) links.append(link(event.registrationUrl === event.sourceUrl ? "التسجيل والجهات المشاركة ↗" : "التسجيل ↗", event.registrationUrl));
+  if (!event.registrationUrl || event.sourceUrl !== event.registrationUrl) {
+    links.append(event.sourceUrl ? link("المصدر الرسمي ↗", event.sourceUrl) : element("span", event.source));
+  }
   const references = [...new Set(Object.values(event.fieldSources || {}))]
     .filter(url => url && url !== event.sourceUrl && url !== event.registrationUrl && url !== event.summarySource);
   if (references.length) {
@@ -135,7 +155,7 @@ function row(event) {
     links.append(more);
   }
   const priority = eventCell("الأولوية");
-  priority.append(pill(event.priority, event.priority === "عالية" ? "warn" : ""));
+  priority.append(pill(event.priority, priorities.slice(0, 2).includes(event.priority) ? "warn" : ""));
   tr.append(title, summary, dates, location, venue, registration, eventStatus, links, priority);
   return tr;
 }
@@ -318,7 +338,7 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
     const response = await fetch(root + "data/events.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("تعذّر تحميل البيانات");
     const data = await response.json();
-    today = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Riyadh" }).format(new Date());
+    today = riyadhDate.format(new Date());
     events = data.events.filter(event => (event.end || event.start) >= today);
     const active = events.filter(event => !["ملغاة", "مؤجلة"].includes(event.eventStatus));
     if (page === "overview") {
@@ -327,6 +347,19 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
       showRegions(data.regions, upcoming);
     }
     if (page === "events") {
+      try {
+        const status = await fetch(root + "data/participation.json", { cache: "no-cache" });
+        if (status.ok) registered = new Set((await status.json()).registered);
+      } catch (error) {
+        console.error("تعذّر تحميل حالة مشاركة تالنت سي", error);
+      }
+      window.setInterval(() => {
+        const day = riyadhDate.format(new Date());
+        if (day === today) return;
+        today = day;
+        events = data.events.filter(event => (event.end || event.start) >= today);
+        render();
+      }, 60000);
       byId("region").append(...data.regions.map(region => new Option(region, region)));
       ["city", "category", "priority", "registration"].forEach(fill);
       const parameters = new URLSearchParams(location.search);

@@ -7,7 +7,7 @@ from datetime import date
 from registration import STATUSES
 
 REQUIRED = {"id", "publish", "name", "organizer", "start", "region", "category", "summary", "evidence"}
-OPTIONAL = {"end", "city", "venue", "governorate", "registrationStatus", "eventStatus", "priority", "value"}
+OPTIONAL = {"end", "city", "venue", "governorate", "registrationStatus", "eventStatus", "priority", "value", "registrationUrl"}
 EVIDENCE = {"official-invitation": "دعوة رسمية اعتمدها مالك الموقع",
             "organizer-email": "إعلان من المنظم اعتمده مالك الموقع"}
 STATES = {"مجدولة", "مؤجلة", "ملغاة", "أُعيدت جدولتها", "غير معلنة"}
@@ -33,7 +33,11 @@ def load_manual(path, today, regions, topics):
             slug = item["id"]
             if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,79}", slug) or slug in identifiers:
                 raise ValueError
-            for field in REQUIRED - {"publish"} | OPTIONAL:
+            registration_url = item.get("registrationUrl")
+            if "registrationUrl" in item and (not isinstance(registration_url, str) or not re.fullmatch(
+                    r"https://jadarat\.sa/JobFairDetails\?JobFairID=[A-Za-z0-9_-]{1,80}={0,2}", registration_url)):
+                raise ValueError
+            for field in REQUIRED - {"publish"} | (OPTIONAL - {"registrationUrl"}):
                 if field not in item:
                     continue
                 value = item[field]
@@ -48,7 +52,7 @@ def load_manual(path, today, regions, topics):
             registration = item.get("registrationStatus", "لم يُعلن عنه")
             status = item.get("eventStatus", "غير معلنة")
             priority = item.get("priority", "متوسطة")
-            if registration not in STATUSES or status not in STATES or priority not in {"عالية", "متوسطة", "منخفضة"}:
+            if registration not in STATUSES or status not in STATES or priority not in {"عالية جداً", "عالية", "متوسطة", "منخفضة"}:
                 raise ValueError
         except (KeyError, TypeError, ValueError):
             raise ValueError(f"السجل اليدوي رقم {index} غير صالح للنشر") from None
@@ -59,8 +63,10 @@ def load_manual(path, today, regions, topics):
         records.append({"id":identifier, "name":item["name"], "start":start.isoformat(),
                         "end":end.isoformat() if end else None, "region":item["region"], "city":item.get("city"),
                         "governorate":item.get("governorate"), "venue":item.get("venue"), "category":item["category"],
-                        "registrationStatus":registration, "registrationUrl":None, "eventStatus":status,
-                        "source":item["organizer"] + " · " + EVIDENCE[item["evidence"]], "sourceUrl":None,
-                        "summary":item["summary"], "summarySource":None, "priority":priority,
+                        "registrationStatus":registration, "registrationUrl":registration_url, "eventStatus":status,
+                        "source":item["organizer"] + " · " + EVIDENCE[item["evidence"]], "sourceUrl":registration_url,
+                        "summary":item["summary"], "summarySource":registration_url, "priority":priority,
                         "value":item.get("value"), "manual":True})
+        if registration_url:
+            records[-1]["fieldSources"] = dict.fromkeys(("start", "end", "venue", "registrationUrl", "registrationStatus"), registration_url)
     return records

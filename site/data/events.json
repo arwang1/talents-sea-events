@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T09:18:59+00:00",
+  "updatedAt": "2026-12-12T09:34:16+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -49,8 +49,12 @@
         "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
         "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
       },
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
-      "stale": false
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
+      "stale": false,
+      "previousSchedule": {
+        "start": "2026-12-20",
+        "end": "2026-12-22"
+      }
     },
     {
       "id": "ceef22c2ba8e56e6",
@@ -78,7 +82,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -108,7 +112,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -138,7 +142,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -204,7 +208,7 @@
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
         "venue": "https://onegiantleap.com/attend/2027-tickets"
       },
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -233,7 +237,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -263,7 +267,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -293,8 +297,12 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
-      "stale": false
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
+      "stale": false,
+      "previousSchedule": {
+        "start": "2026-10-26",
+        "end": "2026-10-29"
+      }
     },
     {
       "id": "134bd5a506d01dcc",
@@ -323,7 +331,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     },
     {
@@ -358,7 +366,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-12T09:18:59+00:00",
+      "verifiedAt": "2026-12-12T09:34:16+00:00",
       "stale": false
     }
   ]

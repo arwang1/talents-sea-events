@@ -212,3 +212,8 @@ button.donut::before,button.donut strong{pointer-events:none}
 
 .filters [hidden]{display:none}
 .pill.finished{background:#e8edf0;color:#34434e}
+
+.overview-intro{flex-basis:100%;max-width:72ch;margin:0;color:var(--muted);line-height:1.75}
+.overview-note{margin:1.2rem 0 0;color:var(--muted);font-size:.8rem}
+@media(min-width:1140px){.executive-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:801px) and (max-width:1139px){.executive-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}

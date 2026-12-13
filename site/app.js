@@ -4,7 +4,9 @@ const timeFormat = new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeS
 const number = new Intl.NumberFormat("ar-SA");
 const collator = new Intl.Collator("ar", { numeric: true });
 const page = document.body.dataset.page;
-const archiveView = page === "events" && new URLSearchParams(location.search).get("view") === "archive";
+const requestedView = new URLSearchParams(location.search).get("view");
+const archiveView = page === "events" && requestedView === "archive";
+const combinedView = page === "events" && requestedView === "all";
 const root = document.body.dataset.root;
 const filters = byId("filters");
 const missing = "غير محدد";
@@ -156,7 +158,7 @@ function row(event) {
   registration.append(pill(reg, reg === "مفتوح" ? "good" : ""));
   const eventStatus = eventCell("حالة الفعالية");
   const lifecycle = archiveView ? "منتهية" : eventLifecycle(event);
-  const lifecycleClass = archiveView ? "finished"
+  const lifecycleClass = lifecycle === "منتهية" ? "finished"
     : ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus) ? "warn" : "";
   eventStatus.append(pill(lifecycle, lifecycleClass));
   const links = eventCell("الروابط", "", "event-links");
@@ -239,6 +241,7 @@ function groupCounts(records, key, labels = []) {
 function showCategoryChart(records) {
   const categories = groupCounts(records, "category").sort((a, b) => b[1] - a[1]);
   const chart = byId("category-chart");
+  chart.replaceChildren();
   const donut = element(categories.length ? "button" : "div", null, "donut");
   const total = element("strong", number.format(records.length));
   donut.append(total);
@@ -328,7 +331,7 @@ function showCategoryChart(records) {
     const item = element("li");
     const swatch = element("i");
     swatch.style.backgroundColor = color;
-    const category = eventLink(label, {category:label});
+    const category = eventLink(label, {view:"all", category:label});
     category.addEventListener("focus", () => show(index));
     category.addEventListener("mouseenter", () => show(index));
     category.addEventListener("mouseleave", () => show(selected));
@@ -344,12 +347,16 @@ function showCategoryChart(records) {
   show(selected);
 }
 
-function showOverview(records, data, today) {
+function showOverview(records, archive, data, today) {
   for (const view of Object.keys(indicatorLabels)) {
     byId("count-" + view).textContent = number.format(records.filter(event => matchesIndicator(event, view, today)).length);
   }
   byId("updated").textContent = "آخر تحديث · " + timeFormat.format(new Date(data.updatedAt)) + " بتوقيت الرياض";
-  showCategoryChart(records);
+  byId("count-archive").textContent = number.format(archive.length);
+  const combined = [...records, ...archive];
+  showCategoryChart(combined);
+  showRegions(data.regions, combined);
+  byId("upcoming-list").replaceChildren();
   for (const event of [...records].sort((a,b) => a.start.localeCompare(b.start)).slice(0, 3)) {
     const item = element("article", null, "upcoming-item");
     const text = element("div");
@@ -360,21 +367,25 @@ function showOverview(records, data, today) {
   if (!records.length) byId("upcoming-list").append(element("p", "لا توجد فعاليات قادمة مؤكدة.", "empty"));
 }
 
-function showRegions(regions, upcoming) {
-  for (const [region, count] of groupCounts(upcoming, "region", regions)) {
-    if (region === missing) continue;
-    const tile = eventLink("", {region});
+function showRegions(regions, records) {
+  const knownRegions = new Set(regions);
+  const counts = new Map(groupCounts(records, "region", regions));
+  const list = byId("region-list");
+  list.replaceChildren();
+  for (const region of regions) {
+    const count = counts.get(region);
+    const tile = eventLink("", {view:"all", region});
     tile.className = "region-tile";
     const icon = element("span", "location_on", "icon metric-icon");
     icon.setAttribute("aria-hidden", "true");
     const text = element("span");
     text.append(element("strong", region));
-    tile.setAttribute("aria-label", region + " · " + number.format(count) + " فعالية قادمة");
+    tile.setAttribute("aria-label", region + " · " + number.format(count) + " فعالية قادمة ومنتهية");
     tile.append(icon, text, element("b", number.format(count)));
-    byId("region-list").append(tile);
+    list.append(tile);
   }
-  const unspecified = upcoming.filter(event => !event.region).length;
-  if (unspecified) byId("region-list").after(element("p", "المنطقة غير مؤكدة لـ " + number.format(unspecified) + " فعالية.", "scan-note"));
+  const unspecified = records.filter(event => !knownRegions.has(event.region)).length;
+  byId("unconfirmed-region-count").textContent = "فعاليات المنطقة غير المؤكدة · " + number.format(unspecified);
 }
 
 if (page === "overview" && location.hash === "#events") location.replace(root + "events/");
@@ -385,30 +396,36 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
     if (!response.ok) throw new Error("تعذّر تحميل البيانات");
     const data = await response.json();
     today = riyadhDate.format(new Date());
-    const matchingEvents = () => {
-      if (!archiveView) return data.events.filter(event => (event.end || event.start) >= today);
-      const records = new Map((data.archivedEvents || []).map(event => [event.id, event]));
-      for (const event of data.events) {
-        if ((event.end || event.start) < today && !event.provisional && !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) records.set(event.id, event);
+    const currentRecords = [...new Map(data.events.map(event => [event.id, event])).values()];
+    const nonHeld = new Set(["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"]);
+    const collections = () => {
+      const current = currentRecords.filter(event => (event.end || event.start) >= today);
+      const upcoming = current.filter(event => !event.provisional && !nonHeld.has(event.eventStatus) && event.start >= today);
+      const archived = new Map((data.archivedEvents || []).map(event => [event.id, event]));
+      for (const event of currentRecords) {
+        if ((event.end || event.start) < today && !event.provisional && !nonHeld.has(event.eventStatus)) archived.set(event.id, event);
+        else archived.delete(event.id);
       }
-      return [...records.values()];
+      return {current, upcoming, archive:[...archived.values()]};
     };
-    events = matchingEvents();
-    const active = events.filter(event => !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus));
-    if (page === "overview") {
-      const upcoming = active.filter(event => !event.provisional && event.start >= today);
-      showOverview(upcoming, data, today);
-      showRegions(data.regions, upcoming);
-    }
-    if (page === "events") {
-      window.setInterval(() => {
-        const day = riyadhDate.format(new Date());
-        if (day === today) return;
-        today = day;
-        events = matchingEvents();
-        if (archiveView) ["year", "city", "category", "priority"].forEach(fill);
+    const refresh = () => {
+      const {current, upcoming, archive} = collections();
+      if (page === "overview") showOverview(upcoming, archive, data, today);
+      else events = combinedView ? [...upcoming, ...archive] : archiveView ? archive : current;
+    };
+    refresh();
+    window.setInterval(() => {
+      const day = riyadhDate.format(new Date());
+      if (day === today) return;
+      today = day;
+      refresh();
+      if (page === "events") {
+        if (archiveView) fill("year");
+        ["city", "category", "priority"].forEach(fill);
         render();
-      }, 60000);
+      }
+    }, 60000);
+    if (page === "events") {
       byId("region").append(...data.regions.map(region => new Option(region, region)));
       ["city", "category", "priority", "registration"].forEach(fill);
       const parameters = new URLSearchParams(location.search);
@@ -422,6 +439,10 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
         byId("archive-year").hidden = false;
         byId("sort").value = "latest";
         fill("year");
+      }
+      if (combinedView) {
+        byId("events-title").textContent = "الفعاليات القادمة والمنتهية";
+        byId("events-description").textContent = "تشمل نتائج الجدول الفعاليات القادمة والفعاليات المحفوظة في الأرشيف.";
       }
       const view = parameters.get("view");
       eventView = Object.hasOwn(indicatorLabels, view) ? view : "";
@@ -447,8 +468,8 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
       filters.addEventListener("reset", () => {
         eventView = "";
         activeView.hidden = true;
-        if (!archiveView) parameters.delete("view");
-        history.replaceState(null, "", location.pathname + (archiveView ? "?view=archive" : ""));
+        if (!archiveView && !combinedView) parameters.delete("view");
+        history.replaceState(null, "", location.pathname + (archiveView || combinedView ? "?view=" + requestedView : ""));
         requestAnimationFrame(render);
       });
       loaded = true;

@@ -9,6 +9,14 @@ const filters = byId("filters");
 const missing = "غير محدد";
 const uncertainRegistration = "حالة التسجيل غير مؤكدة";
 const priorities = ["عالية جداً", "عالية", "متوسطة", "منخفضة"];
+const provisionalForum = {
+  name: "ملتقى الوظائف في خدمة ضيوف الرحمن",
+  category: "التوظيف والمسار المهني",
+  start: "2027-01-17",
+  end: "2027-01-19",
+  sourceUrl: "https://mawsimi.hajjconfex.com/",
+  provisional: true
+};
 let events = [];
 let loaded = false;
 
@@ -53,7 +61,7 @@ let today = "";
 
 function matchesIndicator(event, view, day) {
   if (!view) return true;
-  if (event.start < day || ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return false;
+  if (event.provisional || event.start < day || ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return false;
   if (view === "open") return event.registrationStatus === "مفتوح" && !event.registrationStale;
   if (view === "high") return priorities.slice(0, 2).includes(event.priority);
   if (view === "month") {
@@ -80,6 +88,7 @@ function registrationLabel(event) {
 }
 
 function eventLifecycle(event) {
+  if (event.provisional) return "موعد مبدئي";
   if (["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return event.eventStatus;
   if ((event.end || event.start) < today) return "منتهية";
   if (event.start <= today) return "جارية بحسب الموعد";
@@ -96,6 +105,7 @@ function eventCell(label, value, className = "") {
 const riyadhDate = new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone: "Asia/Riyadh" });
 
 function remainingDays(event) {
+  if (event.provisional) return "";
   if (["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return "";
   const days = (Date.parse(event.start) - Date.parse(today)) / 86400000;
   if (days > 0) return "متبقٍ " + number.format(days) + (days >= 3 && days <= 10 ? " أيام" : " يوم");
@@ -162,7 +172,7 @@ function row(event) {
     links.append(more);
   }
   const priority = eventCell("الأولوية");
-  priority.append(pill(event.priority, priorities.slice(0, 2).includes(event.priority) ? "warn" : ""));
+  priority.append(pill(event.priority || "غير محددة", priorities.slice(0, 2).includes(event.priority) ? "warn" : ""));
   tr.append(title, summary, dates, location, venue, registration, eventStatus, links, priority);
   return tr;
 }
@@ -179,7 +189,8 @@ function render() {
     region: (a, b) => collator.compare(a.region || "", b.region || ""),
     city: (a, b) => collator.compare(a.city || "", b.city || ""),
     category: (a, b) => collator.compare(a.category, b.category),
-    priority: (a, b) => priorities.indexOf(a.priority) - priorities.indexOf(b.priority)
+    priority: (a, b) => (a.priority ? priorities.indexOf(a.priority) : priorities.length) -
+      (b.priority ? priorities.indexOf(b.priority) : priorities.length)
   };
   const shown = events.filter(event =>
     matchesIndicator(event, eventView, today) && normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.registrationStatus, event.eventStatus].join(" ")).includes(term) &&
@@ -379,11 +390,16 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
       showRegions(data.regions, upcoming);
     }
     if (page === "events") {
+      const pageEvents = data.events.some(event =>
+        event.sourceUrl?.replace(/\/$/, "") === provisionalForum.sourceUrl.slice(0, -1) ||
+        normalize(event.name).includes(normalize(provisionalForum.name))
+      ) ? data.events : [...data.events, provisionalForum];
+      events = pageEvents.filter(event => (event.end || event.start) >= today);
       window.setInterval(() => {
         const day = riyadhDate.format(new Date());
         if (day === today) return;
         today = day;
-        events = data.events.filter(event => (event.end || event.start) >= today);
+        events = pageEvents.filter(event => (event.end || event.start) >= today);
         render();
       }, 60000);
       byId("region").append(...data.regions.map(region => new Option(region, region)));

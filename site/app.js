@@ -4,6 +4,7 @@ const timeFormat = new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeS
 const number = new Intl.NumberFormat("ar-SA");
 const collator = new Intl.Collator("ar", { numeric: true });
 const page = document.body.dataset.page;
+const archiveView = page === "events" && new URLSearchParams(location.search).get("view") === "archive";
 const root = document.body.dataset.root;
 const filters = byId("filters");
 const missing = "غير محدد";
@@ -154,7 +155,10 @@ function row(event) {
   const reg = registrationLabel(event);
   registration.append(pill(reg, reg === "مفتوح" ? "good" : ""));
   const eventStatus = eventCell("حالة الفعالية");
-  eventStatus.append(pill(eventLifecycle(event), ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus) ? "warn" : ""));
+  const lifecycle = archiveView ? "منتهية" : eventLifecycle(event);
+  const lifecycleClass = archiveView ? "finished"
+    : ["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus) ? "warn" : "";
+  eventStatus.append(pill(lifecycle, lifecycleClass));
   const links = eventCell("الروابط", "", "event-links");
   if (event.registrationUrl) links.append(link(event.registrationUrl === event.sourceUrl ? "التسجيل والجهات المشاركة ↗" : "التسجيل ↗", event.registrationUrl));
   if (!event.registrationUrl || event.sourceUrl !== event.registrationUrl) {
@@ -175,8 +179,8 @@ function row(event) {
 
 function render() {
   if (!loaded) return;
-  const { query, from, to, region, city, category, priority, registration, sort } = Object.fromEntries(
-    ["query", "from", "to", "region", "city", "category", "priority", "registration", "sort"].map(id => [id, byId(id).value])
+  const { query, from, to, region, city, category, priority, registration, sort, year } = Object.fromEntries(
+    ["query", "from", "to", "region", "city", "category", "priority", "registration", "sort", "year"].map(id => [id, byId(id).value])
   );
   const term = normalize(query.trim());
   const order = {
@@ -191,7 +195,7 @@ function render() {
   const shown = events.filter(event =>
     matchesIndicator(event, eventView, today) && normalize([event.name, event.summary, event.region, event.city, event.venue, event.category, event.source, event.value, event.registrationStatus, event.eventStatus].join(" ")).includes(term) &&
     (!from || (event.end || event.start) >= from) && (!to || event.start <= to) &&
-    (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
+    (!year || event.start.startsWith(year + "-")) && (!region || event.region === region) && (!city || event.city === city) && (!category || event.category === category) &&
     (!priority || event.priority === priority) && (!registration || registrationLabel(event) === registration)
   ).sort(order[sort]);
   byId("rows").replaceChildren(...shown.map(row));
@@ -199,7 +203,7 @@ function render() {
   byId("empty").hidden = shown.length > 0;
   byId("empty").textContent = region
     ? "لا توجد نتائج مطابقة ضمن ما رصده الموقع لهذه المنطقة."
-    : events.length ? "لا توجد نتائج مطابقة للفلاتر الحالية." : "لا توجد فعاليات قادمة أمكن التحقق منها حالياً.";
+    : events.length ? "لا توجد نتائج مطابقة للفلاتر الحالية." : archiveView ? "لا توجد فعاليات مؤرشفة." : "لا توجد فعاليات قادمة أمكن التحقق منها حالياً.";
 }
 
 function fill(id) {
@@ -209,9 +213,12 @@ function fill(id) {
     byId(id).append(...states.map(state => new Option(state, state)));
     return;
   }
-  const values = [...new Set(events.map(event => event[id]).filter(Boolean))];
+  const values = [...new Set(events.map(event => id === "year" ? event.start.slice(0, 4) : event[id]).filter(Boolean))];
   values.sort(id === "priority" ? (a, b) => priorities.indexOf(a) - priorities.indexOf(b) : collator.compare);
-  byId(id).append(...values.map(value => new Option(value, value)));
+  const select = byId(id);
+  const selected = select.value;
+  select.replaceChildren(select.options[0], ...values.map(value => new Option(value, value)));
+  if (values.includes(selected)) select.value = selected;
 }
 
 function eventLink(label, parameters) {
@@ -378,7 +385,15 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
     if (!response.ok) throw new Error("تعذّر تحميل البيانات");
     const data = await response.json();
     today = riyadhDate.format(new Date());
-    events = data.events.filter(event => (event.end || event.start) >= today);
+    const matchingEvents = () => {
+      if (!archiveView) return data.events.filter(event => (event.end || event.start) >= today);
+      const records = new Map((data.archivedEvents || []).map(event => [event.id, event]));
+      for (const event of data.events) {
+        if ((event.end || event.start) < today && !event.provisional && !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) records.set(event.id, event);
+      }
+      return [...records.values()];
+    };
+    events = matchingEvents();
     const active = events.filter(event => !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus));
     if (page === "overview") {
       const upcoming = active.filter(event => !event.provisional && event.start >= today);
@@ -390,12 +405,24 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
         const day = riyadhDate.format(new Date());
         if (day === today) return;
         today = day;
-        events = data.events.filter(event => (event.end || event.start) >= today);
+        events = matchingEvents();
+        if (archiveView) ["year", "city", "category", "priority"].forEach(fill);
         render();
       }, 60000);
       byId("region").append(...data.regions.map(region => new Option(region, region)));
       ["city", "category", "priority", "registration"].forEach(fill);
       const parameters = new URLSearchParams(location.search);
+      if (archiveView) {
+        document.title = "أرشيف الفعاليات | Talents Sea – Events Hub";
+        byId("events-heading").textContent = "أرشيف الفعاليات";
+        byId("events-title").textContent = "الفعاليات المنتهية";
+        byId("events-description").textContent = "النسخ السابقة من الفعاليات التي وثّقها الرصد.";
+        byId("events-nav").removeAttribute("aria-current");
+        byId("archive-nav").setAttribute("aria-current", "page");
+        byId("archive-year").hidden = false;
+        byId("sort").value = "latest";
+        fill("year");
+      }
       const view = parameters.get("view");
       eventView = Object.hasOwn(indicatorLabels, view) ? view : "";
       const activeView = byId("active-view");
@@ -409,7 +436,7 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
         render();
         byId("result-count").focus();
       });
-      for (const id of ["query", "region", "category"]) {
+      for (const id of ["query", "region", "category", "year"]) {
         const input = byId(id);
         const value = parameters.get(id);
         if (value && (!input.options || [...input.options].some(option => option.value === value))) input.value = value;
@@ -420,8 +447,8 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
       filters.addEventListener("reset", () => {
         eventView = "";
         activeView.hidden = true;
-        parameters.delete("view");
-        history.replaceState(null, "", location.pathname);
+        if (!archiveView) parameters.delete("view");
+        history.replaceState(null, "", location.pathname + (archiveView ? "?view=archive" : ""));
         requestAnimationFrame(render);
       });
       loaded = true;

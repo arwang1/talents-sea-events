@@ -641,5 +641,17 @@
     "searchAccounts": [
       "https://www.linkedin.com/company/association-for-talent-development/"
     ]
+  },
+  {
+    "name": "جامعة الأميرة نورة بنت عبدالرحمن",
+    "url": "https://www.pnu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "جامعة الإمام محمد بن سعود الإسلامية",
+    "url": "https://imamu.edu.sa/",
+    "format": "official",
+    "scopeRegion": "الرياض"
   }
 ]

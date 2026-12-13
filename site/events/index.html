@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../style.css">
-  <script src="../app.js?v=20261213b" defer></script>
+  <link rel="stylesheet" href="../style.css?v=20261213archive">
+  <script src="../app.js?v=20261213archive" defer></script>
 </head>
 <body data-page="events" data-root="../">
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -17,18 +17,20 @@
     <a href="../" class="brand"><span class="logo" aria-hidden="true">≋</span><span dir="ltr">Talents Sea<small>EVENTS HUB</small><small class="brand-credit">By Arwa Alnuqaydan</small></span></a>
     <nav aria-label="التنقل الرئيسي">
       <a href="../"><span class="icon" aria-hidden="true">dashboard</span><span>النظرة العامة</span></a>
-      <a href="../events/" aria-current="page"><span class="icon" aria-hidden="true">calendar_month</span><span>الفعاليات</span></a>
+      <a href="../events/" id="events-nav" aria-current="page"><span class="icon" aria-hidden="true">calendar_month</span><span>الفعاليات</span></a>
+      <a href="../events/?view=archive" id="archive-nav"><span class="icon" aria-hidden="true">history</span><span>أرشيف الفعاليات</span></a>
     </nav>
     <div class="side-note"><span class="icon" aria-hidden="true">public</span> المملكة العربية السعودية</div>
   </aside>
   <main id="main">
-    <header class="page-header"><h1>الفعاليات</h1></header>
+    <header class="page-header"><h1 id="events-heading">الفعاليات</h1></header>
     <p id="load-error" class="panel empty" role="alert" hidden></p>
 
-      <div class="section-heading"><div><h2>دليل الفعاليات</h2><p>بيانات الفعاليات من صفحات الجهات المنظمة.</p></div><span id="result-count" tabindex="-1" class="count" aria-live="polite"></span></div>
+      <div class="section-heading"><div><h2 id="events-title">دليل الفعاليات</h2><p id="events-description">بيانات الفعاليات من صفحات الجهات المنظمة.</p></div><span id="result-count" tabindex="-1" class="count" aria-live="polite"></span></div>
       <div class="panel">
         <form class="filters" id="filters" role="search">
           <label class="search">بحث<input id="query" type="search" placeholder="اسم الفعالية أو محاورها أو موقعها"></label>
+          <label id="archive-year" hidden>السنة<select id="year"><option value="">كل السنوات</option></select></label>
           <label>من تاريخ<input type="date" id="from"></label>
           <label>إلى تاريخ<input type="date" id="to"></label>
           <label>المنطقة<select id="region"><option value="">كل المناطق</option></select></label>

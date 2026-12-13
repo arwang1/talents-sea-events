@@ -18,8 +18,7 @@ SOURCE_STATES = {"checked": "مكتمل", "partial": "جزئي", "unavailable": 
 
 
 def public_feed(data):
-    events = []
-    for item in data["events"]:
+    def public_event(item):
         event = {key: item[key] for key in PUBLIC_FIELDS if key in item}
         for key in ("fieldStatus", "fieldSources"):
             if key in event:
@@ -30,8 +29,10 @@ def public_feed(data):
         if "previousSchedule" in event:
             event["previousSchedule"] = {field: event["previousSchedule"][field]
                                          for field in ("start", "end") if field in event["previousSchedule"]}
-        events.append(event)
-    return {"updatedAt": data["updatedAt"], "regions": data["regions"], "events": events}
+        return event
+    return {"updatedAt": data["updatedAt"], "regions": data["regions"],
+            "events": [public_event(item) for item in data["events"]],
+            "archivedEvents": [public_event(item) for item in data.get("archivedEvents", [])]}
 
 
 def write_json(path, data):
@@ -95,6 +96,7 @@ if __name__ == "__main__":
     elif mode == "seed":
         public = json.loads(Path("site/data/events.json").read_text())
         data["events"] = public["events"]
+        data["archivedEvents"] = public.get("archivedEvents", [])
         write_json(Path(dest), data)
     elif mode == "admin":
         Path(dest).write_text(dashboard(data))

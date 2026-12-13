@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 
 from discovery import EVENT_PATH, discover, host, page_key, rank_indexed, relevant_page, render, search_web, official_accounts
 from editorial import enrich
+from event_archive import archive_events, edition_id
 from eligibility import COMPANY_ACCESS, exclusion, participation_mode
 from documents import announcement, calendar_events, dates, ocr_image, pdf_text
 from registration import UNKNOWN, normalized_status, read_status
@@ -1041,6 +1042,8 @@ def review_event_details(event, previous):
 def equivalent(left, right):
     if left["id"] == right["id"]:
         return True
+    if left["start"][:4] != right["start"][:4]:
+        return False
     left_name = normalized(re.sub(r"20\d{2}", "", left["name"]))
     right_name = normalized(re.sub(r"20\d{2}", "", right["name"]))
     if left_name != right_name:
@@ -1119,8 +1122,12 @@ def main():
     old = json.loads(history_file.read_text()) if history_file.exists() else {}
     known = {event["id"]:event for event in old.get("events", [])}
     public_path = ROOT / "site/data/events.json"
-    if history_file != public_path and public_path.is_file():
-        retain_published_editions(known, json.loads(public_path.read_text()))
+    previous_public = json.loads(public_path.read_text()) if public_path.is_file() else {}
+    if history_file != public_path:
+        retain_published_editions(known, previous_public)
+    archive_path = ROOT / "scripts/archive-events.json"
+    archive_seed = json.loads(archive_path.read_text()) if archive_path.exists() else []
+    saved_archive = {event["id"]:event for event in [*previous_public.get("archivedEvents", []), *old.get("archivedEvents", [])]}
     for event in known.values():
         event["registrationStatus"] = normalized_status(event.get("registrationStatus"))
         if not event.get("region"):
@@ -1318,9 +1325,13 @@ def main():
     latest, history = {}, old.get("changes", [])
     for records, _, _ in [(manual, {}, set()), *results]:
         for event in records:
+            prior_edition = known.get(event["id"]) or saved_archive.get(event["id"])
+            if not event.get("manual"):
+                event["id"] = edition_id(event, prior_edition, TODAY)
             if any(equivalent(event, saved) for saved in latest.values()):
                 continue
-            previous = known.get(event["id"]) or next((item for item in known.values() if equivalent(event, item)), None)
+            previous = known.get(event["id"]) or next((item for item in known.values()
+                if not (item is prior_edition and event["id"] != item["id"]) and equivalent(event, item)), None)
             if previous:
                 if not event.get("manual") and not previous.get("manual"):
                     event["id"] = previous["id"]
@@ -1375,12 +1386,14 @@ def main():
         finalize_quality(event, known.get(event["id"]), geography)
     include_provisional_events(latest, known, excluded, sources)
     apply_approved_details(latest, excluded, sources)
+    archived = archive_events(archive_seed, list(saved_archive.values()), {**{event["id"]:event for event in previous_public.get("events", [])}, **known},
+                              latest, excluded, TODAY, lambda event: not exclusion(event, REVIEWS.get(event["id"])))
     event_rejections = Counter(audit.get("eventRejections", {}))
     for report in reports:
         event_rejections.update(report.get("eventRejections", {}))
     event_rejections.update(reason for _, reason in excluded.values())
     result = {"updatedAt":STAMP, "events":sorted(latest.values(), key=lambda x: (x["start"], x["name"])),
-              "changes":history[:120], "sources":reports, "discoveredSources":active,
+              "archivedEvents":archived, "changes":history[:120], "sources":reports, "discoveredSources":active,
               "regions":list(REGIONS), "search":search_report, "eventRejections":dict(event_rejections),
               "discoveredEvents":sum(change["at"] == STAMP and change["type"] == "new" for change in history)}
     DATA.parent.mkdir(parents=True, exist_ok=True)

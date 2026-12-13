@@ -13,6 +13,7 @@ from urllib.error import HTTPError
 import update
 from discovery import account_match, daily_queries, discover, rank_indexed, relevant_page, search_web
 from editorial import enrich
+from event_archive import archive_events, edition_id
 from eligibility import exclusion, participation_mode
 from documents import announcement, calendar_events, dates
 from reserve_search import reserve
@@ -39,7 +40,7 @@ class MonitoringTests(unittest.TestCase):
                         "fieldSources": {"venue": "https://example.gov.sa/", "privateReport": "details"}}],
         }
         feed = public_feed(data)
-        self.assertEqual(set(feed), {"updatedAt", "regions", "events"})
+        self.assertEqual(set(feed), {"updatedAt", "regions", "events", "archivedEvents"})
         self.assertEqual(feed["events"], [{"name": "Event", "start": "2026-12-30",
                                            "fieldSources": {"venue": "https://example.gov.sa/"}}])
 
@@ -399,6 +400,27 @@ class MonitoringTests(unittest.TestCase):
             manual.write_text(json.dumps([{**entry, "summary":"https://example.org/private"}]))
             with self.assertRaisesRegex(ValueError, "رقم 1"):
                 load_manual(manual, date(2026, 12, 10), update.REGIONS, update.TOPICS)
+
+    def test_archive_retains_completed_edition_and_keeps_next_edition_distinct(self):
+        today = date(2026, 12, 13)
+        old = {"id":"career-series", "name":"ملتقى التوظيف 2026", "start":"2026-09-01", "end":"2026-09-02"}
+        future = {**old, "name":"ملتقى التوظيف 2027", "start":"2027-01-12", "end":"2027-01-13"}
+        future["id"] = edition_id(future, old, today)
+        self.assertNotEqual(future["id"], old["id"])
+        self.assertFalse(update.equivalent(old, future))
+        moved = {**old, "start":"2026-09-15", "end":"2026-09-16"}
+        self.assertEqual(edition_id(moved, old, today), old["id"])
+        cancelled = {**old, "id":"cancelled", "eventStatus":"ملغاة"}
+        ongoing = {**old, "id":"last-day", "end":"2026-12-13"}
+        known = {old["id"]:old, cancelled["id"]:cancelled, ongoing["id"]:ongoing}
+        latest = {future["id"]:future}
+        first = archive_events([], [], known, latest, {}, today, lambda _: True)
+        self.assertEqual(first, [old])
+        self.assertEqual(archive_events([], first, {}, latest, {}, today, lambda _: True), [old])
+        feed = public_feed({"updatedAt":"", "regions":[], "events":[future],
+                            "archivedEvents":[{**old, "participationStatus":"تم التسجيل"}]})
+        self.assertNotIn("participationStatus", feed["archivedEvents"][0])
+        self.assertEqual(feed["events"][0]["id"], future["id"])
 
     def test_provisional_listing_keeps_id_when_organizer_confirms_details(self):
         source = update.PROVISIONAL_SOURCES["mawsimi.hajjconfex.com"]

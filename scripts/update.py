@@ -34,8 +34,9 @@ from quality import DETAIL_ROUTES, REVIEWS, finalize_quality
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("TALENTS_MONITOR_STATE", ROOT / ".monitor-state.json"))
 ORGANIZER_EDITIONS = {
-    page_key(source["url"]):source for source in json.loads((ROOT / "scripts/sources.json").read_text())
+    page_key(url):source for source in json.loads((ROOT / "scripts/sources.json").read_text())
     if source.get("format") == "organizer-edition"
+    for url in [source["url"], *source.get("alternatives", [])]
 }
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("Asia/Riyadh")).date()
@@ -827,6 +828,20 @@ def scan(source, known, trusted_hosts):
             records.extend(extract(page, source, known, rejected))
         except (ValueError, TypeError, OverflowError, AttributeError) as error:
             note(page.url, error)
+    if mode == "organizer-edition" and not records:
+        for endpoint in source.get("alternatives", []):
+            if page_key(endpoint) in {page_key(item.url) for item in pages}:
+                continue
+            try:
+                alternative = load_page(endpoint)
+                pages.append(alternative)
+                if endpoint not in alternatives:
+                    alternatives.append(endpoint)
+                records = extract(alternative, source, known, rejected)
+                if records:
+                    break
+            except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError) as error:
+                note(endpoint, error)
     if mode == "official" and source.get("dynamic") and not records:
         for original in [page for page in pages if page.url in source.get("renderPages", [])][:2]:
             try:

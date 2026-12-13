@@ -516,15 +516,20 @@
   },
   {
     "name": "مبادرة القدرات البشرية",
-    "url": "https://humancapabilityinitiative.org/en",
+    "url": "https://www.humancapabilityinitiative.org/ar",
+    "alternatives": [
+      "https://humancapabilityinitiative.org/en",
+      "https://www.humancapabilityinitiative.org/en",
+      "https://humancapabilityinitiative.org/ar"
+    ],
     "key": "hci-official",
     "eventName": "مؤتمر مبادرة القدرات البشرية {year}",
     "category": "الشراكات",
-    "editionEvidence": "^HUMAN CAPABILITY INITIATIVE \\(HCI\\) 20\\d{2}$",
-    "dateEvidence": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s+April\\s+20\\d{2}$",
-    "venueEvidence": "King Abdulaziz International Conference Center",
+    "editionEvidence": "^(?:HUMAN CAPABILITY INITIATIVE|مبادرة القدرات البشرية) \\(HCI\\) 20\\d{2}$",
+    "dateEvidence": "(?:^\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s+April\\s+20\\d{2}$|سيعقد بتاريخ.*(?:أبريل|ابريل) 20\\d{2})",
+    "venueEvidence": "King Abdulaziz International Conference Center|مركز الملك عبدالعزيز الدولي للمؤتمرات",
     "venueLabel": "مركز الملك عبدالعزيز الدولي للمؤتمرات",
-    "ticket": "https://registration.humancapabilityinitiative.org/en/join/hci-attendee",
+    "ticket": "https://registration.humancapabilityinitiative.org/ar/join/hci-attendee",
     "format": "organizer-edition",
     "scopeRegion": "الرياض"
   },

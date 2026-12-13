@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T07:21:44+00:00",
+  "updatedAt": "2026-12-13T07:31:41+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -49,7 +49,7 @@
         "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
         "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
       },
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-12-20",
@@ -61,12 +61,29 @@
       "name": "ملتقى الوظائف في خدمة ضيوف الرحمن",
       "start": "2027-01-17",
       "end": "2027-01-19",
+      "hijriDateLabel": "9–11 شعبان 1448هـ",
+      "region": "مكة المكرمة",
+      "city": "مكة المكرمة",
+      "venue": "جامعة أم القرى، قاعة الملك سعود بن عبدالعزيز",
+      "venueUrl": "https://maps.app.goo.gl/J8L2bb1ALLBnf7cs7?g_st=iw",
       "sourceUrl": "https://mawsimi.hajjconfex.com/",
       "source": "ملتقى الوظائف في خدمة ضيوف الرحمن",
       "category": "التوظيف والمسار المهني",
-      "eventStatus": "غير معلنة",
+      "priority": "عالية جداً",
+      "summary": "ملتقى يجمع الجهات الحكومية والشركات والمؤسسات التعليمية والتدريبية لربط الكفاءات الوطنية بفرص العمل في قطاع الحج والعمرة، وتهيئتها بالتدريب وفق احتياجات جهات التشغيل.",
+      "value": "فرصة لتالنت سي للتواصل مع جهات التوظيف والتشغيل في قطاع الحج والعمرة، وبناء شراكات لاستقطاب الكفاءات الوطنية وتأهيلها، والتعرّف إلى احتياجات التوظيف الموسمي.",
+      "eventStatus": "مجدولة",
       "registrationStatus": "لم يُعلن عنه",
-      "provisional": true
+      "fieldStatus": {
+        "region": "unverified",
+        "city": "unverified",
+        "venue": "unverified",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "stale": false,
+      "provisional": false
     },
     {
       "id": "ceef22c2ba8e56e6",
@@ -94,7 +111,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -125,7 +142,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false
     },
     {
@@ -155,7 +172,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -186,7 +203,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -253,7 +270,7 @@
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
         "venue": "https://onegiantleap.com/attend/2027-tickets"
       },
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -313,7 +330,7 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -344,7 +361,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -375,7 +392,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -406,7 +423,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -437,7 +454,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false
     },
     {
@@ -467,7 +484,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-10-26",
@@ -502,7 +519,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     },
@@ -538,7 +555,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-13T07:21:44+00:00",
+      "verifiedAt": "2026-12-13T07:31:41+00:00",
       "stale": false,
       "provisional": false
     }

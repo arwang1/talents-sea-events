@@ -108,6 +108,14 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual((event["start"], event["end"]), ("2099-04-14", "2099-04-15"))
         self.assertEqual(event["source"], "Saudi Career Fair")
 
+    def test_published_organizer_edition_retained_only_with_original_identity(self):
+        import hashlib
+        event = {"id":hashlib.sha256(b"hci-official").hexdigest()[:16],
+                 "sourceUrl":"https://humancapabilityinitiative.org/en", "verifiedAt":"2026-12-13T09:00:00Z"}
+        known = {}
+        update.retain_published_editions(known, {"events":[event, {**event, "id":"unverified"}]})
+        self.assertEqual(known, {event["id"]:event})
+
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)
         for region, cities in update.REGIONS.items():

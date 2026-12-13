@@ -1023,6 +1023,17 @@ def equivalent(left, right):
     return left["start"] == right["start"] and bool(left.get("city")) and left["city"] == right.get("city")
 
 
+def retain_published_editions(known, feed):
+    """Carry a previously verified organizer edition through a runner access failure."""
+    for event in feed.get("events", []):
+        source = ORGANIZER_EDITIONS.get(page_key(event.get("sourceUrl") or ""))
+        if not source or not event.get("verifiedAt"):
+            continue
+        identifier = hashlib.sha256(source["key"].encode()).hexdigest()[:16]
+        if event["id"] == identifier:
+            known.setdefault(identifier, event)
+
+
 def main():
     sources = json.loads((ROOT / "scripts/sources.json").read_text())
     manual = load_manual(ROOT / "scripts/manual-events.json", TODAY, REGIONS, TOPICS)
@@ -1031,6 +1042,9 @@ def main():
         history_file = ROOT / "site/data/events.json"
     old = json.loads(history_file.read_text()) if history_file.exists() else {}
     known = {event["id"]:event for event in old.get("events", [])}
+    public_path = ROOT / "site/data/events.json"
+    if history_file != public_path and public_path.is_file():
+        retain_published_editions(known, json.loads(public_path.read_text()))
     for event in known.values():
         event["registrationStatus"] = normalized_status(event.get("registrationStatus"))
         if not event.get("region"):

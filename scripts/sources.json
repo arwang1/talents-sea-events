@@ -513,5 +513,72 @@
       "https://www.linkedin.com/school/university-of-prince-mugrin/",
       "https://x.com/upmmadinah"
     ]
+  },
+  {
+    "name": "مبادرة القدرات البشرية",
+    "url": "https://humancapabilityinitiative.org/en",
+    "key": "hci-official",
+    "eventName": "مؤتمر مبادرة القدرات البشرية {year}",
+    "category": "الشراكات",
+    "editionEvidence": "^HUMAN CAPABILITY INITIATIVE \\(HCI\\) 20\\d{2}$",
+    "dateEvidence": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s+April\\s+20\\d{2}$",
+    "venueEvidence": "King Abdulaziz International Conference Center",
+    "venueLabel": "مركز الملك عبدالعزيز الدولي للمؤتمرات",
+    "ticket": "https://registration.humancapabilityinitiative.org/en/join/hci-attendee",
+    "format": "organizer-edition",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "Informa Connect",
+    "url": "https://informaconnect.com/hrse-saudi/",
+    "key": "hrse-ksa-official",
+    "eventName": "قمة ومعرض الموارد البشرية HRSE KSA {year}",
+    "category": "الموارد البشرية",
+    "editionEvidence": "Where Saudi Arabia's HR Future Takes Shape",
+    "dateEvidence": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s+June\\s+20\\d{2}$",
+    "venueEvidence": "The Arena, Riyadh",
+    "venueLabel": "ذا أرينا – الرياض",
+    "format": "organizer-edition",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "Saudi Career Fair",
+    "url": "https://saudicareerfair.com/",
+    "key": "saudi-career-fair-official",
+    "eventName": "معرض التوظيف السعودي {year}",
+    "category": "التوظيف والمسار المهني",
+    "editionEvidence": "Saudi Career Fair 20\\d{2} is",
+    "dateEvidence": "April\\s+20\\d{2}\\s*\\|\\|\\s*Marriott Riyadh Hotel",
+    "venueEvidence": "Marriott Riyadh Hotel",
+    "venueLabel": "فندق ماريوت الرياض",
+    "ticket": "https://saudicareerfair.com/register",
+    "format": "organizer-edition",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "Verve Management · HR Leaders Conference",
+    "url": "https://ksa.hrleadersconference.com/",
+    "key": "hr-leaders-riyadh-official",
+    "eventName": "مؤتمر قيادات الموارد البشرية – الرياض {year}",
+    "category": "الموارد البشرية",
+    "editionEvidence": "^Riyadh Events$",
+    "dateEvidence": "^\\d{1,2}\\s+MAR\\s+20\\d{2}\\s*\\|",
+    "venueEvidence": "Hyatt Regency Hotel, Riyadh",
+    "venueLabel": "فندق حياة ريجنسي الرياض",
+    "ticket": "https://ksa.hrleadersconference.com/register-for-hrlc-riyadh/",
+    "format": "organizer-edition",
+    "scopeRegion": "الرياض"
+  },
+  {
+    "name": "The Future of HR & L&D Summit & Awards Series",
+    "url": "https://ksa.futurehrld.com/",
+    "key": "future-hr-ld-riyadh-official",
+    "eventName": "قمة مستقبل الموارد البشرية والتعلم والتطوير – الرياض {year}",
+    "category": "الموارد البشرية",
+    "editionEvidence": "The Future of HR & L&D Summit & Awards Series.*Riyadh Edition",
+    "dateEvidence": "Taking place on \\d{1,2}(?:st|nd|rd|th)? April 20\\d{2}",
+    "ticket": "https://ksa.futurehrld.com/register.html",
+    "format": "organizer-edition",
+    "scopeRegion": "الرياض"
   }
 ]

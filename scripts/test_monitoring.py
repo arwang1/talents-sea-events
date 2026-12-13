@@ -97,6 +97,17 @@ class MonitoringTests(unittest.TestCase):
         self.assertFalse(update.extract(page, {"name":"Organizer"}, {}, rejected))
         self.assertEqual(rejected["الموقع المعلن خارج المملكة"], 1)
 
+    def test_organizer_current_edition_overrides_stale_schema_through_directory(self):
+        data = {"@type":"Event","name":"Saudi Career Fair 2026","startDate":"2026-12-21",
+                "location":{"address":{"addressCountry":"SA","addressLocality":"Riyadh"}}}
+        page = update.Page('<script type="application/ld+json">' + json.dumps(data) + '</script>'
+                           '<p>Saudi Career Fair 2099 is returning.</p>'
+                           '<p>14th and 15th April 2099 || Marriott Riyadh Hotel</p>',
+                           "https://saudicareerfair.com/")
+        event, = update.extract(page, {"name":"Third-party directory"}, {})
+        self.assertEqual((event["start"], event["end"]), ("2099-04-14", "2099-04-15"))
+        self.assertEqual(event["source"], "Saudi Career Fair")
+
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)
         for region, cities in update.REGIONS.items():

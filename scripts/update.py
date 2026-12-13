@@ -33,6 +33,10 @@ from quality import DETAIL_ROUTES, REVIEWS, finalize_quality
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("TALENTS_MONITOR_STATE", ROOT / ".monitor-state.json"))
+ORGANIZER_EDITIONS = {
+    page_key(source["url"]):source for source in json.loads((ROOT / "scripts/sources.json").read_text())
+    if source.get("format") == "organizer-edition"
+}
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("Asia/Riyadh")).date()
 STAMP = NOW.isoformat(timespec="seconds")
@@ -360,7 +364,40 @@ def kaust_symposium(page):
             "location":{"name":venue, "address":{"addressLocality":"Thuwal", "addressCountry":"SA"}}}
 
 
+def organizer_edition(page, source):
+    """Read the current published edition rather than stale structured metadata."""
+    if host(page.url) != host(source["url"]):
+        return None
+    lines = [" ".join(line.split()) for line in page.visible_text]
+    if not any(re.search(source["editionEvidence"], line, re.I) for line in lines):
+        return None
+    if not any(re.search(r"\bRiyadh\b|الرياض", line, re.I) for line in lines):
+        return None
+    confirmed = set()
+    for line in lines:
+        if not re.search(source["dateEvidence"], line, re.I):
+            continue
+        text = re.sub(r"(\d)(?:st|nd|rd|th)\b", r"\1", line, flags=re.I)
+        text = re.sub(r"(?<=\d)\s+and\s+(?=\d)", "-", text, flags=re.I)
+        for month in MONTHS:
+            text = re.sub(r"\b" + month[:3] + r"\b", month, text, flags=re.I)
+        start, end = dates(text)
+        if start and (not end or end >= start):
+            confirmed.add((start, end))
+    if len(confirmed) != 1:
+        return None
+    start, end = confirmed.pop()
+    venue = None
+    if source.get("venueEvidence") and any(re.search(source["venueEvidence"], line, re.I) for line in lines):
+        venue = source["venueLabel"]
+    return {"@type":"Event", "name":source["eventName"].replace("{year}", str(start.year)),
+            "startDate":start.isoformat(), "endDate":end.isoformat() if end else None,
+            "eventStatus":"EventScheduled", "eventAttendanceMode":"OfflineEventAttendanceMode",
+            "location":{"name":venue, "address":{"addressLocality":"Riyadh","addressCountry":"SA"}}}
+
+
 def extract(page, source, known, rejected=None):
+    source = ORGANIZER_EDITIONS.get(page_key(page.url), source)
     records = []
 
     def reject(reason):
@@ -389,6 +426,9 @@ def extract(page, source, known, rejected=None):
             items.append({"@type":"Event", "name":"FII10 Week", "startDate":f"{year}-10-{int(first):02}",
                           "endDate":f"{year}-10-{int(last):02}", "eventStatus":"EventRescheduled",
                           "location":{"address":{"addressLocality":"Riyadh","addressCountry":"SA"}}})
+    if source.get("format") == "organizer-edition":
+        verified = organizer_edition(page, source)
+        items = [verified] if verified else []
     for item in items:
         types = item.get("@type", [])
         if isinstance(types, str):
@@ -451,6 +491,8 @@ def extract(page, source, known, rejected=None):
         if source.get("format") == "visible-title":
             ticket = next((link for link, label in page.links if re.search(r"explore tickets", label, re.I)), None)
         reg_url, reg_status = registration(page, [x for x in offers if isinstance(x, dict)], ticket)
+        if source.get("format") == "organizer-edition" and not reg_url and ticket:
+            reg_url = ticket if any(link == ticket for link, _ in page.links) else None
         if source.get("format") == "kaust-symposium":
             if any(line.casefold() == "registration details coming soon" for line in page.visible_text):
                 reg_status = "لم يبدأ"

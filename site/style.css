@@ -207,3 +207,8 @@ button.donut::before,button.donut strong{pointer-events:none}
 }
 
 .events-table .countdown{color:var(--green);font-weight:700}
+
+.brand .brand-credit{font-size:.68rem;letter-spacing:normal;line-height:1.35}
+.provisional-event{margin-top:1rem;padding:.85rem 1rem}
+.provisional-event h2{font-size:1rem;margin:0 0 .35rem}
+.provisional-event p{margin:.15rem 0}

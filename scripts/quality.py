@@ -60,7 +60,7 @@ def finalize_quality(event, previous, geography):
     old = previous or {}
     if review.get("scheduleStart") == event["start"]:
         event["previousSchedule"] = review["previousSchedule"]
-    elif old.get("verifiedAt") and old.get("start") and (old["start"] != event["start"] or (
+    elif not event.get("provisional") and not old.get("provisional") and old.get("verifiedAt") and old.get("start") and (old["start"] != event["start"] or (
             old.get("end") and event.get("end") and old["end"] != event["end"])):
         event["previousSchedule"] = {"start":old["start"], "end":old.get("end")}
     elif old.get("previousSchedule"):

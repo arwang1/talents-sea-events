@@ -11,7 +11,7 @@ PUBLIC_FIELDS = (
     "id", "name", "start", "end", "region", "city", "venue", "sourceUrl", "source",
     "category", "priority", "summary", "summarySource", "value", "eventStatus",
     "registrationStatus", "registrationUrl", "registrationStale", "fieldStatus",
-    "fieldSources", "verifiedAt", "stale", "previousSchedule",
+    "fieldSources", "verifiedAt", "stale", "previousSchedule", "provisional",
 )
 FIELD_KEYS = {"start", "end", "region", "city", "venue", "registrationUrl", "registrationStatus"}
 SOURCE_STATES = {"checked": "مكتمل", "partial": "جزئي", "unavailable": "متعذّر"}

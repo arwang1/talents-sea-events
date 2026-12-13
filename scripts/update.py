@@ -33,8 +33,10 @@ from quality import DETAIL_ROUTES, REVIEWS, finalize_quality
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("TALENTS_MONITOR_STATE", ROOT / ".monitor-state.json"))
+CONFIGURED_SOURCES = json.loads((ROOT / "scripts/sources.json").read_text())
+PROVISIONAL_SOURCES = {host(source["url"]):source for source in CONFIGURED_SOURCES if source.get("provisionalSchedule")}
 ORGANIZER_EDITIONS = {
-    page_key(url):source for source in json.loads((ROOT / "scripts/sources.json").read_text())
+    page_key(url):source for source in CONFIGURED_SOURCES
     if source.get("format") == "organizer-edition"
     for url in [source["url"], *source.get("alternatives", [])]
 }
@@ -398,7 +400,10 @@ def organizer_edition(page, source):
 
 
 def extract(page, source, known, rejected=None):
-    source = ORGANIZER_EDITIONS.get(page_key(page.url), source)
+    provisional_source = PROVISIONAL_SOURCES.get(host(page.url))
+    if source.get("provisionalSchedule") and host(page.url) != host(source["url"]):
+        return []
+    source = provisional_source or ORGANIZER_EDITIONS.get(page_key(page.url), source)
     records = []
 
     def reject(reason):
@@ -427,6 +432,17 @@ def extract(page, source, known, rejected=None):
             items.append({"@type":"Event", "name":"FII10 Week", "startDate":f"{year}-10-{int(first):02}",
                           "endDate":f"{year}-10-{int(last):02}", "eventStatus":"EventRescheduled",
                           "location":{"address":{"addressLocality":"Riyadh","addressCountry":"SA"}}})
+    if provisional_source and not items and re.search(source["eventEvidence"], page.heading or page.title, re.I):
+        schedule_lines = [
+            (dates(line), line) for line in page.visible_text
+            if re.match(r"^(?:event dates?|dates?|موعد الملتقى|التاريخ|الموعد)\s*[:：]", line, re.I)
+        ]
+        schedule_lines = [(schedule, line) for schedule, line in schedule_lines if schedule[0]]
+        if len(schedule_lines) == 1:
+            (start, end), line = schedule_lines[0]
+            items.append({"@type":"Event", "name":source["name"], "startDate":start.isoformat(),
+                          "endDate":end.isoformat() if end else None,
+                          "eventStatus":"EventTentative" if re.search(r"مبدئي|tentative", line, re.I) else "EventScheduled"})
     if source.get("format") == "organizer-edition":
         verified = organizer_edition(page, source)
         items = [verified] if verified else []
@@ -438,6 +454,8 @@ def extract(page, source, known, rejected=None):
             continue
         title = item.get("name")
         if not isinstance(title, str):
+            continue
+        if provisional_source and not re.search(provisional_source["eventEvidence"], title, re.I):
             continue
         topic = source.get("category") or category(title + " " + str(item.get("description", "")))
         if not topic:
@@ -480,6 +498,14 @@ def extract(page, source, known, rejected=None):
         status = STATUS.get(str(item.get("eventStatus", "")).rsplit("/", 1)[-1], "غير معلنة")
         fingerprint = source["key"] if source.get("key") else page_key(page.url) + "|" + str(item.get("@id") or normalized(re.sub(r"20\d{2}", "", title)))
         identifier = hashlib.sha256(fingerprint.encode()).hexdigest()[:16]
+        provisional = str(item.get("eventStatus") or "").rsplit("/", 1)[-1] in {"EventTentative", "EventProposed"}
+        schedule = source.get("provisionalSchedule")
+        if schedule and not start and (region or venue or city) and schedule["start"][:4] in title:
+            previous = known.get(identifier) or schedule
+            start, end = previous["start"], previous.get("end")
+            provisional = previous is schedule or bool(previous.get("provisional"))
+        if schedule and start and start[:4] != schedule["start"][:4]:
+            continue
         if not start or (end or start) < TODAY.isoformat():
             if identifier not in known or status not in {"ملغاة", "مؤجلة"}:
                 reject("تاريخ البداية غير موثق" if not start else "الموعد انتهى")
@@ -503,7 +529,8 @@ def extract(page, source, known, rejected=None):
         description = item.get("description") if not source.get("format") == "fii-announcement" else None
         records.append(enrich({"id":identifier, "name":title, "start":start, "end":end,
                         "region":region, "city":city, "governorate":governorate if isinstance(governorate, str) else None, "venue":venue,
-                        "sourceUrl":page.url, "source":source["name"], "category":topic,
+                        "sourceUrl":source["url"] if provisional_source else page.url, "source":source["name"], "category":topic,
+                        "provisional":provisional,
                         "priority":source.get("priority", "عالية" if topic in list(TOPICS)[:5] else "متوسطة"),
                         "participation":source.get("participation", "حضور ولقاءات مهنية"),
                         "eventStatus":status, "registrationStatus":reg_status, "registrationUrl":reg_url,
@@ -1034,6 +1061,22 @@ def retain_published_editions(known, feed):
             known.setdefault(identifier, event)
 
 
+def include_provisional_events(latest, known, excluded, sources):
+    for source in sources:
+        if not source.get("provisionalSchedule"):
+            continue
+        identifier = hashlib.sha256(source["key"].encode()).hexdigest()[:16]
+        schedule = source["provisionalSchedule"]
+        if identifier in latest or identifier in excluded or identifier in known:
+            continue
+        if (schedule.get("end") or schedule["start"]) >= TODAY.isoformat():
+            latest[identifier] = {
+                "id":identifier, "name":source["name"], **schedule,
+                "sourceUrl":source["url"], "source":source["name"], "category":source["category"],
+                "provisional":True, "eventStatus":"غير معلنة", "registrationStatus":UNKNOWN,
+            }
+
+
 def main():
     sources = json.loads((ROOT / "scripts/sources.json").read_text())
     manual = load_manual(ROOT / "scripts/manual-events.json", TODAY, REGIONS, TOPICS)
@@ -1256,7 +1299,7 @@ def main():
             history.insert(0, {"id":identifier, "name":event["name"], "at":STAMP, "type":"updated" if previous else "new", "fields":updates})
         event["verifiedAt"] = STAMP
     for identifier, event in known.items():
-        if (not event.get("manual") and identifier not in latest and identifier not in excluded
+        if (not event.get("manual") and (event.get("verifiedAt") or event.get("provisional")) and identifier not in latest and identifier not in excluded
                 and not exclusion(event, REVIEWS.get(identifier))
                 and not any(equivalent(event, saved) for saved in manual)) and ((event.get("end") or event["start"]) >= TODAY.isoformat()
                                       or event["eventStatus"] in {"ملغاة", "مؤجلة"} and event["verifiedAt"][:10] >= (TODAY - timedelta(days=30)).isoformat()):
@@ -1265,7 +1308,7 @@ def main():
         if identifier in known:
             history.insert(0, {"id":identifier, "name":event["name"], "at":STAMP, "type":"updated",
                                "fields":[{"field":"أهلية الإدراج", "before":"مدرجة", "after":reason}]})
-    carried = [event for event in latest.values() if event.get("verifiedAt") != STAMP]
+    carried = [event for event in latest.values() if event.get("verifiedAt") and event["verifiedAt"] != STAMP]
     with ThreadPoolExecutor(max_workers=4) as reviewers:
         list(reviewers.map(lambda event: review_event_details(event, None), carried))
     profiles = {hashlib.sha256(source["key"].encode()).hexdigest()[:16]:source["key"] for source in sources if source.get("key")}
@@ -1275,7 +1318,7 @@ def main():
         enrich(event, profiles.get(event["id"]))
         event.pop("participationType", None)
         event.pop("participation", None)
-        event["stale"] = event["verifiedAt"] != STAMP
+        event["stale"] = bool(event.get("verifiedAt") and event["verifiedAt"] != STAMP)
         if event["stale"] and event.get("registrationVerifiedAt") != STAMP:
             event["registrationStale"] = True
             source_host = host(event.get("sourceUrl") or "")
@@ -1285,6 +1328,7 @@ def main():
                         event["fieldStatus"][field] = "unreachable"
                 event["fieldStatus"]["registrationStatus"] = "unreachable"
         finalize_quality(event, known.get(event["id"]), geography)
+    include_provisional_events(latest, known, excluded, sources)
     event_rejections = Counter(audit.get("eventRejections", {}))
     for report in reports:
         event_rejections.update(report.get("eventRejections", {}))

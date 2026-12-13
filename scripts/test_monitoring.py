@@ -400,6 +400,36 @@ class MonitoringTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "رقم 1"):
                 load_manual(manual, date(2026, 12, 10), update.REGIONS, update.TOPICS)
 
+    def test_provisional_listing_keeps_id_when_organizer_confirms_details(self):
+        source = update.PROVISIONAL_SOURCES["mawsimi.hajjconfex.com"]
+        with patch.object(update, "TODAY", date(2026, 12, 13)):
+            latest = {}
+            update.include_provisional_events(latest, {}, {}, [source])
+            provisional, = latest.values()
+            name = source["name"] + " 2027"
+            item = {"@type":"Event", "name":name,
+                    "location":{"name":"مقر الاختبار", "address":{"addressLocality":"Makkah"}}}
+
+            def extract(item):
+                html = '<script type="application/ld+json">' + json.dumps(item) + '</script>'
+                return update.extract(update.Page(html, source["url"]), source, latest)[0]
+
+            partial = extract(item)
+            self.assertTrue(partial["provisional"])
+            self.assertEqual(partial["id"], provisional["id"])
+            self.assertEqual(partial["region"], "مكة المكرمة")
+            self.assertEqual(partial["venue"], "مقر الاختبار")
+            confirmed = extract({**item, "startDate":"2027-01-20", "eventStatus":"EventScheduled"})
+            self.assertEqual(confirmed["id"], provisional["id"])
+            self.assertFalse(confirmed["provisional"])
+            self.assertEqual(confirmed["start"], "2027-01-20")
+            self.assertNotIn("previousSchedule", finalize_quality(confirmed, partial, update.geography))
+            latest[confirmed["id"]] = confirmed
+            update.include_provisional_events(latest, {}, {}, [source])
+            published = public_feed({"events":list(latest.values()), "regions":[], "updatedAt":""})
+            self.assertEqual(len(published["events"]), 1)
+            self.assertFalse(published["events"][0]["provisional"])
+
     def test_field_verification_distinguishes_missing_from_unannounced(self):
         event = {"id":"unknown", "start":"2099-03-22", "region":"Riyadh Region", "city":"Riyadh",
                  "venue":"TBA", "registrationStatus":"لم يُعلن عنه"}

@@ -1,5 +1,16 @@
 [
   {
+    "name": "ملتقى الوظائف في خدمة ضيوف الرحمن",
+    "url": "https://mawsimi.hajjconfex.com/",
+    "key": "mawsimi-pilgrim-services-careers-2027",
+    "category": "التوظيف والمسار المهني",
+    "provisionalSchedule": {
+      "start": "2027-01-17",
+      "end": "2027-01-19"
+    },
+    "eventEvidence": "ملتقى الوظائف في خدمة ضيوف الرحمن|(?:careers?|employment|jobs?) (?:forum|fair).*pilgrim"
+  },
+  {
     "name": "LEAP",
     "url": "https://onegiantleap.com/",
     "alternatives": [

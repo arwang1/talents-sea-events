@@ -127,6 +127,6 @@ def calendar_events(text, locate):
         records.append({"@type":"Event", "@id":fields.get("UID"), "name":fields["SUMMARY"],
                         "startDate":start.isoformat(), "endDate":max(start, end).isoformat() if end else None,
                         "description":fields.get("DESCRIPTION"), "url":fields.get("URL"),
-                        "eventStatus":{"CANCELLED":"EventCancelled", "CONFIRMED":"EventScheduled"}.get(fields.get("STATUS")),
+                        "eventStatus":{"CANCELLED":"EventCancelled", "CONFIRMED":"EventScheduled", "TENTATIVE":"EventTentative"}.get(fields.get("STATUS")),
                         "location":{"name":location, "address":{"addressLocality":city, "addressRegion":region, "addressCountry":"SA"}}})
     return records

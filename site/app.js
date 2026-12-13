@@ -9,14 +9,6 @@ const filters = byId("filters");
 const missing = "غير محدد";
 const uncertainRegistration = "حالة التسجيل غير مؤكدة";
 const priorities = ["عالية جداً", "عالية", "متوسطة", "منخفضة"];
-const provisionalForum = {
-  name: "ملتقى الوظائف في خدمة ضيوف الرحمن",
-  category: "التوظيف والمسار المهني",
-  start: "2027-01-17",
-  end: "2027-01-19",
-  sourceUrl: "https://mawsimi.hajjconfex.com/",
-  provisional: true
-};
 let events = [];
 let loaded = false;
 
@@ -88,7 +80,7 @@ function registrationLabel(event) {
 }
 
 function eventLifecycle(event) {
-  if (event.provisional) return "موعد مبدئي";
+  if (event.provisional && !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return "بانتظار تأكيد الموعد";
   if (["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus)) return event.eventStatus;
   if ((event.end || event.start) < today) return "منتهية";
   if (event.start <= today) return "جارية بحسب الموعد";
@@ -147,12 +139,13 @@ function row(event) {
   dates.append(currentDate);
   if (event.end !== event.start) dates.append(element("small",
     event.end ? "إلى " + dateLabel(event.end) : verificationLabel(event, "end"), previous && event.end ? "current-date" : ""));
+  if (event.provisional) dates.append(element("small", "موعد مبدئي"));
   const countdown = remainingDays(event);
   if (countdown) dates.append(element("small", countdown, "countdown"));
   const location = eventCell("المنطقة والمدينة", event.region || event.city || verificationLabel(event, "region"));
   if (event.region && event.city && event.region !== event.city) location.append(element("small", event.city));
   if (event.region && !event.city) location.append(element("small", "المدينة: " + verificationLabel(event, "city")));
-  if (event.city && !event.region) location.append(element("small", "المنطقة: " + verificationLabel(event, "region")));
+  if (event.city && !event.region) location.append(element("small", verificationLabel(event, "region")));
   const venue = eventCell("المقر", event.venue || verificationLabel(event, "venue"));
   const registration = eventCell("التسجيل");
   const reg = registrationLabel(event);
@@ -385,21 +378,16 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
     events = data.events.filter(event => (event.end || event.start) >= today);
     const active = events.filter(event => !["ملغاة", "مؤجلة", "نُقلت إلى الإنترنت"].includes(event.eventStatus));
     if (page === "overview") {
-      const upcoming = active.filter(event => event.start >= today);
+      const upcoming = active.filter(event => !event.provisional && event.start >= today);
       showOverview(upcoming, data, today);
       showRegions(data.regions, upcoming);
     }
     if (page === "events") {
-      const pageEvents = data.events.some(event =>
-        event.sourceUrl?.replace(/\/$/, "") === provisionalForum.sourceUrl.slice(0, -1) ||
-        normalize(event.name).includes(normalize(provisionalForum.name))
-      ) ? data.events : [...data.events, provisionalForum];
-      events = pageEvents.filter(event => (event.end || event.start) >= today);
       window.setInterval(() => {
         const day = riyadhDate.format(new Date());
         if (day === today) return;
         today = day;
-        events = pageEvents.filter(event => (event.end || event.start) >= today);
+        events = data.events.filter(event => (event.end || event.start) >= today);
         render();
       }, 60000);
       byId("region").append(...data.regions.map(region => new Option(region, region)));

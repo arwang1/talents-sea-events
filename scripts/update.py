@@ -1077,6 +1077,39 @@ def include_provisional_events(latest, known, excluded, sources):
             }
 
 
+def apply_approved_details(latest, excluded, sources):
+    for source in sources:
+        details = source.get("approvedDetails")
+        if not details:
+            continue
+        identifier = hashlib.sha256(source["key"].encode()).hexdigest()[:16]
+        schedule = source["provisionalSchedule"]
+        if identifier in excluded or (schedule.get("end") or schedule["start"]) < TODAY.isoformat():
+            continue
+        event = latest.setdefault(identifier, {
+            "id":identifier, "name":source["name"], **schedule, "sourceUrl":source["url"],
+            "source":source["name"], "category":source["category"], "registrationStatus":UNKNOWN,
+            "eventStatus":"مجدولة",
+        })
+        if event["start"] == schedule["start"]:
+            for field in ("region", "city", "venue"):
+                if not event.get(field):
+                    event[field] = details[field]
+            if event["venue"] == details["venue"]:
+                event["venueUrl"] = details["venueUrl"]
+            if not event.get("verifiedAt"):
+                event["end"] = schedule["end"]
+                event["eventStatus"] = "مجدولة"
+                event["provisional"] = False
+        if (event["start"], event.get("end")) == (schedule["start"], schedule["end"]):
+            event["hijriDateLabel"] = details["hijriDateLabel"]
+        else:
+            event.pop("hijriDateLabel", None)
+        if not event.get("summary"):
+            event["summary"] = details["summary"]
+        event.update(value=details["value"], priority=details["priority"])
+
+
 def main():
     sources = json.loads((ROOT / "scripts/sources.json").read_text())
     manual = load_manual(ROOT / "scripts/manual-events.json", TODAY, REGIONS, TOPICS)
@@ -1094,7 +1127,11 @@ def main():
             event["region"], event["city"] = geography(event.get("city"), venue=event.get("venue") or "")
     hosts = {host(source["url"]) for source in sources if source.get("format") not in {"utd", "directory"}}
     regions = REGION_NAMES
-    accounts = sorted({url for source in sources for url in source.get("searchAccounts", [])})
+    accounts = sorted(
+        {url for source in sources for url in source.get("searchAccounts", [])}
+        | {url for report in old.get("sources", []) if report.get("inspectedEventContent")
+           for url in report.get("officialAccounts", []) if host(url) in {"linkedin.com", "x.com", "twitter.com"}}
+    )
     with ThreadPoolExecutor(max_workers=12) as workers:
         search = workers.submit(search_web, regions, api_read, TODAY, accounts, REGIONS)
         results = list(workers.map(lambda source: scan(source, known, hosts), sources))
@@ -1229,7 +1266,8 @@ def main():
             if not records and (not inspected or not trusted(url)):
                 return "noEvidence", None, None, rejected
             _, report, _ = scan_report_for_verified(page, records, source)
-            return ("matched" if records else "noUpcoming"), (records, report, set()), domain, rejected
+            official_links = {link for link, label in page.links if organizer_reference(page, link, label)}
+            return ("matched" if records else "noUpcoming"), (records, report, official_links), domain, rejected
 
         for disposition, result, domain, rejected in workers.map(verify_indexed, selected):
             rejection_counts.update(rejected)
@@ -1240,6 +1278,13 @@ def main():
                 if domain not in hosts and is_official_domain(report["url"]):
                     verified.setdefault(domain, {"name":domain, "url":f"https://{urlsplit(report['url']).netloc}/",
                                                  "format":"official", "calendars":[report["url"]]})
+        verified_links = {link for _, _, links in results for link in links if host(link) not in hosts}
+        candidate_hosts = set(verified)
+        for link in sorted(verified_links):
+            domain = host(link)
+            if domain not in candidate_hosts:
+                verified[domain] = {"name":domain, "url":link, "format":"official"}
+                candidate_hosts.add(domain)
         audit["eventRejections"] = dict(rejection_counts)
         def rotation(source):
             return hashlib.sha256((TODAY.isoformat() + "|" + source["url"]).encode()).hexdigest()
@@ -1329,6 +1374,7 @@ def main():
                 event["fieldStatus"]["registrationStatus"] = "unreachable"
         finalize_quality(event, known.get(event["id"]), geography)
     include_provisional_events(latest, known, excluded, sources)
+    apply_approved_details(latest, excluded, sources)
     event_rejections = Counter(audit.get("eventRejections", {}))
     for report in reports:
         event_rejections.update(report.get("eventRejections", {}))

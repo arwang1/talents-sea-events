@@ -8,7 +8,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 PUBLIC_FIELDS = (
-    "id", "name", "start", "end", "region", "city", "venue", "sourceUrl", "source",
+    "id", "name", "start", "end", "hijriDateLabel", "region", "city", "venue", "venueUrl", "sourceUrl", "source",
     "category", "priority", "summary", "summarySource", "value", "eventStatus",
     "registrationStatus", "registrationUrl", "registrationStale", "fieldStatus",
     "fieldSources", "verifiedAt", "stale", "previousSchedule", "provisional",

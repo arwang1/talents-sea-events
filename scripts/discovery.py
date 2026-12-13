@@ -220,6 +220,10 @@ QUERY_TOPICS = [
 
 
 def daily_queries(regions, today, towns=None):
+    core = (
+        '("الموارد البشرية" OR "استقطاب المواهب" OR "تقنيات الموارد البشرية" OR "معرض توظيف" OR "يوم المهنة" OR "ملتقى التوظيف")',
+        '("human resources" OR "talent acquisition" OR "HR tech" OR "career fair" OR "career day" OR "employment forum")',
+    )
     for offset, (region, english) in enumerate(regions.items()):
         topics = QUERY_TOPICS[(today.toordinal() + offset) % len(QUERY_TOPICS)]
         places = [town for town in (towns or {}).get(region, {}) if town != region]
@@ -230,10 +234,10 @@ def daily_queries(regions, today, towns=None):
                 aliases = towns[region][local]
                 local_term = aliases[0] if language == "en" and aliases else local
                 place = f'("{place}" OR "{local_term}")'
-            career = '("يوم المهنة" OR "ملتقى التوظيف" OR "معرض التوظيف")' if language == "ar" else '("career fair" OR "hiring event" OR "university career day")'
+            specialty = core[0] if language == "ar" else core[1]
             later = today.year + 2 + (today.toordinal() + offset) % 3
             years = f"({today.year} OR {today.year + 1} OR {later})"
-            yield region, language, f"{place} ({career} OR {topic}) {extra} {years}"
+            yield region, language, f"{place} ({specialty} OR {topic}) {extra} {years}"
 
 
 def account_match(url, account):
@@ -328,7 +332,9 @@ def rank_indexed(candidates, classify, approved, directory_hosts, limit=None):
             continue
         audit["eligible"] += 1
         text = unquote(urlsplit(url).path).replace("-", " ")
-        rank = 4 * bool(classify(text)) + 3 * bool(EVENT_PATH.search(text)) + bool(urlsplit(url).path.strip("/"))
+        topic = classify(text)
+        core = topic in {"تقنيات الموارد البشرية", "استقطاب المواهب", "التوظيف والمسار المهني", "الجامعات والخريجون", "الموارد البشرية"}
+        rank = 6 * core + 4 * bool(topic) + 3 * bool(EVENT_PATH.search(text)) + bool(urlsplit(url).path.strip("/"))
         groups.setdefault(entry.get("region"), []).append((rank, url))
     queues = [deque(sorted(group, key=lambda item: (-item[0], item[1]))) for group in groups.values()]
     selection = []

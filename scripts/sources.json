@@ -8,7 +8,17 @@
       "start": "2027-01-17",
       "end": "2027-01-19"
     },
-    "eventEvidence": "ملتقى الوظائف في خدمة ضيوف الرحمن|(?:careers?|employment|jobs?) (?:forum|fair).*pilgrim"
+    "eventEvidence": "ملتقى الوظائف في خدمة ضيوف الرحمن|(?:careers?|employment|jobs?) (?:forum|fair).*pilgrim",
+    "approvedDetails": {
+      "region": "مكة المكرمة",
+      "city": "مكة المكرمة",
+      "venue": "جامعة أم القرى، قاعة الملك سعود بن عبدالعزيز",
+      "venueUrl": "https://maps.app.goo.gl/J8L2bb1ALLBnf7cs7?g_st=iw",
+      "hijriDateLabel": "9–11 شعبان 1448هـ",
+      "summary": "ملتقى يجمع الجهات الحكومية والشركات والمؤسسات التعليمية والتدريبية لربط الكفاءات الوطنية بفرص العمل في قطاع الحج والعمرة، وتهيئتها بالتدريب وفق احتياجات جهات التشغيل.",
+      "value": "فرصة لتالنت سي للتواصل مع جهات التوظيف والتشغيل في قطاع الحج والعمرة، وبناء شراكات لاستقطاب الكفاءات الوطنية وتأهيلها، والتعرّف إلى احتياجات التوظيف الموسمي.",
+      "priority": "عالية جداً"
+    }
   },
   {
     "name": "LEAP",
@@ -58,7 +68,9 @@
   {
     "name": "بيبان",
     "url": "https://bibanglobal.sa/ar/",
-    "alternatives": ["https://bibanglobal.sa/en/"],
+    "alternatives": [
+      "https://bibanglobal.sa/en/"
+    ],
     "category": "الشراكات"
   },
   {
@@ -303,7 +315,8 @@
     "format": "official",
     "calendars": [
       "/media-center/events/calendar",
-      "/media-center/announcements"
+      "/media-center/announcements",
+      "/en/media-center/news"
     ]
   },
   {
@@ -596,5 +609,37 @@
     "ticket": "https://ksa.futurehrld.com/register.html",
     "format": "organizer-edition",
     "scopeRegion": "الرياض"
+  },
+  {
+    "name": "الهيئة العامة للعقار",
+    "url": "https://rega.gov.sa/media-center/events/",
+    "format": "official",
+    "alternatives": [
+      "https://rega.gov.sa/en/media-center/events/",
+      "https://rega.gov.sa/"
+    ]
+  },
+  {
+    "name": "الجامعة الإسلامية بالمدينة المنورة – الملتقيات المهنية",
+    "url": "https://alumni.iu.edu.sa/careermeet/",
+    "format": "official",
+    "scopeRegion": "المدينة المنورة",
+    "alternatives": [
+      "https://iu.edu.sa/"
+    ]
+  },
+  {
+    "name": "جامعة الملك فهد للبترول والمعادن – تقويم الفعاليات",
+    "url": "https://events.kfupm.edu.sa/",
+    "format": "official",
+    "scopeRegion": "الشرقية"
+  },
+  {
+    "name": "ATD – فعاليات الشرق الأوسط",
+    "url": "https://www.td.org/global/middle-east-events",
+    "format": "official",
+    "searchAccounts": [
+      "https://www.linkedin.com/company/association-for-talent-development/"
+    ]
   }
 ]

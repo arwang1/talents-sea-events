@@ -139,6 +139,7 @@ function row(event) {
   dates.append(currentDate);
   if (event.end !== event.start) dates.append(element("small",
     event.end ? "إلى " + dateLabel(event.end) : verificationLabel(event, "end"), previous && event.end ? "current-date" : ""));
+  if (event.hijriDateLabel) dates.append(element("small", event.hijriDateLabel));
   if (event.provisional) dates.append(element("small", "موعد مبدئي"));
   const countdown = remainingDays(event);
   if (countdown) dates.append(element("small", countdown, "countdown"));
@@ -146,7 +147,9 @@ function row(event) {
   if (event.region && event.city && event.region !== event.city) location.append(element("small", event.city));
   if (event.region && !event.city) location.append(element("small", "المدينة: " + verificationLabel(event, "city")));
   if (event.city && !event.region) location.append(element("small", verificationLabel(event, "region")));
-  const venue = eventCell("المقر", event.venue || verificationLabel(event, "venue"));
+  const venue = eventCell("المقر");
+  venue.append(event.venue && event.venueUrl ? link(event.venue, event.venueUrl)
+    : element("span", event.venue || verificationLabel(event, "venue")));
   const registration = eventCell("التسجيل");
   const reg = registrationLabel(event);
   registration.append(pill(reg, reg === "مفتوح" ? "good" : ""));

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T05:59:55+00:00",
+  "updatedAt": "2026-12-13T06:40:17+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -49,7 +49,7 @@
         "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
         "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
       },
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-12-20",
@@ -82,7 +82,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -112,7 +112,37 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
+      "stale": false
+    },
+    {
+      "id": "f91b3fe08fee3b61",
+      "name": "مؤتمر قيادات الموارد البشرية – الرياض 2027",
+      "start": "2027-03-22",
+      "end": null,
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": "فندق حياة ريجنسي الرياض",
+      "sourceUrl": "https://ksa.hrleadersconference.com/",
+      "source": "Verve Management · HR Leaders Conference",
+      "category": "الموارد البشرية",
+      "priority": "عالية",
+      "summary": "مؤتمر يجمع قيادات ومختصي الموارد البشرية في الرياض لمناقشة الممارسات والاتجاهات المهنية.",
+      "summarySource": "https://ksa.hrleadersconference.com/",
+      "value": "التواصل مع قيادات الموارد البشرية واستكشاف فرص التعاون في التوظيف وتنمية المواهب.",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://ksa.hrleadersconference.com/register-for-hrlc-riyadh/",
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "unverified",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "fieldSources": {},
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -142,7 +172,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -208,7 +238,66 @@
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
         "venue": "https://onegiantleap.com/attend/2027-tickets"
       },
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
+      "stale": false
+    },
+    {
+      "id": "4badc8d68465434a",
+      "name": "معرض التوظيف السعودي 2027",
+      "start": "2027-04-14",
+      "end": "2027-04-15",
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": "فندق ماريوت الرياض",
+      "sourceUrl": "https://saudicareerfair.com/",
+      "source": "Saudi Career Fair",
+      "category": "التوظيف والمسار المهني",
+      "priority": "عالية",
+      "summary": "معرض يربط الباحثين عن عمل وأصحاب العمل، ويتناول فرص التوظيف وتنمية الكفاءات وتحديات سوق العمل.",
+      "summarySource": "https://saudicareerfair.com/",
+      "value": "لقاء أصحاب العمل والتعرف على احتياجات التوظيف واستقطاب الكفاءات.",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://saudicareerfair.com/register",
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
+      "stale": false
+    },
+    {
+      "id": "4db9e08e3fab0a3d",
+      "name": "قمة مستقبل الموارد البشرية والتعلم والتطوير – الرياض 2027",
+      "start": "2027-04-27",
+      "end": null,
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": null,
+      "sourceUrl": "https://ksa.futurehrld.com/",
+      "source": "The Future of HR & L&D Summit & Awards Series",
+      "category": "الموارد البشرية",
+      "priority": "عالية",
+      "summary": "قمة تناقش مستقبل الموارد البشرية والتعلم والتطوير، وتجمع قيادات الفرق والمختصين في بناء القدرات.",
+      "summarySource": "https://ksa.futurehrld.com/",
+      "value": "التعرف على احتياجات فرق تنمية المواهب وبحث فرص الشراكة مع مقدمي الحلول.",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://ksa.futurehrld.com/register.html",
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "unverified",
+        "end": "unverified",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "fieldSources": {},
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -238,7 +327,37 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
+      "stale": false
+    },
+    {
+      "id": "1872039c27689efc",
+      "name": "قمة ومعرض الموارد البشرية HRSE KSA 2027",
+      "start": "2027-06-15",
+      "end": "2027-06-16",
+      "region": "الرياض",
+      "city": "الرياض",
+      "venue": "ذا أرينا – الرياض",
+      "sourceUrl": "https://informaconnect.com/hrse-saudi/",
+      "source": "Informa Connect",
+      "category": "الموارد البشرية",
+      "priority": "عالية",
+      "summary": "قمة ومعرض يجمعان مختصي الموارد البشرية لمناقشة تطوير المواهب ومستقبل العمل والتعرف على الحلول المهنية.",
+      "summarySource": "https://informaconnect.com/hrse-saudi/",
+      "value": "استكشاف احتياجات فرق الموارد البشرية وفرص الشراكة مع مزوّدي الخدمات.",
+      "eventStatus": "مجدولة",
+      "registrationStatus": "لم يُعلن عنه",
+      "registrationUrl": null,
+      "fieldStatus": {
+        "region": "confirmed",
+        "city": "confirmed",
+        "venue": "confirmed",
+        "end": "confirmed",
+        "registrationUrl": "unverified",
+        "registrationStatus": "unverified"
+      },
+      "fieldSources": {},
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -268,7 +387,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -298,7 +417,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-10-26",
@@ -332,7 +451,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     },
     {
@@ -367,7 +486,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-13T05:59:55+00:00",
+      "verifiedAt": "2026-12-13T06:40:17+00:00",
       "stale": false
     }
   ]

@@ -10,6 +10,7 @@ import time
 import unicodedata
 from http.client import IncompleteRead
 from urllib.error import HTTPError, URLError
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from threading import BoundedSemaphore, Lock
 from datetime import date, datetime, timedelta, timezone
@@ -41,7 +42,7 @@ TOPICS = {
     "التوظيف والمسار المهني": r"لقاءات القصيم|اسبوع المهنة|اسبوع المهن|career week|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum|hiring event|graduate recruitment|ملتقى المهن|الايام المهنية|الأيام المهنية",
     "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
     "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
-    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|hackathon|expo)\b",
+    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|symposium|hackathon|expo)\b",
     "التحول الرقمي": r"التحول الرقمي|digital transformation|digital government forum|الحكومة الرقمية|cio summit|تقنيات المعلومات|information technolog|technology conference|ieee mecom",
     "ريادة الأعمال": r"ريادة الاعمال|ريادة الأعمال|entrepreneur|start[ -]?up (?:expo|forum|summit|conference)|ملتقى المنشآت|منتدى بيبان",
     "الشراكات": r"الشراكات|partnership forum|investment forum|future investment initiative|منتدى الاستثمار|مبادرة مستقبل الاستثمار|الفرص الاستثمارية",
@@ -359,15 +360,20 @@ def kaust_symposium(page):
             "location":{"name":venue, "address":{"addressLocality":"Thuwal", "addressCountry":"SA"}}}
 
 
-def extract(page, source, known):
+def extract(page, source, known, rejected=None):
     records = []
+
+    def reject(reason):
+        if rejected is not None:
+            rejected[reason] += 1
     items = [obj for doc in page.documents for obj in objects(doc)]
     for specialized in (qassim_event, upm_career_week, kaust_symposium):
         item = specialized(page)
         if item:
             items.append(item)
-    if not has_event_schema(page) and page.heading and host(page.url) != "ksaevent.com":
-        item = announcement(page.visible_text, " ".join(page.heading.split()), locate_description)
+    if not has_event_schema(page) and host(page.url) != "ksaevent.com":
+        heading = page.heading or (page.title.split("|", 1)[0].strip() if EVENT_PATH.search(urlsplit(page.url).path) else "")
+        item = announcement(page.visible_text, " ".join(heading.split()), locate_description)
         if item:
             items.append(item)
     if page.micro.get("startDate") and (page.heading or page.micro.get("name")):
@@ -394,6 +400,7 @@ def extract(page, source, known):
             continue
         topic = source.get("category") or category(title + " " + str(item.get("description", "")))
         if not topic:
+            reject("غير مرتبط بتصنيفات الموقع")
             continue
         location = item.get("location", {})
         if isinstance(location, list):
@@ -414,10 +421,12 @@ def extract(page, source, known):
         if not isinstance(venue, str):
             venue = None
         if str(country).strip() and normalized(country) not in {"sa", "sau", "saudi arabia", "السعودية", "المملكة العربية السعودية"}:
+            reject("الموقع المعلن خارج المملكة")
             continue
         region, city = geography(city_value, address.get("addressRegion"), str(venue or "") + " " + page.meta.get("description", ""))
         if not source.get("key") and not country and not region:
             if not re.search(r"\bSaudi Arabia\b|المملكة العربية السعودية", str(item.get("description", "")), re.I):
+                reject("لا يوجد دليل كافٍ على انعقادها في المملكة")
                 continue
         start, end = day(item.get("startDate")), day(item.get("endDate"))
         if source.get("format") == "visible-title":
@@ -432,6 +441,7 @@ def extract(page, source, known):
         identifier = hashlib.sha256(fingerprint.encode()).hexdigest()[:16]
         if not start or (end or start) < TODAY.isoformat():
             if identifier not in known or status not in {"ملغاة", "مؤجلة"}:
+                reject("تاريخ البداية غير موثق" if not start else "الموعد انتهى")
                 continue
             start = start or known[identifier]["start"]
         offers = item.get("offers", [])
@@ -649,6 +659,7 @@ def scan(source, known, trusted_hosts):
     candidates, pages, problems, discovered, peers = [], [], [], 0, set()
     connected, processed, content_pages = False, False, 0
     alternatives = []
+    rejected = Counter()
 
     def note(link, error):
         problems.append({"url":link, "reason":failure_reason(error)})
@@ -660,7 +671,7 @@ def scan(source, known, trusted_hosts):
             "connected":connected, "extracted":bool(records),
             "checkedAt":STAMP, "found":len(records), "pages":len(pages),
             "candidates":discovered, "errors":problems[:8], "inspectedEventContent":processed,
-            "eventPages":content_pages, "officialAccounts":official_accounts(pages), "alternatives":alternatives,
+            "eventPages":content_pages, "eventRejections":dict(rejected), "officialAccounts":official_accounts(pages), "alternatives":alternatives,
         }, peers
 
     try:
@@ -771,7 +782,7 @@ def scan(source, known, trusted_hosts):
         if mode == "directory" and host(page.url) == host(url):
             continue
         try:
-            records.extend(extract(page, source, known))
+            records.extend(extract(page, source, known, rejected))
         except (ValueError, TypeError, OverflowError, AttributeError) as error:
             note(page.url, error)
     if mode == "official" and source.get("dynamic") and not records:
@@ -779,7 +790,7 @@ def scan(source, known, trusted_hosts):
             try:
                 rendered = render(original, Page)
                 pages.append(rendered)
-                records.extend(extract(rendered, source, known))
+                records.extend(extract(rendered, source, known, rejected))
             except (OSError, ValueError, subprocess.SubprocessError) as error:
                 note(original.url, error)
     content_pages = len({page_key(page.url) for page in pages if relevant_page(page, has_event_schema(page)) or structured_calendar(page)})
@@ -791,7 +802,7 @@ def scan(source, known, trusted_hosts):
                 alternative = load_page(endpoint)
                 pages.append(alternative)
                 alternatives.append(endpoint)
-                records.extend(extract(alternative, source, known))
+                records.extend(extract(alternative, source, known, rejected))
                 if relevant_page(alternative, has_event_schema(alternative)) or structured_calendar(alternative):
                     content_pages += 1
                 if not content_pages and not records:
@@ -804,7 +815,7 @@ def scan(source, known, trusted_hosts):
                         if page_key(detail.url) in {page_key(seen.url) for seen in pages}:
                             continue
                         pages.append(detail)
-                        records.extend(extract(detail, source, known))
+                        records.extend(extract(detail, source, known, rejected))
                         if relevant_page(detail, has_event_schema(detail)) or structured_calendar(detail):
                             content_pages += 1
                 if content_pages or records:
@@ -1070,39 +1081,44 @@ def main():
                 rendered_hosts.add(domain)
             return render(page, Page)
 
+        rejection_counts = Counter()
+
         def verify_indexed(url):
+            rejected = Counter()
             domain = host(url)
             parent = root_by_host.get(domain, {})
             if not rules[domain].can_fetch("TalentsSeaEvents", url):
-                return "robotsBlocked", None, None
+                return "robotsBlocked", None, None, rejected
             try:
                 page = access(url)
             except VerificationWindowEnded:
-                return "deferred", None, None
+                return "deferred", None, None, rejected
             except (OSError, ValueError, subprocess.SubprocessError):
-                return "failedAccess", None, None
+                return "failedAccess", None, None, rejected
             if host(page.url) != domain:
-                return "noEvidence", None, None
+                return "noEvidence", None, None, rejected
             source = {"name":parent.get("name", domain), "url":page.url}
             try:
-                records = extract(page, source, known)
+                records = extract(page, source, known, rejected)
                 inspected = relevant_page(page, has_event_schema(page)) or structured_calendar(page)
                 if not records and not inspected:
                     rendered = try_dynamic(page)
                     if rendered is not page:
-                        records = extract(rendered, source, known)
+                        rejected.clear()
+                        records = extract(rendered, source, known, rejected)
                         inspected = relevant_page(rendered, has_event_schema(rendered)) or structured_calendar(rendered)
                         page = rendered
             except (OSError, subprocess.SubprocessError):
-                return "failedAccess", None, None
+                return "failedAccess", None, None, rejected
             except (ValueError, TypeError, OverflowError, AttributeError):
-                return "noEvidence", None, None
+                return "noEvidence", None, None, rejected
             if not records and (not inspected or not trusted(url)):
-                return "noEvidence", None, None
+                return "noEvidence", None, None, rejected
             _, report, _ = scan_report_for_verified(page, records, source)
-            return ("matched" if records else "noUpcoming"), (records, report, set()), domain
+            return ("matched" if records else "noUpcoming"), (records, report, set()), domain, rejected
 
-        for disposition, result, domain in workers.map(verify_indexed, selected):
+        for disposition, result, domain, rejected in workers.map(verify_indexed, selected):
+            rejection_counts.update(rejected)
             audit[disposition] += 1
             if result:
                 results.append(result)
@@ -1110,6 +1126,7 @@ def main():
                 if domain not in hosts and is_official_domain(report["url"]):
                     verified.setdefault(domain, {"name":domain, "url":f"https://{urlsplit(report['url']).netloc}/",
                                                  "format":"official", "calendars":[report["url"]]})
+        audit["eventRejections"] = dict(rejection_counts)
         def rotation(source):
             return hashlib.sha256((TODAY.isoformat() + "|" + source["url"]).encode()).hexdigest()
         rotating = sorted(verified.values(), key=rotation)[:20]
@@ -1197,9 +1214,13 @@ def main():
                         event["fieldStatus"][field] = "unreachable"
                 event["fieldStatus"]["registrationStatus"] = "unreachable"
         finalize_quality(event, known.get(event["id"]), geography)
+    event_rejections = Counter(audit.get("eventRejections", {}))
+    for report in reports:
+        event_rejections.update(report.get("eventRejections", {}))
+    event_rejections.update(reason for _, reason in excluded.values())
     result = {"updatedAt":STAMP, "events":sorted(latest.values(), key=lambda x: (x["start"], x["name"])),
               "changes":history[:120], "sources":reports, "discoveredSources":active,
-              "regions":list(REGIONS), "search":search_report,
+              "regions":list(REGIONS), "search":search_report, "eventRejections":dict(event_rejections),
               "discoveredEvents":sum(change["at"] == STAMP and change["type"] == "new" for change in history)}
     DATA.parent.mkdir(parents=True, exist_ok=True)
     temporary = DATA.with_suffix(".tmp")

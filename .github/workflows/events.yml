@@ -1,7 +1,7 @@
 name: تحديث الفعاليات ونشر الموقع
 on:
   schedule:
-    - cron: '17 3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,11 +22,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: main
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
       - name: Ensure PDF text extractor
@@ -61,7 +61,7 @@ jobs:
           git push origin HEAD:main
           echo "status=ready" >> "$GITHUB_OUTPUT"
       - name: Cache the offline Arabic model
-        uses: actions/cache@v4
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ runner.temp }}/talents-en-ar
           key: talents-argos-en-ar-1.0-e2a6e843
@@ -84,7 +84,7 @@ jobs:
         if: steps.admin.outputs.ready == 'true'
         id: private_checkout
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           repository: arwang1/talents-sea-events-admin
           token: ${{ secrets.TALENTS_ADMIN_TOKEN }}
@@ -133,7 +133,7 @@ jobs:
             git commit -m "Update public events data"
             git push origin HEAD:main
           fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: site
   publish:
@@ -148,4 +148,4 @@ jobs:
     steps:
       - name: Publish on GitHub Pages
         id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1

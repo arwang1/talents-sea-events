@@ -13,7 +13,7 @@ MONTHS = {name: index for index, names in enumerate(MONTH_NAMES, 1) for name in 
 DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 SEPARATOR = r"\s*(?:-|–|—|إلى|الى|حتى|to)\s*"
 MONTH = r"(" + "|".join(MONTHS) + r")"
-EVENT_LABEL = re.compile(r"^(?:(?:اسم الفعالية|event name)\s*[:：]\s*)?((?:ملتقى|معرض|مؤتمر|منتدى|ورشة|لقاء|[\w &'-]*?(?:summit|conference|career fair|workshop))[^\n]{4,150})$", re.I)
+EVENT_LABEL = re.compile(r"^(?:(?:اسم الفعالية|event name)\s*[:：]\s*)?((?:ملتقى|معرض|مؤتمر|منتدى|ورشة|لقاء|ندوة|[\w &'-]*?(?:summit|conference|career fair|symposium|workshop))[^\n]{4,150})$", re.I)
 DATE_LABEL = re.compile(r"(?:موعد (?:إقامة )?(?:الفعالية|الملتقى|المؤتمر|المعرض)|تاريخ الفعالية|الفترة|event dates?|conference dates?|dates?)\s*[:：]\s*", re.I)
 PLACE_LABEL = re.compile(r"^(?:الموقع|المدينة|مقر (?:الفعالية|الملتقى|المعرض)|المكان|venue|location|city)\s*[:：]\s*(.{2,150})$", re.I)
 

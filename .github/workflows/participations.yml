@@ -28,7 +28,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Verify private repository
@@ -37,7 +37,7 @@ jobs:
         run: |
           test -n "$GH_TOKEN"
           test "$(gh api repos/arwang1/talents-sea-events-admin --jq '.private' 2>/dev/null)" = true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           repository: arwang1/talents-sea-events-admin
           token: ${{ secrets.TALENTS_ADMIN_TOKEN }}

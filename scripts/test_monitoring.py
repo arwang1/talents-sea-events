@@ -1,5 +1,6 @@
 import json
 import os
+from collections import Counter
 from datetime import date
 from http.client import IncompleteRead
 from pathlib import Path
@@ -79,6 +80,22 @@ class MonitoringTests(unittest.TestCase):
         double = single + '<a href="/events/ai-symposium">AI Research Symposium</a>'
         self.assertFalse(relevant_page(update.Page(header + single, url), False))
         self.assertTrue(relevant_page(update.Page(header + double, url), False))
+
+    def test_official_symposium_without_h1_is_found_from_labeled_details(self):
+        page = update.Page("""<title>AI Symposium 2099 | University</title>
+            <p>Event dates: January 5–7, 2099</p><p>Venue: Riyadh</p>""",
+            "https://example.edu.sa/events/ai-symposium")
+        event, = update.extract(page, {"name":"Official university"}, {})
+        self.assertEqual((event["start"], event["end"]), ("2099-01-05", "2099-01-07"))
+        self.assertEqual(event["region"], "الرياض")
+
+    def test_structured_event_outside_saudi_arabia_has_a_rejection_reason(self):
+        rejected = Counter()
+        page = update.Page('<script type="application/ld+json">{"@type":"Event","name":"AI Symposium 2099",'
+                           '"startDate":"2099-01-05","location":{"address":{"addressCountry":"AE"}}}</script>',
+                           "https://example.com/events/ai-symposium")
+        self.assertFalse(update.extract(page, {"name":"Organizer"}, {}, rejected))
+        self.assertEqual(rejected["الموقع المعلن خارج المملكة"], 1)
 
     def test_all_regions_and_malham(self):
         self.assertEqual(len(update.REGIONS), 13)

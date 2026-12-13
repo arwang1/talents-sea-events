@@ -78,6 +78,9 @@ def dashboard(data):
         "- [التقرير الكامل بصيغة JSON](monitor-state.json).",
         "- [مراجعة الرصد السابقة](monitoring-review.md).", "",
     ]
+    if data.get("eventRejections"):
+        lines += ["### أسباب استبعاد سجلات الفعاليات", "",
+                  *[f"- {cell(reason)} · {count}" for reason, count in sorted(data["eventRejections"].items())], ""]
     if (search.get("audit") or last.get("audit")):
         lines += ["### نتائج التحقق من الروابط", "", "```json",
                   json.dumps(search.get("audit") or last["audit"], ensure_ascii=False, indent=2), "```", ""]

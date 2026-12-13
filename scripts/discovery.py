@@ -16,7 +16,7 @@ from reserve_search import BATCH_LIMIT
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
-EVENT_PATH = re.compile(r"event|calendar|announcement|إعلان|activit|conference|fair|forum|exhibition|summit|workshop|hackathon|فعاليات|فعاليه|فعالية|أحداث|احداث|مؤتمر|معرض|ملتقى|تقويم|ورشة|لقاء", re.I)
+EVENT_PATH = re.compile(r"event|calendar|announcement|إعلان|activit|conference|fair|forum|exhibition|summit|symposium|workshop|hackathon|فعاليات|فعاليه|فعالية|أحداث|احداث|مؤتمر|معرض|ملتقى|ندوة|تقويم|ورشة|لقاء", re.I)
 EVENT_HEADING = re.compile(r"upcoming events|events calendar|event calendar|فعاليات|الأحداث|الحدث|event details|exhibitions calendar|تقويم", re.I)
 SOCIAL_HOSTS = {"linkedin.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "youtube.com"}
 NAVIGATION = re.compile(r"^(?:الفعاليات|الأحداث|المعارض والفعاليات|فعاليات|جميع الفعاليات|events|upcoming events|calendar|events calendar|news and events)$", re.I)
@@ -214,7 +214,7 @@ def render(page, parse):
 QUERY_TOPICS = [
     ('("معرض توظيف" OR "يوم المهنة" OR "ملتقى الخريجين" OR "أسبوع المهنة" OR "لقاءات التوظيف" OR "ملتقى التوظيف" OR "اليوم المهني")', '("career fair" OR "career day" OR "graduate recruitment" OR "university career" OR "career week" OR "employment forum")'),
     ('("الموارد البشرية" OR "استقطاب المواهب" OR "تقنيات التوظيف")', '("human resources" OR "talent acquisition" OR "HR tech")'),
-    ('("الذكاء الاصطناعي" OR "التحول الرقمي" OR "تقنيات التوظيف" OR "معرض التقنية")', '("AI summit" OR "digital transformation" OR "recruitment technology" OR "technology expo" OR "technology conference")'),
+    ('("الذكاء الاصطناعي" OR "التحول الرقمي" OR "تقنيات التوظيف" OR "معرض التقنية")', '("AI summit" OR "AI symposium" OR "AI conference" OR "digital transformation" OR "recruitment technology" OR "technology expo" OR "technology conference")'),
     ('("ريادة الأعمال" OR "فرص الشراكات" OR "ملتقى الاستثمار")', '("entrepreneurship forum" OR "startup expo" OR "investment summit")'),
 ]
 
@@ -224,8 +224,8 @@ def daily_queries(regions, today, towns=None):
         topics = QUERY_TOPICS[(today.toordinal() + offset) % len(QUERY_TOPICS)]
         places = [town for town in (towns or {}).get(region, {}) if town != region]
         local = places[(today.toordinal() + offset) % len(places)] if places else None
-        for language, place, topic, extra in (("ar", region, topics[0], "السعودية (ملتقى OR معرض OR مؤتمر OR يوم مهني)"),
-                                              ("en", english, topics[1], "Saudi Arabia (forum OR exhibition OR conference OR career fair)")):
+        for language, place, topic, extra in (("ar", region, topics[0], "(ملتقى OR معرض OR مؤتمر OR ندوة OR يوم مهني)"),
+                                              ("en", english, topics[1], "(forum OR exhibition OR conference OR symposium OR career fair)")):
             if local:
                 aliases = towns[region][local]
                 local_term = aliases[0] if language == "en" and aliases else local
@@ -262,7 +262,9 @@ def search_web(regions, api_read, today=None, accounts=(), towns=None):
     today = today or date.today()
     queries = [(region, language, query, None) for region, language, query in daily_queries(regions, today, towns)]
     if towns and date(2026, 12, 10) <= today <= date(2026, 12, 22):
-        queries.append(("القصيم", "ar", '"لقاءات القصيم" ("بريدة" OR "20 ديسمبر" OR "صندوق تنمية الموارد البشرية") 2026', None))
+        queries.append(("القصيم", "ar", '"لقاءات القصيم" ("بريدة" OR "21 ديسمبر" OR "صندوق تنمية الموارد البشرية") 2026', None))
+    if towns and date(2026, 12, 13) <= today <= date(2027, 1, 7):
+        queries.append((None, "en", '("HI-AI" OR "HI AI") 2027 (Saudi OR Riyadh OR Jeddah OR conference OR symposium)', None))
     if accounts:
         offset = (today.toordinal() * 4) % len(accounts)
         rotation = (list(accounts)[offset:] + list(accounts)[:offset])[:4]

@@ -11,6 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import update
+from categories import DIGITAL, HR, PARTNERSHIPS
 from discovery import account_match, daily_queries, discover, rank_indexed, relevant_page, search_web
 from editorial import enrich
 from event_archive import archive_events, edition_id
@@ -400,6 +401,25 @@ class MonitoringTests(unittest.TestCase):
             manual.write_text(json.dumps([{**entry, "summary":"https://example.org/private"}]))
             with self.assertRaisesRegex(ValueError, "رقم 1"):
                 load_manual(manual, date(2026, 12, 10), update.REGIONS, update.TOPICS)
+
+    def test_canonical_category_prioritizes_the_event_title(self):
+        source = {"name":"اختبار التصنيف", "url":"https://example.gov.sa/events/categorization"}
+        for title, description, expected in (
+            ("HR Tech Expo", "AI and digital transformation", HR),
+            ("AI Innovation Summit", "Human resources leaders will participate", DIGITAL),
+            ("Business Development Forum", "The agenda includes workshops on recruitment", PARTNERSHIPS),
+        ):
+            with self.subTest(title=title):
+                details = {"@type":"Event", "name":title, "description":description, "startDate":"2099-04-12",
+                           "location":{"address":{"addressLocality":"Riyadh","addressCountry":"SA"}}}
+                html = '<script type="application/ld+json">' + json.dumps(details) + '</script>'
+                record, = update.extract(update.Page(html, source["url"]), source, {})
+                self.assertEqual(record["category"], expected)
+        data = {"updatedAt":"", "regions":[], "events":[{"category":"الموارد البشرية"}],
+                "archivedEvents":[{"category":"استقطاب المواهب"}, {"category":"التحول الرقمي"}, {"category":"ريادة الأعمال"}]}
+        feed = public_feed(data)
+        self.assertEqual(feed["events"][0]["category"], HR)
+        self.assertEqual([event["category"] for event in feed["archivedEvents"]], [HR, DIGITAL, PARTNERSHIPS])
 
     def test_archive_retains_completed_edition_and_keeps_next_edition_distinct(self):
         today = date(2026, 12, 13)

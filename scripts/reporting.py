@@ -7,6 +7,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from categories import canonical_category
+
 PUBLIC_FIELDS = (
     "id", "name", "start", "end", "hijriDateLabel", "region", "city", "venue", "venueUrl", "sourceUrl", "source",
     "category", "priority", "summary", "summarySource", "value", "eventStatus",
@@ -20,6 +22,8 @@ SOURCE_STATES = {"checked": "مكتمل", "partial": "جزئي", "unavailable": 
 def public_feed(data):
     def public_event(item):
         event = {key: item[key] for key in PUBLIC_FIELDS if key in item}
+        if "category" in event:
+            event["category"] = canonical_category(event["category"], event.get("name") or "")
         for key in ("fieldStatus", "fieldSources"):
             if key in event:
                 event[key] = {field: value for field, value in event[key].items() if field in FIELD_KEYS}

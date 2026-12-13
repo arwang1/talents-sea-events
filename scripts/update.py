@@ -23,6 +23,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
+from categories import HR, TOPICS, canonical_category
 from discovery import EVENT_PATH, discover, host, page_key, rank_indexed, relevant_page, render, search_web, official_accounts
 from editorial import enrich
 from event_archive import archive_events, edition_id
@@ -44,17 +45,6 @@ ORGANIZER_EDITIONS = {
 NOW = datetime.now(timezone.utc)
 TODAY = NOW.astimezone(ZoneInfo("Asia/Riyadh")).date()
 STAMP = NOW.isoformat(timespec="seconds")
-TOPICS = {
-    "تقنيات الموارد البشرية": r"hr[ -]?tech|human resources technolog|تقنيات الموارد البشرية|تكنولوجيا الموارد البشرية",
-    "استقطاب المواهب": r"استقطاب المواهب|ادارة المواهب|talent acquisition|talent management|talent summit",
-    "التوظيف والمسار المهني": r"لقاءات القصيم|اسبوع المهنة|اسبوع المهن|career week|التوظيف|لقاءات وظيف|اليوم المهني|ايام المهن|ملتقى وظيف|معرض الوظائف|معرض التوظيف|معرض المهن|يوم المهنة|لقاء مهن|career fair|career guidance|career readiness|job fair|careers? (?:day|expo|forum)|recruitment|employment forum|hiring event|graduate recruitment|ملتقى المهن|الايام المهنية|الأيام المهنية",
-    "الجامعات والخريجون": r"معرض الخريجين|ملتقى الخريجين|خريجي الجامع|graduate (?:job|career|fair|expo)|university career",
-    "الموارد البشرية": r"الموارد البشرية|human resources|people analytics|future of work|مستقبل العمل",
-    "الذكاء الاصطناعي": r"الذكاء الاصطناعي|الذكاء الصناعي|artificial intelligence|ai skills|مهارات الذكاء|deepfest|\bai (?:leadership|summit|forum|conference|symposium|hackathon|expo)\b",
-    "التحول الرقمي": r"التحول الرقمي|digital transformation|digital government forum|الحكومة الرقمية|cio summit|تقنيات المعلومات|information technolog|technology conference|ieee mecom",
-    "ريادة الأعمال": r"ريادة الاعمال|ريادة الأعمال|entrepreneur|start[ -]?up (?:expo|forum|summit|conference)|ملتقى المنشآت|منتدى بيبان",
-    "الشراكات": r"الشراكات|partnership forum|investment forum|future investment initiative|منتدى الاستثمار|مبادرة مستقبل الاستثمار|الفرص الاستثمارية",
-}
 STATUS = {"EventScheduled": "مجدولة", "EventCancelled": "ملغاة",
           "EventPostponed": "مؤجلة", "EventRescheduled": "أُعيدت جدولتها",
           "EventMovedOnline": "نُقلت إلى الإنترنت"}
@@ -458,7 +448,7 @@ def extract(page, source, known, rejected=None):
             continue
         if provisional_source and not re.search(provisional_source["eventEvidence"], title, re.I):
             continue
-        topic = source.get("category") or category(title + " " + str(item.get("description", "")))
+        topic = canonical_category(source.get("category"), title) or category(title) or category(str(item.get("description", "")))
         if not topic:
             reject("غير مرتبط بتصنيفات الموقع")
             continue
@@ -532,7 +522,7 @@ def extract(page, source, known, rejected=None):
                         "region":region, "city":city, "governorate":governorate if isinstance(governorate, str) else None, "venue":venue,
                         "sourceUrl":source["url"] if provisional_source else page.url, "source":source["name"], "category":topic,
                         "provisional":provisional,
-                        "priority":source.get("priority", "عالية" if topic in list(TOPICS)[:5] else "متوسطة"),
+                        "priority":source.get("priority", "عالية" if topic == HR else "متوسطة"),
                         "participation":source.get("participation", "حضور ولقاءات مهنية"),
                         "eventStatus":status, "registrationStatus":reg_status, "registrationUrl":reg_url,
                         "attendanceMode":participation_mode(item, location, title, description),
@@ -558,7 +548,7 @@ def scan_idc(page, source):
         # Use the organizer's country label and published city, not its broad sales region.
         if not start or start < TODAY.isoformat() or "saudi arabia" not in title.lower():
             continue
-        topic = category(title + " " + fields.get("topic", ""))
+        topic = category(title) or category(fields.get("topic", ""))
         region, city = geography(fields.get("city"))
         if not topic or not city:
             continue
@@ -615,7 +605,7 @@ def scan_kau(page, source):
     for row in rows:
         title = row.get("title", "")
         summary = row.get("summary", "")
-        topic = category(title + " " + summary)
+        topic = category(title) or category(summary)
         start, end = day(row.get("start")), day(row.get("end"))
         if not topic or not start or (end or start) < TODAY.isoformat():
             continue
@@ -666,7 +656,7 @@ def scan_hrdf(page, source, known):
                 column = cell.get("r", "").rstrip("0123456789")
                 cells[column] = strings[int(value)] if cell.get("t") == "s" else value
         title, path = cells.get("A", "").strip(), cells.get("I", "")
-        topic = category(title + " " + cells.get("H", ""))
+        topic = category(title) or category(cells.get("H", ""))
         if not title or not path.startswith(("/media-center/events/", "/en/media-center/events/")) or not topic or str(cells.get("M", "")).lower() not in {"فعالية", "event", "activity"}:
             continue
         try:
@@ -702,7 +692,7 @@ def scan_hrdf(page, source, known):
             records.append(enrich({"id": identifier, "name": title, "start": start.isoformat(),
                             "end": end.isoformat() if end else None, "region":region, "city":city,
                             "venue":venue or None, "sourceUrl":event_page.url, "source":source["name"],
-                            "category":topic, "priority":"عالية" if topic in list(TOPICS)[:5] else "متوسطة",
+                            "category":topic, "priority":"عالية" if topic == HR else "متوسطة",
                             "participation":"حضور ولقاءات مهنية", "eventStatus":status,
                             "registrationStatus":reg_status, "registrationUrl":reg_url}, description=cells.get("H")))
     return records, failures
@@ -1129,6 +1119,7 @@ def main():
     archive_seed = json.loads(archive_path.read_text()) if archive_path.exists() else []
     saved_archive = {event["id"]:event for event in [*previous_public.get("archivedEvents", []), *old.get("archivedEvents", [])]}
     for event in known.values():
+        event["category"] = canonical_category(event.get("category"), event["name"]) or category(event["name"]) or category(event.get("summary") or "")
         event["registrationStatus"] = normalized_status(event.get("registrationStatus"))
         if not event.get("region"):
             event["region"], event["city"] = geography(event.get("city"), venue=event.get("venue") or "")

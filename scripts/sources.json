@@ -3,7 +3,7 @@
     "name": "ملتقى الوظائف في خدمة ضيوف الرحمن",
     "url": "https://mawsimi.hajjconfex.com/",
     "key": "mawsimi-pilgrim-services-careers-2027",
-    "category": "التوظيف والمسار المهني",
+    "category": "الموارد البشرية والتوظيف",
     "provisionalSchedule": {
       "start": "2027-01-17",
       "end": "2027-01-19"
@@ -28,7 +28,7 @@
     ],
     "key": "leap",
     "ticket": "https://onegiantleap.com/attend/2027-tickets",
-    "category": "الذكاء الاصطناعي",
+    "category": "الذكاء الاصطناعي والتحول الرقمي",
     "priority": "عالية",
     "participation": "لقاءات شراكات واستكشاف حلول",
     "searchAccounts": [
@@ -43,7 +43,7 @@
     ],
     "key": "deepfest",
     "format": "visible-title",
-    "category": "الذكاء الاصطناعي",
+    "category": "الذكاء الاصطناعي والتحول الرقمي",
     "priority": "عالية",
     "participation": "حضور الجلسات ولقاءات الشراكات",
     "searchAccounts": [
@@ -53,7 +53,7 @@
   {
     "name": "HR Tech Saudi Summit",
     "url": "https://hrtechsaudi.com/",
-    "category": "تقنيات الموارد البشرية",
+    "category": "الموارد البشرية والتوظيف",
     "calendars": [
       "/agenda/"
     ],
@@ -107,7 +107,7 @@
     "url": "https://www.kaust.edu.sa/events/NeuroAI27/",
     "format": "kaust-symposium",
     "key": "kaust-neuroai27",
-    "category": "الذكاء الاصطناعي",
+    "category": "الذكاء الاصطناعي والتحول الرقمي",
     "scopeRegion": "مكة المكرمة"
   },
   {
@@ -115,7 +115,7 @@
     "url": "https://www.kaust.edu.sa/events/rsais27/",
     "format": "kaust-symposium",
     "key": "kaust-rsais27",
-    "category": "استقطاب المواهب",
+    "category": "الموارد البشرية والتوظيف",
     "scopeRegion": "مكة المكرمة"
   },
   {
@@ -400,7 +400,7 @@
     "name": "Seamless Saudi Arabia",
     "url": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/index.stm",
     "key": "seamless-saudi",
-    "category": "التحول الرقمي",
+    "category": "الذكاء الاصطناعي والتحول الرقمي",
     "participation": "استكشاف حلول التجارة الرقمية ولقاءات شراكات",
     "priority": "متوسطة",
     "searchAccounts": [
@@ -548,7 +548,7 @@
     ],
     "key": "hci-official",
     "eventName": "مؤتمر مبادرة القدرات البشرية {year}",
-    "category": "الشراكات",
+    "category": "الموارد البشرية والتوظيف",
     "editionEvidence": "^(?:HUMAN CAPABILITY INITIATIVE|مبادرة القدرات البشرية) \\(HCI\\) 20\\d{2}$",
     "dateEvidence": "(?:^\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s+April\\s+20\\d{2}$|سيعقد بتاريخ.*(?:أبريل|ابريل) 20\\d{2})",
     "venueEvidence": "King Abdulaziz International Conference Center|مركز الملك عبدالعزيز الدولي للمؤتمرات",
@@ -562,7 +562,7 @@
     "url": "https://informaconnect.com/hrse-saudi/",
     "key": "hrse-ksa-official",
     "eventName": "قمة ومعرض الموارد البشرية HRSE KSA {year}",
-    "category": "الموارد البشرية",
+    "category": "الموارد البشرية والتوظيف",
     "editionEvidence": "Where Saudi Arabia's HR Future Takes Shape",
     "dateEvidence": "^\\d{1,2}\\s*[-–]\\s*\\d{1,2}\\s+June\\s+20\\d{2}$",
     "venueEvidence": "The Arena, Riyadh",
@@ -575,7 +575,7 @@
     "url": "https://saudicareerfair.com/",
     "key": "saudi-career-fair-official",
     "eventName": "معرض التوظيف السعودي {year}",
-    "category": "التوظيف والمسار المهني",
+    "category": "الموارد البشرية والتوظيف",
     "editionEvidence": "Saudi Career Fair 20\\d{2} is",
     "dateEvidence": "April\\s+20\\d{2}\\s*\\|\\|\\s*Marriott Riyadh Hotel",
     "venueEvidence": "Marriott Riyadh Hotel",
@@ -589,7 +589,7 @@
     "url": "https://ksa.hrleadersconference.com/",
     "key": "hr-leaders-riyadh-official",
     "eventName": "مؤتمر قيادات الموارد البشرية – الرياض {year}",
-    "category": "الموارد البشرية",
+    "category": "الموارد البشرية والتوظيف",
     "editionEvidence": "^Riyadh Events$",
     "dateEvidence": "^\\d{1,2}\\s+MAR\\s+20\\d{2}\\s*\\|",
     "venueEvidence": "Hyatt Regency Hotel, Riyadh",
@@ -603,7 +603,7 @@
     "url": "https://ksa.futurehrld.com/",
     "key": "future-hr-ld-riyadh-official",
     "eventName": "قمة مستقبل الموارد البشرية والتعلم والتطوير – الرياض {year}",
-    "category": "الموارد البشرية",
+    "category": "الموارد البشرية والتوظيف",
     "editionEvidence": "The Future of HR & L&D Summit & Awards Series.*Riyadh Edition",
     "dateEvidence": "Taking place on \\d{1,2}(?:st|nd|rd|th)? April 20\\d{2}",
     "ticket": "https://ksa.futurehrld.com/register.html",

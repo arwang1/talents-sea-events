@@ -12,6 +12,7 @@ from datetime import date
 from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode, urljoin, urlsplit
 from html import unescape
+from categories import HR
 from reserve_search import BATCH_LIMIT
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
@@ -333,7 +334,7 @@ def rank_indexed(candidates, classify, approved, directory_hosts, limit=None):
         audit["eligible"] += 1
         text = unquote(urlsplit(url).path).replace("-", " ")
         topic = classify(text)
-        core = topic in {"تقنيات الموارد البشرية", "استقطاب المواهب", "التوظيف والمسار المهني", "الجامعات والخريجون", "الموارد البشرية"}
+        core = topic == HR
         rank = 6 * core + 4 * bool(topic) + 3 * bool(EVENT_PATH.search(text)) + bool(urlsplit(url).path.strip("/"))
         groups.setdefault(entry.get("region"), []).append((rank, url))
     queues = [deque(sorted(group, key=lambda item: (-item[0], item[1]))) for group in groups.values()]

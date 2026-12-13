@@ -4,6 +4,7 @@ import json
 import re
 from datetime import date
 
+from categories import canonical_category
 from registration import STATUSES
 
 REQUIRED = {"id", "publish", "name", "organizer", "start", "region", "category", "summary", "evidence"}
@@ -43,7 +44,8 @@ def load_manual(path, today, regions, topics):
                 value = item[field]
                 if not isinstance(value, str) or not value.strip() or len(value) > 450 or "<" in value or (field not in {"start", "end"} and PRIVATE_CONTENT.search(value)):
                     raise ValueError
-            if item["region"] not in regions or item["category"] not in topics or item["evidence"] not in EVIDENCE:
+            topic = canonical_category(item["category"])
+            if item["region"] not in regions or topic not in topics or item["evidence"] not in EVIDENCE:
                 raise ValueError
             start = date.fromisoformat(item["start"])
             end = date.fromisoformat(item["end"]) if "end" in item else None
@@ -62,7 +64,7 @@ def load_manual(path, today, regions, topics):
         identifier = hashlib.sha256(("manual|" + slug).encode()).hexdigest()[:16]
         records.append({"id":identifier, "name":item["name"], "start":start.isoformat(),
                         "end":end.isoformat() if end else None, "region":item["region"], "city":item.get("city"),
-                        "governorate":item.get("governorate"), "venue":item.get("venue"), "category":item["category"],
+                        "governorate":item.get("governorate"), "venue":item.get("venue"), "category":topic,
                         "registrationStatus":registration, "registrationUrl":registration_url, "eventStatus":status,
                         "source":item["organizer"] + " · " + EVIDENCE[item["evidence"]], "sourceUrl":registration_url,
                         "summary":item["summary"], "summarySource":registration_url, "priority":priority,

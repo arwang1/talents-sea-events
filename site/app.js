@@ -421,13 +421,13 @@ if (page === "overview" && location.hash === "#events") location.replace(root + 
       refresh();
       if (page === "events") {
         if (archiveView) fill("year");
-        ["city", "category", "priority"].forEach(fill);
+        ["city", "priority"].forEach(fill);
         render();
       }
     }, 60000);
     if (page === "events") {
       byId("region").append(...data.regions.map(region => new Option(region, region)));
-      ["city", "category", "priority", "registration"].forEach(fill);
+      ["city", "priority", "registration"].forEach(fill);
       const parameters = new URLSearchParams(location.search);
       if (archiveView) {
         document.title = "أرشيف الفعاليات | Talents Sea – Events Hub";

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T07:20:54+00:00",
+  "updatedAt": "2026-12-16T09:14:05+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -16,6 +16,36 @@
     "الجوف"
   ],
   "events": [
+    {
+      "id": "f15a5a3d0b349f8a",
+      "name": "فتح باب التقديم للدفعة الجديدة من حاضنات الأعمال بجامعة الملك عبدالعزيز",
+      "start": "2026-12-16",
+      "end": "2027-01-16",
+      "region": null,
+      "city": null,
+      "venue": null,
+      "sourceUrl": "https://www.kau.edu.sa/ar/announcement/applications-now-open-for-the-next-cohort-of-king-abdulaziz-university-s-business-incubators",
+      "source": "جامعة الملك عبدالعزيز",
+      "category": "الشراكات",
+      "priority": "متوسطة",
+      "summary": "يعلن مركز الابتكار وريادة الأعمال بجامعة الملك عبدالعزيز عن فتح باب التقديم للدفعة الجديدة من حاضنات الأعمال",
+      "summarySource": "https://www.kau.edu.sa/ar/announcement/applications-now-open-for-the-next-cohort-of-king-abdulaziz-university-s-business-incubators",
+      "value": "تقييم فرص التعاون مع الجهات المشاركة وفق احتياجاتها وأهدافها.",
+      "eventStatus": "غير معلنة",
+      "registrationStatus": "مفتوح",
+      "registrationUrl": "https://www.kau.edu.sa/ar/page/%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%81%D9%8A-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%A7%D8%AD%D8%AA%D8%B6%D8%A7%D9%86",
+      "fieldStatus": {
+        "region": "unverified",
+        "city": "unverified",
+        "venue": "unverified",
+        "end": "confirmed",
+        "registrationUrl": "confirmed",
+        "registrationStatus": "confirmed"
+      },
+      "fieldSources": {},
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
+      "stale": false
+    },
     {
       "id": "bfcc9b95b5ba0ab7",
       "name": "ملتقى لقاءات القصيم 2026",
@@ -49,7 +79,7 @@
         "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
         "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
       },
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-12-20",
@@ -102,7 +132,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -133,7 +163,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false
     },
     {
@@ -163,7 +193,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -194,7 +224,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -257,11 +287,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "fieldSources": {
-        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
-        "venue": "https://onegiantleap.com/attend/2027-tickets"
-      },
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "fieldSources": {},
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -353,7 +380,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -384,7 +411,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -415,7 +442,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -446,7 +473,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false
     },
     {
@@ -476,7 +503,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-10-26",
@@ -511,7 +538,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     },
@@ -547,7 +574,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-16T07:20:54+00:00",
+      "verifiedAt": "2026-12-16T09:14:05+00:00",
       "stale": false,
       "provisional": false
     }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T13:17:40+00:00",
+  "updatedAt": "2026-12-16T15:04:00+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -33,7 +33,7 @@
       "value": "تقييم فرص التعاون مع الجهات المشاركة وفق احتياجاتها وأهدافها.",
       "eventStatus": "غير معلنة",
       "registrationStatus": "مفتوح",
-      "registrationUrl": "https://www.kau.edu.sa/ar/page/%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%81%D9%8A-%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%A7%D8%AD%D8%AA%D8%B6%D8%A7%D9%86",
+      "registrationUrl": "https://www.kau.edu.sa/ar/page/business-incubators-registration",
       "fieldStatus": {
         "region": "unverified",
         "city": "unverified",
@@ -43,7 +43,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false
     },
     {
@@ -79,7 +79,7 @@
         "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
         "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
       },
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-12-20",
@@ -132,7 +132,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -163,7 +163,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false
     },
     {
@@ -193,7 +193,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -224,7 +224,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -287,11 +287,8 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "fieldSources": {
-        "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
-        "venue": "https://onegiantleap.com/attend/2027-tickets"
-      },
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "fieldSources": {},
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -383,7 +380,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -414,7 +411,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -445,7 +442,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -476,7 +473,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false
     },
     {
@@ -506,7 +503,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-10-26",
@@ -541,7 +538,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     },
@@ -577,7 +574,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-16T13:17:40+00:00",
+      "verifiedAt": "2026-12-16T15:04:00+00:00",
       "stale": false,
       "provisional": false
     }

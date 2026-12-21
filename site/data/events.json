@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T19:56:44+00:00",
+  "updatedAt": "2026-12-21T20:58:19+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -43,7 +43,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false
     },
     {
@@ -79,7 +79,7 @@
         "registrationUrl": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9",
         "registrationStatus": "https://jadarat.sa/JobFairDetails?JobFairID=NjE5anJGNWV4bTg9"
       },
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-12-20",
@@ -132,7 +132,7 @@
         "registrationUrl": "unverified",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -163,7 +163,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false
     },
     {
@@ -184,17 +184,18 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://ksa.hrleadersconference.com/register-for-hrlc-riyadh/",
+      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "unverified",
         "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
+        "registrationStatus": "unverified"
       },
       "fieldSources": {},
       "verifiedAt": "2026-12-21T19:56:44+00:00",
-      "stale": false,
+      "stale": true,
       "provisional": false
     },
     {
@@ -224,7 +225,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -277,18 +278,19 @@
       "summarySource": "https://onegiantleap.com/",
       "value": "مقارنة حلول الذكاء الاصطناعي القابلة للتطبيق في التوظيف، والتعرّف إلى مزوّدي التقنية وشركاء التكامل المحتملين.",
       "eventStatus": "مجدولة",
-      "registrationStatus": "مفتوح",
+      "registrationStatus": "لم يُعلن عنه",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
+      "registrationStale": true,
       "fieldStatus": {
+        "registrationStatus": "unverified",
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
-        "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
+        "registrationUrl": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -348,7 +350,7 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -370,17 +372,18 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://ksa.futurehrld.com/register.html",
+      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "unverified",
         "end": "unverified",
         "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
+        "registrationStatus": "unverified"
       },
       "fieldSources": {},
       "verifiedAt": "2026-12-21T19:56:44+00:00",
-      "stale": false,
+      "stale": true,
       "provisional": false
     },
     {
@@ -410,7 +413,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -441,7 +444,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -472,7 +475,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false
     },
     {
@@ -502,7 +505,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-10-26",
@@ -537,7 +540,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     },
@@ -573,7 +576,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-21T19:56:44+00:00",
+      "verifiedAt": "2026-12-21T20:58:19+00:00",
       "stale": false,
       "provisional": false
     }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T21:54:55+00:00",
+  "updatedAt": "2026-12-23T22:55:30+00:00",
   "regions": [
     "الرياض",
     "مكة المكرمة",
@@ -43,7 +43,7 @@
         "registrationStatus": "confirmed"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false
     },
     {
@@ -124,7 +124,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false
     },
     {
@@ -145,17 +145,18 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://ksa.hrleadersconference.com/register-for-hrlc-riyadh/",
+      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "unverified",
         "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
+        "registrationStatus": "unverified"
       },
       "fieldSources": {},
       "verifiedAt": "2026-12-23T21:54:55+00:00",
-      "stale": false,
+      "stale": true,
       "provisional": false
     },
     {
@@ -185,7 +186,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     },
@@ -207,14 +208,13 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://onegiantleap.com/attend/2027-tickets",
-      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "confirmed",
         "end": "confirmed",
         "registrationUrl": "confirmed",
-        "registrationStatus": "unverified"
+        "registrationStatus": "confirmed"
       },
       "fieldSources": {
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
@@ -253,7 +253,7 @@
         "registrationStatus": "https://onegiantleap.com/attend/2027-tickets",
         "venue": "https://onegiantleap.com/attend/2027-tickets"
       },
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     },
@@ -313,7 +313,7 @@
         "registrationUrl": "confirmed",
         "registrationStatus": "confirmed"
       },
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     },
@@ -335,17 +335,18 @@
       "eventStatus": "مجدولة",
       "registrationStatus": "مفتوح",
       "registrationUrl": "https://ksa.futurehrld.com/register.html",
+      "registrationStale": true,
       "fieldStatus": {
         "region": "confirmed",
         "city": "confirmed",
         "venue": "unverified",
         "end": "unverified",
         "registrationUrl": "confirmed",
-        "registrationStatus": "confirmed"
+        "registrationStatus": "unverified"
       },
       "fieldSources": {},
       "verifiedAt": "2026-12-23T21:54:55+00:00",
-      "stale": false,
+      "stale": true,
       "provisional": false
     },
     {
@@ -375,7 +376,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     },
@@ -406,7 +407,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     },
@@ -437,7 +438,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false
     },
     {
@@ -467,7 +468,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "previousSchedule": {
         "start": "2026-10-26",
@@ -502,7 +503,7 @@
         "registrationStatus": "unverified"
       },
       "fieldSources": {},
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     },
@@ -538,7 +539,7 @@
         "venue": "https://www.terrapinn.com/exhibition/seamless-saudi-arabia/Venue.stm",
         "registrationStatus": "https://secure.terrapinn.com/V5/step1.aspx?E=11230"
       },
-      "verifiedAt": "2026-12-23T21:54:55+00:00",
+      "verifiedAt": "2026-12-23T22:55:30+00:00",
       "stale": false,
       "provisional": false
     }
